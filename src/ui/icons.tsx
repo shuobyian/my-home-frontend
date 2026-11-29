@@ -219,3 +219,12 @@ export const HistoryIcon = () => (
     <path d='M3 3v5h5M12 7v5l4 2' />
   </Icon>
 );
+
+// 회원 인증(사람 + 체크)
+export const UserCheckIcon = () => (
+  <Icon>
+    <path d='M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2' />
+    <circle cx='9' cy='7' r='4' />
+    <path d='m16 11 2 2 4-4' />
+  </Icon>
+);

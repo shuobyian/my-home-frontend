@@ -3,7 +3,7 @@ import { ADMIN_MENU, MEMBER_MENU, MenuItem, USER_MENU } from "@/app/menus";
 import { ROUTES } from "@/app/routes";
 import { Avatar } from "@/components/common/Avatar";
 import { isVerified } from "@/domain/auth";
-import { useLogoutMutation } from "@/queries/auth";
+import { useLogoutMutation, usePendingMemberCountQuery } from "@/queries/auth";
 import { useCurrentUser } from "@/state/auth";
 import { CloseIcon, LoginIcon, LogoutIcon, WrenchIcon } from "@/ui";
 import type { SerializedStyles } from "@emotion/react";
@@ -21,6 +21,8 @@ interface ItemContentProps {
   label: string;
   // 이름이 보이는 너비. 기본은 1024px 이상(styles.label)
   labelCss?: SerializedStyles;
+  // 아이콘 위에 숫자 뱃지로 보일 건수(0이거나 없으면 안 보인다)와 스크린 리더용 설명
+  badge?: { count: number; label: string };
 }
 
 // 아이콘과 이름. 이름은 보이지 않는 너비에서도 스크린 리더에는 읽힌다.
@@ -28,11 +30,26 @@ function ItemContent({
   icon,
   label,
   labelCss = styles.label,
+  badge,
 }: ItemContentProps) {
+  const showBadge = badge !== undefined && badge.count > 0;
   return (
     <>
-      <span css={styles.icon}>{icon}</span>
+      <span css={styles.icon}>
+        {icon}
+        {showBadge && (
+          <span aria-hidden='true' css={styles.badge}>
+            {badge.count > 99 ? "99+" : badge.count}
+          </span>
+        )}
+      </span>
       <span css={labelCss}>{label}</span>
+      {/* 숫자만 보이므로 스크린 리더에는 무엇의 건수인지 함께 읽힌다 */}
+      {showBadge && (
+        <span css={styles.hiddenLabel}>
+          {` (${badge.label} ${badge.count}건)`}
+        </span>
+      )}
     </>
   );
 }
@@ -40,10 +57,11 @@ function ItemContent({
 interface MenuLinkProps {
   item: MenuItem;
   labelCss?: SerializedStyles;
+  badge?: ItemContentProps["badge"];
   onClick?: () => void;
 }
 
-function MenuLink({ item, labelCss, onClick }: MenuLinkProps) {
+function MenuLink({ item, labelCss, badge, onClick }: MenuLinkProps) {
   const { pathname } = useLocation();
   // 라우터와 같은 규칙(끝 슬래시 허용, 대소문자 무시)으로 현재 메뉴인지 본다.
   // NavLink는 /manage/를 /manage와 같은 주소로 보지 않아 쓰지 않는다.
@@ -60,7 +78,12 @@ function MenuLink({ item, labelCss, onClick }: MenuLinkProps) {
         css={styles.item}
         onClick={onClick}
       >
-        <ItemContent icon={item.icon} label={item.label} labelCss={labelCss} />
+        <ItemContent
+          icon={item.icon}
+          label={item.label}
+          labelCss={labelCss}
+          badge={badge}
+        />
       </Link>
     </li>
   );
@@ -69,8 +92,11 @@ function MenuLink({ item, labelCss, onClick }: MenuLinkProps) {
 // 관리자에게만 보이는 메뉴(ADMIN_MENU). 자리와 모양은 AppNav.styles의 adminNav.
 // 768px 미만에서는 버튼으로 연다. 메뉴를 고르거나, 바깥을 누르거나, Esc를 누르면 닫힌다.
 // 768px 이상에서는 버튼이 숨고 메뉴가 늘 보인다.
+// 닉네임 인증 대기 회원이 있으면 회원 인증 메뉴에, 접힌 768px 미만에서는 여는 버튼에도 수를 뱃지로 보인다.
 function AdminNav() {
   const [open, setOpen] = useState(false);
+  const pending = usePendingMemberCountQuery();
+  const pendingBadge = { count: pending.data ?? 0, label: "인증 대기" };
   const navRef = useRef<HTMLElement>(null);
   const toggleRef = useRef<HTMLButtonElement>(null);
   const listId = useId();
@@ -110,6 +136,7 @@ function AdminNav() {
           icon={open ? <CloseIcon /> : <WrenchIcon />}
           label='관리자 메뉴'
           labelCss={styles.hiddenLabel}
+          badge={open ? undefined : pendingBadge}
         />
       </button>
       <ul
@@ -122,6 +149,7 @@ function AdminNav() {
             key={item.to}
             item={item}
             labelCss={styles.adminLabel}
+            badge={item.to === ROUTES.MANAGE_MEMBER ? pendingBadge : undefined}
             onClick={() => setOpen(false)}
           />
         ))}

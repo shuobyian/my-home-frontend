@@ -139,6 +139,7 @@ export const styles = {
   `,
 
   icon: css`
+    position: relative;
     display: inline-flex;
     flex: none;
     font-size: var(--ui-icon-size);
@@ -157,6 +158,25 @@ export const styles = {
       text-overflow: ellipsis;
       clip: auto;
     }
+  `,
+
+  // 아이콘 오른쪽 위에 겹치는 숫자 뱃지(인증 대기 회원 수)
+  badge: css`
+    position: absolute;
+    top: -8px;
+    left: calc(100% - 8px);
+    min-width: 18px;
+    height: 18px;
+    padding: 0 var(--ui-space-1);
+    font-size: var(--ui-font-size-xs);
+    font-weight: var(--ui-font-weight-semibold);
+    font-variant-numeric: tabular-nums;
+    line-height: 18px;
+    color: var(--ui-color-text-inverse);
+    text-align: center;
+    pointer-events: none;
+    background: var(--ui-color-danger);
+    border-radius: var(--ui-radius-full);
   `,
 
   // 늘 화면에서 숨기는 이름(로그아웃, 관리자 메뉴 버튼)
