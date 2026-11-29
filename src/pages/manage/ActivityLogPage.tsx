@@ -70,7 +70,13 @@ const columns: TableColumn<ActivityLog>[] = [
       );
     },
   },
-  { key: "ip", title: "IP", width: 130, render: (log) => log.ip },
+  {
+    key: "ip",
+    title: "IP",
+    // 프록시를 거친 주소까지 쉼표로 이어져(예: 클라이언트,Cloudflare,Render 내부) 한 줄에 다 보이게 넓힌다
+    width: 340,
+    render: (log) => <span style={{ whiteSpace: "nowrap" }}>{log.ip}</span>,
+  },
   {
     key: "userAgent",
     title: "기기",
