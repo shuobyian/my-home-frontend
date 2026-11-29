@@ -1,3 +1,4 @@
+import { VerificationType } from "@/types/enums";
 import {
   fetchMe,
   fetchMemberPhoto,
@@ -77,6 +78,28 @@ export const useMembersQuery = (params: MemberSearchParams) =>
     queryKey: memberKeys.list(params),
     queryFn: () => fetchMembers(params),
     placeholderData: keepPreviousData,
+  });
+
+// 인증 대기 회원 수(관리자 메뉴 뱃지). 1건만 받아 전체 수(totalElements)만 쓴다.
+// 이 화면에서 심사하면 memberKeys.lists 무효화로 함께 바뀌고,
+// 새로 들어온 제출이나 다른 관리자의 처리는 1분마다 다시 받아 반영한다.
+// 뱃지를 못 받아도 화면을 막지 않는다(throwOnError: false).
+export const usePendingMemberCountQuery = () =>
+  useQuery({
+    queryKey: memberKeys.list({
+      page: 0,
+      size: 1,
+      verification: VerificationType.PENDING,
+    }),
+    queryFn: () =>
+      fetchMembers({
+        page: 0,
+        size: 1,
+        verification: VerificationType.PENDING,
+      }),
+    select: (page) => page.totalElements,
+    refetchInterval: 60_000,
+    throwOnError: false,
   });
 
 // 사진은 크고 심사가 끝나면 지워지므로 볼 때(id가 있을 때)만 받는다

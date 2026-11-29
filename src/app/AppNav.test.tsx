@@ -1,6 +1,6 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { logout } from "@/apis/auth";
+import { fetchMembers, logout } from "@/apis/auth";
 import { MyHomeError } from "@/apis/errors";
 import { AppNav } from "@/app/AppNav";
 import {
@@ -17,8 +17,9 @@ import {
   useLocation,
 } from "react-router";
 
-vi.mock("@/apis/auth", () => ({ logout: vi.fn() }));
+vi.mock("@/apis/auth", () => ({ logout: vi.fn(), fetchMembers: vi.fn() }));
 const mockedLogout = vi.mocked(logout);
+const mockedFetchMembers = vi.mocked(fetchMembers);
 
 // 로그인 화면 대신, 로그인 뒤 돌아올 주소와 그 화면의 state를 보여 준다
 function LoginProbe() {
@@ -60,8 +61,21 @@ function openAdminMenu() {
   fireEvent.click(screen.getByRole("button", { name: "관리자 메뉴" }));
 }
 
+// 인증 대기 회원 수(관리자 메뉴 뱃지). 기본은 0명
+function mockPendingCount(totalElements: number) {
+  mockedFetchMembers.mockResolvedValue({
+    content: [],
+    totalElements,
+    totalPages: totalElements > 0 ? totalElements : 0,
+    page: 0,
+    size: 1,
+  } as unknown as Awaited<ReturnType<typeof fetchMembers>>);
+}
+
 beforeEach(() => {
   clearAuthSession();
+  mockedFetchMembers.mockReset();
+  mockPendingCount(0);
 });
 
 describe("AppNav 메뉴 구분", () => {
@@ -136,6 +150,37 @@ describe("AppNav 메뉴 구분", () => {
         within(mainNav).queryByRole("link", { name })
       ).not.toBeInTheDocument();
     }
+  });
+
+  it("인증 대기 회원이 있으면 관리자 메뉴 버튼과 회원 인증 메뉴에 수를 뱃지로 보인다", async () => {
+    mockPendingCount(3);
+    saveAuthSession(createSession());
+    renderNav();
+
+    const toggle = await screen.findByRole("button", {
+      name: /^관리자 메뉴\s*\(인증 대기 3건\)$/,
+    });
+    expect(mockedFetchMembers).toHaveBeenCalledWith({
+      page: 0,
+      size: 1,
+      verification: "PENDING",
+    });
+    fireEvent.click(toggle);
+    expect(
+      screen.getByRole("link", { name: /^회원 인증\s*\(인증 대기 3건\)$/ })
+    ).toBeInTheDocument();
+  });
+
+  it("인증 대기 회원이 없거나 관리자가 아니면 뱃지를 보이지 않는다", async () => {
+    saveAuthSession(createSession());
+    renderNav();
+    await vi.waitFor(() => expect(mockedFetchMembers).toHaveBeenCalled());
+    openAdminMenu();
+    expect(screen.getByRole("link", { name: "회원 인증" })).toBeInTheDocument();
+
+    mockedFetchMembers.mockClear();
+    act(() => saveAuthSession(createSession({}, { isAdmin: false })));
+    expect(mockedFetchMembers).not.toHaveBeenCalled();
   });
 
   it("관리자의 로그인이 풀리면 관리자 메뉴가 사라진다", async () => {
