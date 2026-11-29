@@ -32,7 +32,7 @@ const columns: TableColumn<ActivityLog>[] = [
   {
     key: "action",
     title: "활동",
-    width: 100,
+    width: 110,
     render: (log) => (
       <Text tone={log.action === "LOGIN_FAILED" ? "danger" : undefined}>
         {ACTIVITY_ACTION_LABEL[log.action] ?? log.action}
@@ -82,13 +82,46 @@ const columns: TableColumn<ActivityLog>[] = [
   {
     key: "userAgent",
     title: "기기",
-    // User-Agent는 길어서 한 줄로 두면 표가 지나치게 넓어진다. 자르지 않고 줄바꿈해 전부 보인다
-    width: 280,
-    render: (log) => (
-      <span style={{ overflowWrap: "anywhere" }}>{log.userAgent}</span>
-    ),
+    width: 270,
+    render: (log) => <UserAgentCell userAgent={log.userAgent} />,
   },
 ];
+
+// User-Agent는 길어서 평소엔 한 줄로 줄이고, 누르면 펼쳐 전부 보인다 (다시 누르면 접힘)
+function UserAgentCell({ userAgent }: { userAgent: string }) {
+  const [open, setOpen] = useState(false);
+  if (!userAgent) return null;
+  return (
+    <button
+      type='button'
+      aria-expanded={open}
+      title={open ? "접기" : "펼쳐서 전부 보기"}
+      onClick={() => setOpen((prev) => !prev)}
+      style={{
+        display: "block",
+        // 표가 auto 레이아웃이라, 접힌 긴 글자가 칸을 넓히지 않도록 너비 0에서 칸 폭까지만 채운다
+        width: 0,
+        minWidth: "100%",
+        padding: 0,
+        border: 0,
+        background: "none",
+        color: "inherit",
+        font: "inherit",
+        textAlign: "left",
+        cursor: "pointer",
+        ...(open
+          ? { overflowWrap: "anywhere" }
+          : {
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }),
+      }}
+    >
+      {userAgent}
+    </button>
+  );
+}
 
 const ALL = "";
 
