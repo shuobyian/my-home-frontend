@@ -57,7 +57,7 @@ const columns: TableColumn<ActivityLog>[] = [
     key: "detail",
     title: "내용",
     // 모든 칸에 너비가 있어야 표 최소 너비가 잡혀, 좁은 화면에서 칸이 찌그러지지 않고 가로 스크롤된다
-    width: 160,
+    width: 350,
     render: (log) => {
       const text = describeActivity(log);
       // 지워진 제보는 링크를 걸지 않는다
@@ -75,22 +75,23 @@ const columns: TableColumn<ActivityLog>[] = [
   {
     key: "ip",
     title: "IP",
-    // 프록시를 거친 주소까지 쉼표로 이어져(예: 클라이언트,Cloudflare,Render 내부) 한 줄에 다 보이게 넓힌다
-    width: 340,
-    render: (log) => <span style={{ whiteSpace: "nowrap" }}>{log.ip}</span>,
+    // 프록시를 거친 주소까지 쉼표로 이어진다(예: 클라이언트,Cloudflare,Render 내부). 펼치면 주소마다 한 줄
+    width: 150,
+    render: (log) => <ExpandableText text={log.ip} splitBy=',' />,
   },
   {
     key: "userAgent",
     title: "기기",
     width: 270,
-    render: (log) => <UserAgentCell userAgent={log.userAgent} />,
+    render: (log) => <ExpandableText text={log.userAgent} />,
   },
 ];
 
-// User-Agent는 길어서 평소엔 한 줄로 줄이고, 누르면 펼쳐 전부 보인다 (다시 누르면 접힘)
-function UserAgentCell({ userAgent }: { userAgent: string }) {
+// 긴 값(IP·User-Agent)은 평소엔 한 줄로 줄이고, 누르면 펼쳐 전부 보인다 (다시 누르면 접힘).
+// splitBy를 주면 펼쳤을 때 그 구분자마다 줄을 바꾼다.
+function ExpandableText({ text, splitBy }: { text: string; splitBy?: string }) {
   const [open, setOpen] = useState(false);
-  if (!userAgent) return null;
+  if (!text) return null;
   return (
     <button
       type='button'
@@ -110,7 +111,7 @@ function UserAgentCell({ userAgent }: { userAgent: string }) {
         textAlign: "left",
         cursor: "pointer",
         ...(open
-          ? { overflowWrap: "anywhere" }
+          ? { overflowWrap: "anywhere", whiteSpace: "pre-line" }
           : {
               overflow: "hidden",
               textOverflow: "ellipsis",
@@ -118,7 +119,7 @@ function UserAgentCell({ userAgent }: { userAgent: string }) {
             }),
       }}
     >
-      {userAgent}
+      {open && splitBy ? text.split(splitBy).join("\n") : text}
     </button>
   );
 }
