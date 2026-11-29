@@ -22,7 +22,10 @@ import {
   Title,
 } from "@/ui";
 
-const columns: TableColumn<ActivityLog>[] = [
+// 펼친 행(openIds)의 IP·기기는 전부, 나머지는 한 줄로 줄여 보인다
+const buildColumns = (
+  openIds: ReadonlySet<number>
+): TableColumn<ActivityLog>[] => [
   {
     key: "createdAt",
     title: "시각",
@@ -77,39 +80,38 @@ const columns: TableColumn<ActivityLog>[] = [
     title: "IP",
     // 프록시를 거친 주소까지 쉼표로 이어진다(예: 클라이언트,Cloudflare,Render 내부). 펼치면 주소마다 한 줄
     width: 150,
-    render: (log) => <ExpandableText text={log.ip} splitBy=',' />,
+    render: (log) => (
+      <CollapsibleText text={log.ip} open={openIds.has(log.id)} splitBy=',' />
+    ),
   },
   {
     key: "userAgent",
     title: "기기",
     width: 270,
-    render: (log) => <ExpandableText text={log.userAgent} />,
+    render: (log) => (
+      <CollapsibleText text={log.userAgent} open={openIds.has(log.id)} />
+    ),
   },
 ];
 
-// 긴 값(IP·User-Agent)은 평소엔 한 줄로 줄이고, 누르면 펼쳐 전부 보인다 (다시 누르면 접힘).
+// 긴 값(IP·User-Agent). 접으면 한 줄 말줄임, 펼치면 전부 보인다.
 // splitBy를 주면 펼쳤을 때 그 구분자마다 줄을 바꾼다.
-function ExpandableText({ text, splitBy }: { text: string; splitBy?: string }) {
-  const [open, setOpen] = useState(false);
-  if (!text) return null;
+function CollapsibleText({
+  text,
+  open,
+  splitBy,
+}: {
+  text: string;
+  open: boolean;
+  splitBy?: string;
+}) {
   return (
-    <button
-      type='button'
-      aria-expanded={open}
-      title={open ? "접기" : "펼쳐서 전부 보기"}
-      onClick={() => setOpen((prev) => !prev)}
+    <span
       style={{
         display: "block",
         // 표가 auto 레이아웃이라, 접힌 긴 글자가 칸을 넓히지 않도록 너비 0에서 칸 폭까지만 채운다
         width: 0,
         minWidth: "100%",
-        padding: 0,
-        border: 0,
-        background: "none",
-        color: "inherit",
-        font: "inherit",
-        textAlign: "left",
-        cursor: "pointer",
         ...(open
           ? { overflowWrap: "anywhere", whiteSpace: "pre-line" }
           : {
@@ -120,7 +122,7 @@ function ExpandableText({ text, splitBy }: { text: string; splitBy?: string }) {
       }}
     >
       {open && splitBy ? text.split(splitBy).join("\n") : text}
-    </button>
+    </span>
   );
 }
 
@@ -133,6 +135,14 @@ export function ActivityLogPage() {
     size: 50,
   });
   const logs = useActivityLogsQuery(params);
+  // 행을 누르면(Enter도) 그 행의 IP·기기를 함께 펼치고, 다시 누르면 접는다
+  const [openIds, setOpenIds] = useState<ReadonlySet<number>>(() => new Set());
+  const toggleOpen = (id: number) =>
+    setOpenIds((prev) => {
+      const next = new Set(prev);
+      if (!next.delete(id)) next.add(id);
+      return next;
+    });
 
   return (
     <Stack vertical>
@@ -177,9 +187,10 @@ export function ActivityLogPage() {
       </FieldRow>
       <Table
         size='small'
-        columns={columns}
+        columns={buildColumns(openIds)}
         data={logs.data?.content ?? []}
         rowKey={(log) => log.id}
+        onRowClick={(log) => toggleOpen(log.id)}
         loading={logs.isFetching}
         emptyText='로그가 없습니다.'
         pagination={{
