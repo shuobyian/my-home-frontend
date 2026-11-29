@@ -4,9 +4,11 @@ import {
   CatalogCheckPage,
   ManageHomePage,
   MarketManagePage,
+  MemberManagePage,
   ProductManagePage,
 } from "@/app/managePages";
 import { RequireAdmin } from "@/app/RequireAdmin";
+import { RequireVerified } from "@/app/RequireVerified";
 import { ROUTES } from "@/app/routes";
 import { AuthPage } from "@/pages/AuthPage";
 import { CalculationPage } from "@/pages/CalculationPage";
@@ -40,12 +42,14 @@ export function AppRoutes() {
           path={ROUTES.FREE_CALCULATION}
           element={<CalculationPage scope='free' />}
         />
-        <Route path={ROUTES.INVENTORY} element={<InventoryPage />} />
         <Route path={ROUTES.PROFILE} element={<ProfilePage />} />
-        <Route path={ROUTES.REPORT} element={<ReportListPage />} />
-        <Route path={ROUTES.REPORT_NEW} element={<ReportFormPage />} />
-        <Route path={ROUTES.REPORT_DETAIL} element={<ReportDetailPage />} />
-        <Route path={ROUTES.REPORT_EDIT} element={<ReportFormPage />} />
+        <Route element={<RequireVerified />}>
+          <Route path={ROUTES.INVENTORY} element={<InventoryPage />} />
+          <Route path={ROUTES.REPORT} element={<ReportListPage />} />
+          <Route path={ROUTES.REPORT_NEW} element={<ReportFormPage />} />
+          <Route path={ROUTES.REPORT_DETAIL} element={<ReportDetailPage />} />
+          <Route path={ROUTES.REPORT_EDIT} element={<ReportFormPage />} />
+        </Route>
         <Route path={ROUTES.LOGIN} element={<AuthPage mode='login' />} />
         <Route path={ROUTES.SIGNUP} element={<AuthPage mode='signup' />} />
         <Route element={<RequireAdmin />}>
@@ -54,6 +58,7 @@ export function AppRoutes() {
           <Route path={ROUTES.MANAGE_MARKET} element={<MarketManagePage />} />
           <Route path={ROUTES.MANAGE_CHECK} element={<CatalogCheckPage />} />
           <Route path={ROUTES.MANAGE_LOG} element={<ActivityLogPage />} />
+          <Route path={ROUTES.MANAGE_MEMBER} element={<MemberManagePage />} />
         </Route>
         <Route path='*' element={<NotFoundPage />} />
       </Route>

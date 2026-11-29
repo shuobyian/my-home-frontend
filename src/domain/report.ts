@@ -6,6 +6,7 @@ import {
   REPORT_STATUS_LABEL,
   TOOL_LABEL,
   TOOL_OPTIONS,
+  VERIFICATION_LABEL,
 } from "@/domain/labels";
 import { formatNumber } from "@/lib/format";
 import {
@@ -13,6 +14,7 @@ import {
   ChangeTarget,
   ChangeTargetType,
   ReportStatus,
+  Verification,
 } from "@/types/enums";
 import { Experience } from "@/types/experience";
 import { Market } from "@/types/market";
@@ -218,7 +220,7 @@ export function toChangeInput(
   };
 }
 
-// 활동 로그의 내용 한 줄(제보 번호·제목, 닉네임 변경 전후). 그 밖의 회원 활동은 빈 문자열
+// 활동 로그의 내용 한 줄(제보 번호·제목, 닉네임 변경 전후, 닉네임 인증). 그 밖의 회원 활동은 빈 문자열
 export function describeActivity({ action, reportId, detail }: ActivityLog) {
   const text = (key: string) => {
     const value = detail[key];
@@ -226,6 +228,12 @@ export function describeActivity({ action, reportId, detail }: ActivityLog) {
   };
   if (action === ActivityActionType.PROFILE_UPDATE) {
     return `${text("before")} → ${text("after")}`;
+  }
+  if (action === ActivityActionType.NICKNAME_PHOTO) return text("nickname");
+  if (action === ActivityActionType.NICKNAME_REVIEW) {
+    const result = VERIFICATION_LABEL[text("verification") as Verification];
+    const reason = text("rejectReason");
+    return `${text("username")}(${text("nickname")}) → ${result ?? ""}${reason && `: ${reason}`}`;
   }
   if (reportId === null) return "";
   const status = REPORT_STATUS_LABEL[text("status") as ReportStatus];

@@ -1,3 +1,4 @@
+import { MemberSearchParams } from "@/types/auth";
 import { WalnutParams } from "@/types/experience";
 import { ProductSearchParams } from "@/types/product";
 import { ActivityLogSearchParams, ReportSearchParams } from "@/types/report";
@@ -58,6 +59,19 @@ export const reportKeys = {
     [...reportKeys.lists, userId, params] as const,
   detail: (userId: number | undefined, id: number) =>
     [...reportKeys.all, "detail", userId, id] as const,
+};
+
+// 내 정보. 회원 id를 키에 넣어 다른 계정으로 바꿔 로그인하면 다시 받는다
+export const authKeys = {
+  me: (userId: number | undefined) => ["auth", "me", userId] as const,
+};
+
+// 회원 목록과 인증 사진(관리자)
+export const memberKeys = {
+  all: ["member"] as const,
+  lists: ["member", "list"] as const,
+  list: (params: MemberSearchParams) => [...memberKeys.lists, params] as const,
+  photo: (id: number) => [...memberKeys.all, "photo", id] as const,
 };
 
 export const logKeys = {

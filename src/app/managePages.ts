@@ -7,6 +7,7 @@ const loadProductManage = () => import("@/pages/manage/ProductManagePage");
 const loadMarketManage = () => import("@/pages/manage/MarketManagePage");
 const loadCatalogCheck = () => import("@/pages/manage/CatalogCheckPage");
 const loadActivityLog = () => import("@/pages/manage/ActivityLogPage");
+const loadMemberManage = () => import("@/pages/manage/MemberManagePage");
 
 export const ManageHomePage = lazy(() =>
   loadManageHome().then((m) => ({ default: m.ManageHomePage }))
@@ -23,6 +24,9 @@ export const CatalogCheckPage = lazy(() =>
 export const ActivityLogPage = lazy(() =>
   loadActivityLog().then((m) => ({ default: m.ActivityLogPage }))
 );
+export const MemberManagePage = lazy(() =>
+  loadMemberManage().then((m) => ({ default: m.MemberManagePage }))
+);
 
 // 관리자 확인 뒤 관리 화면 코드를 미리 받아 둔다. 화면 이동이 transition으로 처리되어
 // 처음 여는 관리 메뉴는 코드를 받는 동안 아무 반응이 없기 때문이다.
@@ -34,5 +38,6 @@ export function preloadManagePages() {
     loadMarketManage,
     loadCatalogCheck,
     loadActivityLog,
+    loadMemberManage,
   ].forEach((load) => load().catch(() => {}));
 }

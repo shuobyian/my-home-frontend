@@ -13,6 +13,8 @@ import {
   ReportStatusType,
   Tool,
   ToolType,
+  Verification,
+  VerificationType,
 } from "@/types/enums";
 
 // Record로 정의해 enum 값이 추가되면 라벨 누락을 컴파일 시점에 잡는다
@@ -93,12 +95,21 @@ export const ACTIVITY_ACTION_LABEL: Record<ActivityAction, string> = {
   [ActivityActionType.LOGIN_FAILED]: "로그인 실패",
   [ActivityActionType.LOGOUT]: "로그아웃",
   [ActivityActionType.PROFILE_UPDATE]: "닉네임 변경",
+  [ActivityActionType.NICKNAME_PHOTO]: "인증 사진 제출",
+  [ActivityActionType.NICKNAME_REVIEW]: "닉네임 인증 처리",
   [ActivityActionType.PASSWORD_CHANGE]: "비밀번호 변경",
   [ActivityActionType.WITHDRAW]: "회원 탈퇴",
   [ActivityActionType.REPORT_CREATE]: "제보 작성",
   [ActivityActionType.REPORT_UPDATE]: "제보 수정",
   [ActivityActionType.REPORT_DELETE]: "제보 삭제",
   [ActivityActionType.REPORT_ANSWER]: "제보 처리",
+};
+
+export const VERIFICATION_LABEL: Record<Verification, string> = {
+  [VerificationType.NONE]: "미제출",
+  [VerificationType.PENDING]: "인증 대기",
+  [VerificationType.APPROVED]: "인증됨",
+  [VerificationType.REJECTED]: "반려",
 };
 
 const toOptions = <V extends string>(labels: Record<V, string>) =>
@@ -111,3 +122,4 @@ export const REPORT_KIND_OPTIONS = toOptions(REPORT_KIND_LABEL);
 export const REPORT_STATUS_OPTIONS = toOptions(REPORT_STATUS_LABEL);
 export const CHANGE_TARGET_OPTIONS = toOptions(CHANGE_TARGET_LABEL);
 export const ACTIVITY_ACTION_OPTIONS = toOptions(ACTIVITY_ACTION_LABEL);
+export const VERIFICATION_OPTIONS = toOptions(VERIFICATION_LABEL);

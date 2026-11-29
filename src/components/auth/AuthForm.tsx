@@ -1,4 +1,5 @@
 import { getErrorMessage } from "@/apis/errors";
+import { NicknamePhotoField } from "@/components/auth/NicknamePhotoField";
 import { Credentials, SignupInput } from "@/types/auth";
 import { Alert, Button, Field, Form, Input, useForm } from "@/ui";
 
@@ -11,7 +12,7 @@ interface CommonProps {
   error?: unknown;
 }
 
-// 회원가입만 닉네임을 받으므로 모드마다 제출 값이 다르다
+// 회원가입만 닉네임·인증 사진을 받으므로 모드마다 제출 값이 다르다
 type AuthFormProps = CommonProps &
   (
     | { mode: "login"; onSubmit: (credentials: Credentials) => void }
@@ -20,17 +21,23 @@ type AuthFormProps = CommonProps &
 
 // 서버 검증 메시지 앞의 필드 이름("password: ...")은 화면에서 뺀다
 const withoutFieldNames = (message: string) =>
-  message.replace(/(^|, )(username|password|nickname): /g, "$1");
+  message.replace(/(^|, )(username|password|nickname|photo): /g, "$1");
 
 // 로그인·회원가입 입력(로그인 화면과 관리 화면의 다시 로그인 창이 함께 쓴다).
-// 회원가입은 게임 닉네임도 받고, 비밀번호를 한 번 더 받아 오타를 막는다.
+// 회원가입은 게임 닉네임과 그 닉네임이 보이는 인증 사진도 받고, 비밀번호를 한 번 더 받아 오타를 막는다.
 // 아이디·비밀번호·닉네임 규칙은 서버가 검사해 그 메시지를 보여 준다.
 export function AuthForm(props: AuthFormProps) {
   const { mode, loading, error } = props;
   const signup = mode === "signup";
   const form = useForm(
-    { username: "", password: "", passwordConfirm: "", nickname: "" },
-    ({ username, password, passwordConfirm, nickname }) => ({
+    {
+      username: "",
+      password: "",
+      passwordConfirm: "",
+      nickname: "",
+      photo: "",
+    },
+    ({ username, password, passwordConfirm, nickname, photo }) => ({
       username: username.trim() ? undefined : "아이디를 입력해주세요.",
       password: password ? undefined : "비밀번호를 입력해주세요.",
       passwordConfirm:
@@ -39,14 +46,18 @@ export function AuthForm(props: AuthFormProps) {
           : "비밀번호가 일치하지 않습니다.",
       nickname:
         !signup || nickname.trim() ? undefined : "닉네임을 입력해주세요.",
+      photo:
+        !signup || photo
+          ? undefined
+          : "닉네임이 보이는 인증 사진을 올려주세요.",
     })
   );
 
   return (
     <Form
-      onSubmit={form.handleSubmit(({ username, password, nickname }) => {
+      onSubmit={form.handleSubmit(({ username, password, nickname, photo }) => {
         if (props.mode === "signup")
-          props.onSubmit({ username, password, nickname });
+          props.onSubmit({ username, password, nickname, photo });
         else props.onSubmit({ username, password });
       })}
     >
@@ -110,6 +121,14 @@ export function AuthForm(props: AuthFormProps) {
             autoComplete='nickname'
           />
         </Field>
+      )}
+      {signup && (
+        <NicknamePhotoField
+          required
+          value={form.values.photo}
+          onChange={(photo) => form.set("photo", photo)}
+          error={form.errors.photo}
+        />
       )}
       {error != null && (
         <Alert title={withoutFieldNames(getErrorMessage(error))} />

@@ -9,13 +9,16 @@ function isAuthSession(value: unknown): value is AuthSession {
   const { token, expiresAt, user } = value as Record<string, unknown>;
   if (typeof token !== "string" || typeof expiresAt !== "string") return false;
   if (typeof user !== "object" || user === null) return false;
-  // 닉네임이 생기기 전에 저장한 세션은 다시 로그인해 닉네임을 받는다
-  const { id, username, nickname, isAdmin } = user as Record<string, unknown>;
+  // 닉네임·닉네임 인증이 생기기 전에 저장한 세션은 다시 로그인해 받는다
+  const { id, username, nickname, isAdmin, verification, rejectReason } =
+    user as Record<string, unknown>;
   return (
     typeof id === "number" &&
     typeof username === "string" &&
     typeof nickname === "string" &&
-    typeof isAdmin === "boolean"
+    typeof isAdmin === "boolean" &&
+    typeof verification === "string" &&
+    typeof rejectReason === "string"
   );
 }
 
@@ -46,7 +49,7 @@ export function saveAuthSession(session: AuthSession) {
   set(session);
 }
 
-// 토큰은 두고 회원 정보만 바꾼다(프로필 수정). 그새 로그아웃했거나 다른 계정으로 바꿨으면 두지 않는다.
+// 토큰은 두고 회원 정보만 바꾼다(프로필 수정, 내 정보 다시 받기). 그새 로그아웃했거나 다른 계정으로 바꿨으면 두지 않는다.
 export function saveSessionUser(user: User) {
   if (current?.user.id === user.id) saveAuthSession({ ...current, user });
 }

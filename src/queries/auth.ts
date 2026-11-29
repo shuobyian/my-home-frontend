@@ -1,11 +1,32 @@
-import { login, logout, signup, updateProfile } from "@/apis/auth";
+import {
+  fetchMe,
+  fetchMemberPhoto,
+  fetchMembers,
+  login,
+  logout,
+  reviewMember,
+  signup,
+  updateProfile,
+} from "@/apis/auth";
+import { authKeys, logKeys, memberKeys } from "@/queries/keys";
 import {
   clearAuthSession,
   saveAuthSession,
   saveSessionUser,
 } from "@/lib/authSession";
-import { Credentials, ProfileInput, SignupInput } from "@/types/auth";
-import { useMutation } from "@tanstack/react-query";
+import {
+  Credentials,
+  MemberReviewInput,
+  MemberSearchParams,
+  ProfileInput,
+  SignupInput,
+} from "@/types/auth";
+import {
+  keepPreviousData,
+  useMutation,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
 
 // 성공하면 세션을 저장한다. 화면은 state/auth의 useCurrentUser로 바로 반영된다.
 // v5는 두 번째 인자로 뮤테이션 컨텍스트를 넘기므로 API 함수에는 입력값만 전달한다.
@@ -21,6 +42,22 @@ export const useSignupMutation = () =>
     onSuccess: (session) => saveAuthSession(session),
   });
 
+// 로그인한 동안 내 정보를 서버에서 다시 받아 세션에 둔다. 관리자가 닉네임 인증을 처리하면
+// 다시 로그인하지 않아도 이 탭으로 돌아올 때(창 포커스) 메뉴·화면 제한이 바뀐다.
+// 덧붙이는 확인이라 실패해도 오류 화면을 띄우지 않는다(401이면 apis/client가 로그아웃한다).
+export const useSyncMeQuery = (userId: number | undefined) =>
+  useQuery({
+    queryKey: authKeys.me(userId),
+    queryFn: async () => {
+      const user = await fetchMe();
+      saveSessionUser(user);
+      return user;
+    },
+    enabled: userId !== undefined,
+    refetchOnWindowFocus: true,
+    throwOnError: false,
+  });
+
 // 저장한 세션의 회원 정보도 바꿔 메뉴의 닉네임이 바로 바뀐다
 export const useUpdateProfileMutation = () =>
   useMutation({
@@ -34,3 +71,32 @@ export const useLogoutMutation = () =>
   useMutation({
     mutationFn: () => logout().finally(clearAuthSession),
   });
+
+export const useMembersQuery = (params: MemberSearchParams) =>
+  useQuery({
+    queryKey: memberKeys.list(params),
+    queryFn: () => fetchMembers(params),
+    placeholderData: keepPreviousData,
+  });
+
+// 사진은 크고 심사가 끝나면 지워지므로 볼 때(id가 있을 때)만 받는다
+export const useMemberPhotoQuery = (id: number | undefined) =>
+  useQuery({
+    queryKey: memberKeys.photo(id ?? 0),
+    queryFn: () => fetchMemberPhoto(id ?? 0),
+    enabled: id !== undefined,
+    throwOnError: false,
+  });
+
+export const useReviewMemberMutation = () => {
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, ...body }: MemberReviewInput & { id: number }) =>
+      reviewMember(id, body),
+    onSuccess: (member) => {
+      queryClient.removeQueries({ queryKey: memberKeys.photo(member.id) });
+      queryClient.invalidateQueries({ queryKey: memberKeys.lists });
+      queryClient.invalidateQueries({ queryKey: logKeys.all });
+    },
+  });
+};

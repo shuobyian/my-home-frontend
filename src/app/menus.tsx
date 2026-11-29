@@ -5,6 +5,7 @@ import {
   FlagIcon,
   HistoryIcon,
   HomeIcon,
+  PictureIcon,
   SlidersIcon,
   SpreadsheetIcon,
   TrendingUpIcon,
@@ -29,7 +30,8 @@ export const USER_MENU: readonly MenuItem[] = [
   { label: "시세 조작 모드", to: ROUTES.FREE, icon: <SlidersIcon /> },
 ];
 
-// 로그인한 회원에게만 보이는 메뉴(누구나 쓰는 메뉴 바로 아래). 화면은 로그인하지 않았으면 로그인으로 보낸다.
+// 닉네임 인증을 받은 회원에게만 보이는 메뉴(누구나 쓰는 메뉴 바로 아래).
+// 화면은 RequireVerified가 로그인하지 않았으면 로그인으로 보내고, 인증 전이면 프로필로 안내한다.
 export const MEMBER_MENU: readonly MenuItem[] = [
   { label: "보유 재료", to: ROUTES.INVENTORY, icon: <BackpackIcon /> },
   // 회원은 자기 제보만, 관리자는 모든 제보를 본다
@@ -47,5 +49,6 @@ export const ADMIN_MENU: readonly MenuItem[] = [
   { label: "물품 리스트", to: ROUTES.MANAGE_PRODUCT, icon: <BoxIcon /> },
   { label: "시세 리스트", to: ROUTES.MANAGE_MARKET, icon: <TrendingUpIcon /> },
   { label: "데이터 점검", to: ROUTES.MANAGE_CHECK, icon: <WarningIcon /> },
+  { label: "회원 인증", to: ROUTES.MANAGE_MEMBER, icon: <PictureIcon /> },
   { label: "활동 로그", to: ROUTES.MANAGE_LOG, icon: <HistoryIcon /> },
 ];
