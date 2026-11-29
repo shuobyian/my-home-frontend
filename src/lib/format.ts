@@ -25,6 +25,10 @@ export function formatGold(number: number) {
   return `${formatNumber(number)}골드`;
 }
 
+export function formatGem(number: number) {
+  return `${formatNumber(number)}젬`;
+}
+
 const dateTimeFormat = new Intl.DateTimeFormat("ko-KR", {
   dateStyle: "short",
   timeStyle: "short",

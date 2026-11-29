@@ -1,4 +1,4 @@
-import { CategoryType, ToolType } from "@/types/enums";
+import { CategoryType, CraftingCurrencyType, ToolType } from "@/types/enums";
 import { createProduct } from "@/test/fixtures";
 import {
   parseExcelRows,
@@ -38,6 +38,7 @@ describe("parseExcelRows - 변환", () => {
         name: "나무 의자",
         level: 1,
         craftingPrice: 100,
+        craftingCurrency: CraftingCurrencyType.GOLD,
         tool: ToolType.WOOD,
         category: CategoryType.NORMAL,
         materials: [{ name: "원목", basic: true, count: 5 }],
@@ -124,6 +125,7 @@ describe("productsToExcelRows", () => {
         name: product.name,
         level: product.level,
         craftingPrice: product.craftingPrice,
+        craftingCurrency: "GOLD",
         tool: product.tool,
         category: product.category,
         name1: "원목",
@@ -214,6 +216,23 @@ describe("parseExcelRows - 검증", () => {
     const { products, errors } = parseExcelRows([]);
     expect(products).toEqual([]);
     expect(errors[0]).toMatch("가져올 행이 없습니다");
+  });
+
+  it("제작비 단위는 비었으면 골드, GEM이면 젬이고 그 밖의 값은 오류다", () => {
+    const { products, errors } = parseExcelRows([
+      createRow({
+        name: "젬 물품",
+        craftingCurrency: CraftingCurrencyType.GEM,
+      }),
+      {
+        ...createRow({ id: 2, name: "이상한 물품" }),
+        craftingCurrency: "RUBY",
+      },
+    ]);
+    expect(products.map((p) => p.craftingCurrency)).toEqual([
+      CraftingCurrencyType.GEM,
+    ]);
+    expect(errors).toEqual(["3행 이상한 물품: 알 수 없는 제작비 단위(RUBY)"]);
   });
 
   it("category가 비어 있으면 서버 기본값 NORMAL로 본다", () => {

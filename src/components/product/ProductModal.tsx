@@ -6,11 +6,21 @@ import {
   MATERIAL_REF_TEXT,
   MaterialRef,
 } from "@/domain/catalog";
-import { CATEGORY_OPTIONS, TOOL_OPTIONS } from "@/domain/labels";
+import {
+  CATEGORY_OPTIONS,
+  CRAFTING_CURRENCY_LABEL,
+  CRAFTING_CURRENCY_OPTIONS,
+  TOOL_OPTIONS,
+} from "@/domain/labels";
 import { MAX_MATERIAL_SLOTS } from "@/domain/productExcel";
 import { styles } from "@/components/product/ProductModal.styles";
 import { Fragment, useId, useState } from "react";
-import { Category, Tool } from "@/types/enums";
+import {
+  Category,
+  CraftingCurrency,
+  CraftingCurrencyType,
+  Tool,
+} from "@/types/enums";
 import { NewMarket } from "@/types/market";
 import { Product, ProductCreateRequest } from "@/types/product";
 import {
@@ -45,6 +55,7 @@ interface ProductValues {
   name?: string;
   level?: number | null;
   craftingPrice?: number | null;
+  craftingCurrency: CraftingCurrency;
   tool?: Tool;
   category?: Category;
   materials: MaterialValues[];
@@ -157,6 +168,8 @@ export function ProductModal({
         product
           ? {
               ...product,
+              craftingCurrency:
+                product.craftingCurrency ?? CraftingCurrencyType.GOLD,
               materials: product.materials.map((material, key) => ({
                 ...material,
                 key,
@@ -164,7 +177,11 @@ export function ProductModal({
               newMarketPrices: {},
             }
           : // 새 줄은 하위재료 여부를 고르지 않은 채로 둔다(이름으로 정하거나 직접 고르게 한다)
-            { materials: [{ key: 0 }], newMarketPrices: {} },
+            {
+              craftingCurrency: CraftingCurrencyType.GOLD,
+              materials: [{ key: 0 }],
+              newMarketPrices: {},
+            },
       (values) =>
         validate(
           values,
@@ -295,8 +312,15 @@ export function ProductModal({
             <NumberInput
               value={values.craftingPrice ?? null}
               onChange={(craftingPrice) => set("craftingPrice", craftingPrice)}
-              suffix='골드'
+              suffix={CRAFTING_CURRENCY_LABEL[values.craftingCurrency]}
               min={0}
+            />
+          </Field>
+          <Field label='제작비 단위' required>
+            <Segmented
+              value={values.craftingCurrency}
+              onChange={(currency) => set("craftingCurrency", currency)}
+              options={CRAFTING_CURRENCY_OPTIONS}
             />
           </Field>
         </FieldRow>

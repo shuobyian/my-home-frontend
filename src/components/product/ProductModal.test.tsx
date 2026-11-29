@@ -161,6 +161,7 @@ describe("ProductModal", () => {
           name: "의자",
           level: 3,
           craftingPrice: 500,
+          craftingCurrency: "GOLD",
           tool: ToolType.WOOD,
           category: CategoryType.NORMAL,
           materials: [{ name: "원목", basic: true, count: 2 }],
@@ -222,6 +223,7 @@ describe("ProductModal 재료 참조", () => {
     name: "반지",
     level: 3,
     craftingPrice: 500,
+    craftingCurrency: "GOLD",
     tool: ToolType.WOOD,
     category: CategoryType.NORMAL,
   };

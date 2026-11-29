@@ -9,6 +9,7 @@ export const ToolType = {
   POTTERY_WHEEL: "POTTERY_WHEEL",
   ALCHEMY_KETTLE: "ALCHEMY_KETTLE",
   MIMI: "MIMI",
+  ROBIN: "ROBIN",
 } as const;
 export type Tool = (typeof ToolType)[keyof typeof ToolType];
 
@@ -17,6 +18,14 @@ export const CategoryType = {
   EVENT: "EVENT",
 } as const;
 export type Category = (typeof CategoryType)[keyof typeof CategoryType];
+
+// 제작비 단위. 젬 제작비는 골드 합계(필요 금액)에 더하지 않는다
+export const CraftingCurrencyType = {
+  GOLD: "GOLD",
+  GEM: "GEM",
+} as const;
+export type CraftingCurrency =
+  (typeof CraftingCurrencyType)[keyof typeof CraftingCurrencyType];
 
 // 기초 재료(시세)를 얻는 곳으로 나눈 분류. 보여 주는 순서대로 적는다.
 // 값과 순서는 서버(my-home-backend apps/markets/models.py MarketGroup)와 같아야 한다(이름은 domain/labels.ts)

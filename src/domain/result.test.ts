@@ -1,4 +1,5 @@
 import {
+  formatCraftingPrice,
   getTotalCost,
   isResult,
   MUNG_UNIT,
@@ -7,7 +8,7 @@ import {
   requiresAffinity,
   toMung,
 } from "@/domain/result";
-import { ToolType } from "@/types/enums";
+import { CraftingCurrencyType, ToolType } from "@/types/enums";
 import { createResult } from "@/test/fixtures";
 
 describe("isResult", () => {
@@ -67,6 +68,30 @@ describe("getTotalCost", () => {
     expect(
       getTotalCost(createResult({ totalPrice: 5300, craftingPrice: 100 }))
     ).toBe(5400);
+  });
+
+  it("젬 제작비는 골드 합계에 더하지 않는다", () => {
+    expect(
+      getTotalCost(
+        createResult({
+          totalPrice: 5300,
+          craftingPrice: 1,
+          craftingCurrency: CraftingCurrencyType.GEM,
+        })
+      )
+    ).toBe(5300);
+  });
+});
+
+describe("formatCraftingPrice", () => {
+  it("단위를 붙인다(없으면 골드)", () => {
+    expect(formatCraftingPrice({ craftingPrice: 1200 })).toBe("1,200골드");
+    expect(
+      formatCraftingPrice({
+        craftingPrice: 2,
+        craftingCurrency: CraftingCurrencyType.GEM,
+      })
+    ).toBe("2젬");
   });
 });
 

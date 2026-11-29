@@ -1,4 +1,4 @@
-import { Category, Tool } from "@/types/enums";
+import { Category, CraftingCurrency, Tool } from "@/types/enums";
 import { Market } from "@/types/market";
 import { Product } from "@/types/product";
 
@@ -19,7 +19,9 @@ export interface Result {
   // 물품의 tool·category를 복사한 값
   tool: Tool;
   category: Category;
+  // 제작 개수만큼의 제작비. 단위는 craftingCurrency(없으면 골드)
   craftingPrice: number;
+  craftingCurrency?: CraftingCurrency;
   materials: MaterialCost[];
   totalPrice: number;
 }
@@ -39,6 +41,8 @@ export interface ResultRow {
 // page·size를 보내지 않으므로 서버는 조건에 맞는 결과를 모두 돌려준다
 export interface ResultSearchParams {
   name?: string;
+  // 시리즈 이름(물품명에 들어 있는 말). 물품명 검색과 따로 거른다
+  series?: string;
   tool?: Tool;
   category?: Category;
 }

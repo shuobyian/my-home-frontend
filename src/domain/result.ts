@@ -1,4 +1,5 @@
-import { ToolType } from "@/types/enums";
+import { formatGem, formatGold } from "@/lib/format";
+import { CraftingCurrencyType, ToolType } from "@/types/enums";
 import { MaterialCost, Result } from "@/types/result";
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -43,9 +44,26 @@ export function mungRemainder(count: number) {
   return count % MUNG_UNIT;
 }
 
-// 제작에 드는 전체 비용(재료비 + 제작비)
+// 제작비를 젬으로 내는 물품
+export function isGemCrafting({
+  craftingCurrency,
+}: Pick<Result, "craftingCurrency">) {
+  return craftingCurrency === CraftingCurrencyType.GEM;
+}
+
+// 제작에 드는 골드(재료비 + 골드 제작비). 젬 제작비는 더하지 않는다
 export function getTotalCost(result: Result) {
-  return result.totalPrice + result.craftingPrice;
+  return result.totalPrice + (isGemCrafting(result) ? 0 : result.craftingPrice);
+}
+
+// 제작비를 단위와 함께 쓴다(예: 1젬, 1,200골드)
+export function formatCraftingPrice({
+  craftingPrice,
+  craftingCurrency,
+}: Pick<Result, "craftingPrice" | "craftingCurrency">) {
+  return isGemCrafting({ craftingCurrency })
+    ? formatGem(craftingPrice)
+    : formatGold(craftingPrice);
 }
 
 // 미미 화덕으로 만드는 물품은 레벨 대신 미미 호감도가 필요하다

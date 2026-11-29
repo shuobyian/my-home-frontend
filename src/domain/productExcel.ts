@@ -1,4 +1,11 @@
-import { Category, CategoryType, Tool, ToolType } from "@/types/enums";
+import {
+  Category,
+  CategoryType,
+  CraftingCurrency,
+  CraftingCurrencyType,
+  Tool,
+  ToolType,
+} from "@/types/enums";
 import { Product, ProductMaterial } from "@/types/product";
 
 // 물품 하나에 넣을 수 있는 재료 수(엑셀 재료 슬롯 수)
@@ -11,6 +18,8 @@ export interface ProductExcelRow {
   name: string;
   level: number;
   craftingPrice: number;
+  // 비었으면 골드
+  craftingCurrency?: CraftingCurrency;
   tool: Tool;
   category: Category;
   name1?: string;
@@ -38,6 +47,7 @@ export interface ExcelImportResult {
 
 const TOOLS: string[] = Object.values(ToolType);
 const CATEGORIES: string[] = Object.values(CategoryType);
+const CURRENCIES: string[] = Object.values(CraftingCurrencyType);
 const SLOTS = [1, 2, 3, 4, 5] as const;
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -129,6 +139,11 @@ export function parseExcelRows(rows: unknown[]): ExcelImportResult {
     const craftingPrice = readNumber(row.craftingPrice);
     if (!isInt32(craftingPrice))
       rowErrors.push("크래프팅 가격은 정수여야 합니다");
+    const craftingCurrency = isBlank(row.craftingCurrency)
+      ? CraftingCurrencyType.GOLD
+      : String(row.craftingCurrency).trim();
+    if (!CURRENCIES.includes(craftingCurrency))
+      rowErrors.push(`알 수 없는 제작비 단위(${craftingCurrency})`);
     const tool = String(row.tool ?? "").trim();
     if (!TOOLS.includes(tool))
       rowErrors.push(`알 수 없는 도구(${tool || "빈 값"})`);
@@ -173,6 +188,7 @@ export function parseExcelRows(rows: unknown[]): ExcelImportResult {
       name: name as string,
       level,
       craftingPrice,
+      craftingCurrency: craftingCurrency as CraftingCurrency,
       tool: tool as Tool,
       category: category as Category,
       materials,
@@ -186,8 +202,17 @@ export function parseExcelRows(rows: unknown[]): ExcelImportResult {
 }
 
 export function productsToExcelRows(items: Product[]): ProductExcelRow[] {
-  return items.map(({ materials, ...item }) => {
-    const row: ProductExcelRow = { ...item };
+  return items.map(({ materials, craftingCurrency, ...item }) => {
+    // 제작비 단위 열은 크래프팅 가격 바로 오른쪽에 둔다
+    const { id, name, level, craftingPrice, ...rest } = item;
+    const row: ProductExcelRow = {
+      id,
+      name,
+      level,
+      craftingPrice,
+      craftingCurrency: craftingCurrency ?? CraftingCurrencyType.GOLD,
+      ...rest,
+    };
     SLOTS.forEach((slot, index) => {
       const material = materials[index];
       row[`name${slot}`] = material?.name;
@@ -247,11 +272,21 @@ export function normalizeProductIds(products: Product[]): Product[] {
 export function toDraftProducts(products: readonly Product[]): Product[] {
   return normalizeProductIds(
     products.map(
-      ({ id, name, level, craftingPrice, tool, category, materials }) => ({
+      ({
         id,
         name,
         level,
         craftingPrice,
+        craftingCurrency,
+        tool,
+        category,
+        materials,
+      }) => ({
+        id,
+        name,
+        level,
+        craftingPrice,
+        craftingCurrency: craftingCurrency ?? CraftingCurrencyType.GOLD,
         tool,
         category,
         materials: materials.map(({ name, basic, count }) => ({
@@ -283,6 +318,7 @@ const nameOf = ({ name }: Pick<Product, "name">) => name.trim();
 const contentOf = ({
   level,
   craftingPrice,
+  craftingCurrency,
   tool,
   category,
   materials,
@@ -290,6 +326,7 @@ const contentOf = ({
   JSON.stringify([
     level,
     craftingPrice,
+    craftingCurrency ?? CraftingCurrencyType.GOLD,
     tool,
     category,
     materials.map(({ name, basic, count }) => [name.trim(), basic, count]),

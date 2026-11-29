@@ -176,6 +176,7 @@ describe("ProductManagePage 결과 연결", () => {
     name: "반지",
     level: 3,
     craftingPrice: 500,
+    craftingCurrency: "GOLD",
     tool: ToolType.WOOD,
     category: CategoryType.NORMAL,
     materials: [{ name: "은", basic: true, count: 2 }],
