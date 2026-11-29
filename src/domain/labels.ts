@@ -5,6 +5,8 @@ import {
   CategoryType,
   ChangeTarget,
   ChangeTargetType,
+  CraftingCurrency,
+  CraftingCurrencyType,
   MarketGroup,
   MarketGroupType,
   ReportKind,
@@ -27,6 +29,12 @@ export const TOOL_LABEL: Record<Tool, string> = {
   [ToolType.POTTERY_WHEEL]: "도자기 물레",
   [ToolType.ALCHEMY_KETTLE]: "별님 연금솥",
   [ToolType.MIMI]: "미미 화덕",
+  [ToolType.ROBIN]: "로빈 작업대",
+};
+
+export const CRAFTING_CURRENCY_LABEL: Record<CraftingCurrency, string> = {
+  [CraftingCurrencyType.GOLD]: "골드",
+  [CraftingCurrencyType.GEM]: "젬",
 };
 
 export const CATEGORY_LABEL: Record<Category, string> = {
@@ -123,3 +131,4 @@ export const REPORT_STATUS_OPTIONS = toOptions(REPORT_STATUS_LABEL);
 export const CHANGE_TARGET_OPTIONS = toOptions(CHANGE_TARGET_LABEL);
 export const ACTIVITY_ACTION_OPTIONS = toOptions(ACTIVITY_ACTION_LABEL);
 export const VERIFICATION_OPTIONS = toOptions(VERIFICATION_LABEL);
+export const CRAFTING_CURRENCY_OPTIONS = toOptions(CRAFTING_CURRENCY_LABEL);

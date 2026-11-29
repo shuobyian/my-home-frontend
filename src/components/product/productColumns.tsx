@@ -1,5 +1,5 @@
 import { getToolLabel } from "@/domain/labels";
-import { formatGold } from "@/lib/format";
+import { formatCraftingPrice } from "@/domain/result";
 import { Product } from "@/types/product";
 import { Stack, TableColumn } from "@/ui";
 
@@ -20,7 +20,7 @@ export const productColumns: TableColumn<Product>[] = [
   {
     title: "크래프팅 가격",
     key: "craftingPrice",
-    render: ({ craftingPrice }) => formatGold(craftingPrice),
+    render: formatCraftingPrice,
     width: 120,
   },
   {

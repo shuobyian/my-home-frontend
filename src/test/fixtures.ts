@@ -1,6 +1,6 @@
 import { AuthSession, User } from "@/types/auth";
 import { CatalogCheck, CatalogProblem } from "@/types/catalog";
-import { CategoryType, ToolType } from "@/types/enums";
+import { CategoryType, CraftingCurrencyType, ToolType } from "@/types/enums";
 import { Product } from "@/types/product";
 import { Result } from "@/types/result";
 
@@ -11,6 +11,7 @@ export function createProduct(overrides: Partial<Product> = {}): Product {
     name: "나무 의자",
     level: 1,
     craftingPrice: 100,
+    craftingCurrency: CraftingCurrencyType.GOLD,
     tool: ToolType.WOOD,
     category: CategoryType.NORMAL,
     materials: [{ name: "원목", basic: true, count: 1 }],

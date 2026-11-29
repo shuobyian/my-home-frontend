@@ -29,6 +29,7 @@ export function HomePage() {
   // 쪽을 나누지 않고 검색 조건의 결과를 한 번에 모두 받는다
   const { data: results, isFetching } = useResultsQuery({
     name: search.name || undefined,
+    series: search.series,
     tool: search.tool,
     category: search.category,
   });

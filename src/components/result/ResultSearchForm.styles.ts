@@ -12,7 +12,7 @@ export const styles = {
     align-items: end;
 
     @media (min-width: ${breakpoints.tablet}) {
-      grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr);
+      grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
     }
   `,
   name: css`

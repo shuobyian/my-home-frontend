@@ -3,7 +3,12 @@ import { ResultDetail } from "@/components/result/ResultDetail";
 import { styles } from "@/components/result/ResultCards.styles";
 import { OwnedCounts, sumShortagePrice } from "@/domain/inventory";
 import { getToolLabel } from "@/domain/labels";
-import { getTotalCost, requiresAffinity } from "@/domain/result";
+import {
+  formatCraftingPrice,
+  getTotalCost,
+  isGemCrafting,
+  requiresAffinity,
+} from "@/domain/result";
 import { formatGold } from "@/lib/format";
 import { useState } from "react";
 import { Result } from "@/types/result";
@@ -123,7 +128,10 @@ function ResultCardBody({ result, owned }: ResultCardBodyProps) {
       <dl css={styles.costs}>
         <dt>필요 금액</dt>
         <dd>
-          <Text strong>{formatGold(getTotalCost(result))}</Text>
+          <Text strong>
+            {formatGold(getTotalCost(result))}
+            {isGemCrafting(result) && ` + ${formatCraftingPrice(result)}`}
+          </Text>
         </dd>
         {owned && (
           <>

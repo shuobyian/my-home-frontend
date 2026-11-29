@@ -1,4 +1,4 @@
-import { Category, Tool } from "@/types/enums";
+import { Category, CraftingCurrency, Tool } from "@/types/enums";
 
 // 물품의 직속 재료
 export interface ProductMaterial {
@@ -16,6 +16,8 @@ export interface Product {
   name: string;
   level: number;
   craftingPrice: number;
+  // 제작비 단위. 없으면 골드(이전에 저장한 장바구니·엑셀 데이터)
+  craftingCurrency?: CraftingCurrency;
   tool: Tool;
   category: Category;
   materials: ProductMaterial[];

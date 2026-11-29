@@ -1,7 +1,7 @@
 import { DebounceInput } from "@/components/common/DebounceInput";
 import { Panel } from "@/components/common/Panel";
 import { CATEGORY_OPTIONS, TOOL_OPTIONS } from "@/domain/labels";
-import { ResultSearchState } from "@/domain/resultSearch";
+import { ResultSearchState, SERIES_OPTIONS } from "@/domain/resultSearch";
 import { styles } from "./ResultSearchForm.styles";
 import { useState } from "react";
 import { Field, Select } from "@/ui";
@@ -16,7 +16,7 @@ interface ResultSearchFormProps {
   loading?: boolean;
 }
 
-// 홈 결과 검색 입력(물품명·도구·카테고리). 도구·카테고리는 고르면 바로, 물품명은 입력을 멈추면 검색한다.
+// 홈 결과 검색 입력(물품명·시리즈·도구·카테고리). 시리즈·도구·카테고리는 고르면 바로, 물품명은 입력을 멈추면 검색한다.
 export function ResultSearchForm({
   filter,
   onSearch,
@@ -44,6 +44,16 @@ export function ResultSearchForm({
             />
           </Field>
         </div>
+        <Field label='시리즈'>
+          <Select
+            aria-label='시리즈'
+            value={filter.series ?? ALL}
+            onChange={(value) =>
+              onSearch({ ...filter, series: value === ALL ? undefined : value })
+            }
+            options={[{ value: ALL, label: "시리즈-전체" }, ...SERIES_OPTIONS]}
+          />
+        </Field>
         <Field label='도구'>
           <Select
             aria-label='도구'

@@ -62,3 +62,16 @@ describe("toResultSearchParams", () => {
     expect(parseResultSearch(toResultSearchParams(search))).toEqual(search);
   });
 });
+
+describe("시리즈 필터", () => {
+  it("목록에 있는 시리즈만 받고 URL과 서로 변환한다", () => {
+    const search = parseResultSearch(
+      new URLSearchParams({ series: "꿈속의 유니콘" })
+    );
+    expect(search.series).toBe("꿈속의 유니콘");
+    expect(parseResultSearch(toResultSearchParams(search))).toEqual(search);
+    expect(
+      parseResultSearch(new URLSearchParams("series=없는시리즈")).series
+    ).toBeUndefined();
+  });
+});

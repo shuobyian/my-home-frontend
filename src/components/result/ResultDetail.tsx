@@ -1,6 +1,11 @@
 import { ItemImage } from "@/components/common/ItemImage";
 import { OwnedCounts, sumShortagePrice } from "@/domain/inventory";
-import { getTotalCost, requiresAffinity } from "@/domain/result";
+import {
+  formatCraftingPrice,
+  getTotalCost,
+  isGemCrafting,
+  requiresAffinity,
+} from "@/domain/result";
 import { Result } from "@/types/result";
 import { formatGold, formatNumber } from "@/lib/format";
 import { MaterialTable } from "@/components/result/MaterialTable";
@@ -28,10 +33,13 @@ export function ResultDetail({ result, owned }: ResultDetailProps) {
           <dd>Lv.{result.level} 이상</dd>
           <dt>필요 금액</dt>
           <dd>
-            <Text strong>{formatGold(getTotalCost(result))}</Text>
+            <Text strong>
+              {formatGold(getTotalCost(result))}
+              {isGemCrafting(result) && ` + ${formatCraftingPrice(result)}`}
+            </Text>
             <div css={styles.breakdown}>
               재료비 {formatGold(result.totalPrice)} + 제작비{" "}
-              {formatGold(result.craftingPrice)}
+              {formatCraftingPrice(result)}
             </div>
           </dd>
           {owned && (
