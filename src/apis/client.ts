@@ -6,8 +6,9 @@ import axios from "axios";
 // (pnpm start → .env.development, pnpm build → .env.production)
 export const client = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL,
-  // 응답이 없을 때 무한 로딩 대신 오류로 처리한다
-  timeout: 30000,
+  // 응답이 없을 때 무한 로딩 대신 오류로 처리한다.
+  // 쉬던 서버가 깨어나는 첫 요청이 30초 가까이 걸릴 수 있어 여유를 두고 60초로 둔다
+  timeout: 60000,
 });
 
 const bearer = (token: string) => `Bearer ${token}`;
