@@ -56,6 +56,8 @@ const columns: TableColumn<ActivityLog>[] = [
   {
     key: "detail",
     title: "내용",
+    // 모든 칸에 너비가 있어야 표 최소 너비가 잡혀, 좁은 화면에서 칸이 찌그러지지 않고 가로 스크롤된다
+    width: 240,
     render: (log) => {
       const text = describeActivity(log);
       // 지워진 제보는 링크를 걸지 않는다
