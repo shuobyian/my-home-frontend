@@ -4,7 +4,7 @@ import { Panel } from "@/components/common/Panel";
 import { useLoginMutation, useSignupMutation } from "@/queries/auth";
 import { useCurrentUser } from "@/state/auth";
 import { Link, Navigate, useLocation } from "react-router";
-import { Paragraph, Title } from "@/ui";
+import { Paragraph, Title, useToast } from "@/ui";
 import { styles } from "./AuthPage.styles";
 
 const TEXT = {
@@ -47,6 +47,7 @@ function AuthScreen({ mode }: { mode: AuthMode }) {
   const { state } = useLocation();
   const login = useLoginMutation();
   const signup = useSignupMutation();
+  const toast = useToast();
   const text = TEXT[mode];
 
   if (user) {
@@ -72,7 +73,17 @@ function AuthScreen({ mode }: { mode: AuthMode }) {
             mode='signup'
             loading={signup.isPending}
             error={signup.error}
-            onSubmit={(input) => signup.mutate(input)}
+            // 가입하면 이 화면이 바로 닫혀 mutate의 onSuccess가 불리지 않으므로 mutateAsync로 알린다.
+            // 실패는 signup.error로 폼에 보여 준다.
+            onSubmit={(input) =>
+              signup.mutateAsync(input).then(
+                () =>
+                  toast.success(
+                    "가입했습니다. 관리자가 닉네임 인증 사진을 확인하면 보유 재료·제보 게시판을 쓸 수 있습니다."
+                  ),
+                () => {}
+              )
+            }
           />
         )}
         <Paragraph style={{ margin: "var(--ui-space-4) 0 0" }}>

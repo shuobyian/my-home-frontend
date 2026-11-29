@@ -2,6 +2,7 @@ import { AppHeader } from "@/app/AppHeader";
 import { AppNav } from "@/app/AppNav";
 import { RouteErrorBoundary } from "@/app/RouteErrorBoundary";
 import { ScrollTopButton } from "@/app/ScrollTopButton";
+import { useSyncMeQuery } from "@/queries/auth";
 import { useCurrentUser } from "@/state/auth";
 import { Spin, Text } from "@/ui";
 import { Suspense } from "react";
@@ -12,6 +13,8 @@ import { styles } from "./AppLayout.styles";
 // 목록이 길어 쪽을 나누지 않으므로 어느 화면에서나 '맨 위로' 버튼을 쓸 수 있게 한다.
 export function AppLayout() {
   const user = useCurrentUser();
+  // 관리자가 닉네임 인증을 처리하면 메뉴·화면 제한에 반영되도록 내 정보를 다시 받는다
+  useSyncMeQuery(user?.id);
 
   return (
     <div css={styles.layout}>

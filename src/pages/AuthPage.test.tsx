@@ -8,6 +8,7 @@ import {
 } from "@/lib/authSession";
 import { AuthPage } from "@/pages/AuthPage";
 import { createSession } from "@/test/fixtures";
+import { UIProvider } from "@/ui";
 import {
   InitialEntry,
   MemoryRouter,
@@ -23,6 +24,9 @@ vi.mock("@/apis/auth", () => ({
   login: (body: unknown) => mockedLogin(body),
   signup: (body: unknown) => mockedSignup(body),
 }));
+// jsdom에는 이미지 디코딩(createImageBitmap)이 없으므로 줄이기는 모킹한다
+const PHOTO = "data:image/jpeg;base64,AAAA";
+vi.mock("@/lib/photo", () => ({ toPhotoDataUrl: async () => PHOTO }));
 
 // 돌아간 화면이 받은 state를 보여 준다
 function ResultProbe() {
@@ -36,15 +40,17 @@ function renderAuth(entry: InitialEntry) {
   });
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={[entry]}>
-        <Routes>
-          <Route path='/login' element={<AuthPage mode='login' />} />
-          <Route path='/signup' element={<AuthPage mode='signup' />} />
-          <Route path='/manage' element={<div>관리 화면</div>} />
-          <Route path='/free/result' element={<ResultProbe />} />
-          <Route path='/' element={<div>홈 화면</div>} />
-        </Routes>
-      </MemoryRouter>
+      <UIProvider>
+        <MemoryRouter initialEntries={[entry]}>
+          <Routes>
+            <Route path='/login' element={<AuthPage mode='login' />} />
+            <Route path='/signup' element={<AuthPage mode='signup' />} />
+            <Route path='/manage' element={<div>관리 화면</div>} />
+            <Route path='/free/result' element={<ResultProbe />} />
+            <Route path='/' element={<div>홈 화면</div>} />
+          </Routes>
+        </MemoryRouter>
+      </UIProvider>
     </QueryClientProvider>
   );
 }
@@ -133,22 +139,25 @@ describe("AuthPage", () => {
       await screen.findByRole("button", { name: "로그인" })
     ).toBeInTheDocument();
     expect(screen.getByLabelText("아이디")).toHaveValue("");
-    // 닉네임은 회원가입에서만 받는다
+    // 닉네임·인증 사진은 회원가입에서만 받는다
     expect(screen.queryByLabelText("닉네임")).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("닉네임 인증 사진")).not.toBeInTheDocument();
     expect(
       screen.queryByText("아이디 또는 비밀번호가 올바르지 않습니다.")
     ).not.toBeInTheDocument();
   });
 
-  it("회원가입 화면으로 넘어가도 돌아갈 화면을 유지하고, 비밀번호 확인이 다르면 요청하지 않는다", async () => {
+  it("회원가입 화면으로 넘어가도 돌아갈 화면을 유지하고, 비밀번호 확인이 다르거나 사진이 없으면 요청하지 않는다", async () => {
     mockedSignup
       .mockRejectedValueOnce(
         new MyHomeError({
           message:
-            "username: 이미 사용 중인 아이디입니다., password: 비밀번호가 너무 짧습니다., nickname: 이 필드는 blank일 수 없습니다.",
+            "username: 이미 사용 중인 아이디입니다., password: 비밀번호가 너무 짧습니다., nickname: 이 필드는 blank일 수 없습니다., photo: JPG나 PNG 사진을 올려주세요.",
         })
       )
-      .mockResolvedValueOnce(createSession({}, { isAdmin: false }));
+      .mockResolvedValueOnce(
+        createSession({}, { isAdmin: false, verification: "PENDING" })
+      );
     renderAuth({ pathname: "/login", state: { from: "/manage" } });
 
     fireEvent.click(screen.getByRole("link", { name: "회원가입" }));
@@ -162,14 +171,29 @@ describe("AuthPage", () => {
       await screen.findByText("비밀번호가 일치하지 않습니다.")
     ).toBeInTheDocument();
     expect(screen.getByText("닉네임을 입력해주세요.")).toBeInTheDocument();
+    expect(
+      screen.getByText("닉네임이 보이는 인증 사진을 올려주세요.")
+    ).toBeInTheDocument();
+    // 사진에는 인게임 닉네임이 보여야 한다고 안내한다
+    expect(
+      screen.getByLabelText("닉네임 인증 사진")
+    ).toHaveAccessibleDescription(/인게임 닉네임이 보이는 사진이어야 합니다/);
     expect(mockedSignup).not.toHaveBeenCalled();
 
     fill("비밀번호 확인", "password-1");
     fill("닉네임", "늘흰");
+    fireEvent.change(screen.getByLabelText("닉네임 인증 사진"), {
+      target: {
+        files: [new File(["x"], "nickname.png", { type: "image/png" })],
+      },
+    });
+    expect(
+      await screen.findByRole("img", { name: "고른 인증 사진 미리보기" })
+    ).toHaveAttribute("src", PHOTO);
     fireEvent.click(screen.getByRole("button", { name: "가입하기" }));
     expect(
       await screen.findByText(
-        "이미 사용 중인 아이디입니다., 비밀번호가 너무 짧습니다., 이 필드는 blank일 수 없습니다."
+        "이미 사용 중인 아이디입니다., 비밀번호가 너무 짧습니다., 이 필드는 blank일 수 없습니다., JPG나 PNG 사진을 올려주세요."
       )
     ).toBeInTheDocument();
 
@@ -179,7 +203,12 @@ describe("AuthPage", () => {
       username: "member",
       password: "password-1",
       nickname: "늘흰",
+      photo: PHOTO,
     });
+    // 화면이 바뀌어도 가입 뒤 심사를 기다린다는 알림은 남는다
+    expect(
+      await screen.findByText(/관리자가 닉네임 인증 사진을 확인하면/)
+    ).toBeInTheDocument();
   });
 
   it.each([

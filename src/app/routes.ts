@@ -21,4 +21,5 @@ export const ROUTES = {
   MANAGE_MARKET: "/manage/market",
   MANAGE_CHECK: "/manage/check",
   MANAGE_LOG: "/manage/log",
+  MANAGE_MEMBER: "/manage/member",
 } as const;

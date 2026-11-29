@@ -52,6 +52,7 @@ const ADMIN_LABELS = [
   "물품 리스트",
   "시세 리스트",
   "데이터 점검",
+  "회원 인증",
 ];
 
 // jsdom은 미디어 쿼리를 적용하지 않아 768px 미만처럼 관리자 메뉴가 접혀 있다. 버튼을 눌러 연다
@@ -91,6 +92,18 @@ describe("AppNav 메뉴 구분", () => {
       "href",
       "/inventory"
     );
+  });
+
+  it("닉네임 인증 전 회원에게는 회원 메뉴를 감춘다(비로그인과 같다)", () => {
+    for (const verification of ["NONE", "PENDING", "REJECTED"] as const) {
+      saveAuthSession(createSession({}, { isAdmin: false, verification }));
+      const { unmount } = renderNav();
+
+      for (const name of ["보유 재료", "제보 게시판"]) {
+        expect(screen.queryByRole("link", { name })).not.toBeInTheDocument();
+      }
+      unmount();
+    }
   });
 
   it("관리자가 아닌 회원에게도 관리자 메뉴를 감춘다", () => {
@@ -232,6 +245,10 @@ describe("AppNav 현재 화면 표시", () => {
     expect(screen.getByRole("link", { name: "데이터 점검" })).toHaveAttribute(
       "href",
       "/manage/check"
+    );
+    expect(screen.getByRole("link", { name: "회원 인증" })).toHaveAttribute(
+      "href",
+      "/manage/member"
     );
   });
 });

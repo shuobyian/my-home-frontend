@@ -4,7 +4,8 @@ export { Button } from "./Button";
 export type { ButtonProps } from "./Button";
 export { Drawer } from "./Drawer";
 export { Alert, Empty, Result } from "./Feedback";
-export { Field } from "./Field";
+// useFieldControl은 ui 밖의 네이티브 컨트롤(파일 입력 등)을 Field 라벨·오류와 잇는다
+export { Field, useFieldControl } from "./Field";
 export { FieldRow, Form } from "./Form";
 export * from "./icons";
 export { Input } from "./Input";

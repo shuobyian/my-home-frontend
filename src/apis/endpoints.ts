@@ -12,6 +12,8 @@ export const ENDPOINTS = {
   AUTH_LOGIN: "/auth/login",
   AUTH_LOGOUT: "/auth/logout",
   AUTH_ME: "/auth/me",
+  // 회원 목록과 닉네임 인증(관리자). /auth/users/<id>, /auth/users/<id>/photo
+  AUTH_USERS: "/auth/users",
   INVENTORY: "/inventory",
   REPORT: "/report",
   LOG: "/log",

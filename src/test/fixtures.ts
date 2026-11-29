@@ -48,6 +48,8 @@ export function createSession(
       username: "admin",
       nickname: "관리자",
       isAdmin: true,
+      verification: "APPROVED",
+      rejectReason: "",
       ...user,
     },
     ...overrides,

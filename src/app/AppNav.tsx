@@ -2,6 +2,7 @@ import { styles } from "@/app/AppNav.styles";
 import { ADMIN_MENU, MEMBER_MENU, MenuItem, USER_MENU } from "@/app/menus";
 import { ROUTES } from "@/app/routes";
 import { Avatar } from "@/components/common/Avatar";
+import { isVerified } from "@/domain/auth";
 import { useLogoutMutation } from "@/queries/auth";
 import { useCurrentUser } from "@/state/auth";
 import { CloseIcon, LoginIcon, LogoutIcon, WrenchIcon } from "@/ui";
@@ -131,7 +132,8 @@ function AdminNav() {
 
 // 모든 화면 공통 메뉴. 둥근 막대로, 768px 미만은 화면 아래, 이상은 위 가운데에 뜬다(모양은 AppNav.styles).
 // 누구나 쓰는 메뉴(USER_MENU)와 계정(프로필·로그인·로그아웃)을 구분선으로 나눈다.
-// 로그인한 회원의 메뉴(MEMBER_MENU)는 누구나 쓰는 메뉴에 이어 붙인다.
+// 닉네임 인증을 받은 회원의 메뉴(MEMBER_MENU)는 누구나 쓰는 메뉴에 이어 붙인다.
+// 인증 전 회원은 비로그인과 같은 메뉴에 프로필(인증 상태·사진 제출)만 더 보인다.
 // 관리자에게만 보이는 메뉴는 따로 떠 있는 AdminNav가 맡는다.
 export function AppNav() {
   const navigate = useNavigate();
@@ -153,7 +155,7 @@ export function AppNav() {
           {USER_MENU.map((item) => (
             <MenuLink key={item.to} item={item} />
           ))}
-          {user &&
+          {isVerified(user) &&
             MEMBER_MENU.map((item) => <MenuLink key={item.to} item={item} />)}
 
           <li aria-hidden='true' css={styles.divider} />

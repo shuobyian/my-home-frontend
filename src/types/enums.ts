@@ -72,6 +72,8 @@ export const ActivityActionType = {
   LOGIN_FAILED: "LOGIN_FAILED",
   LOGOUT: "LOGOUT",
   PROFILE_UPDATE: "PROFILE_UPDATE",
+  NICKNAME_PHOTO: "NICKNAME_PHOTO",
+  NICKNAME_REVIEW: "NICKNAME_REVIEW",
   PASSWORD_CHANGE: "PASSWORD_CHANGE",
   WITHDRAW: "WITHDRAW",
   REPORT_CREATE: "REPORT_CREATE",
@@ -81,3 +83,14 @@ export const ActivityActionType = {
 } as const;
 export type ActivityAction =
   (typeof ActivityActionType)[keyof typeof ActivityActionType];
+
+// 닉네임 인증 상태. 값은 서버(my-home-backend apps/accounts/models.py Verification)와 같아야 한다.
+// 승인(APPROVED)된 회원과 관리자만 회원 기능(보유 재료·제보 게시판)을 쓴다.
+export const VerificationType = {
+  NONE: "NONE",
+  PENDING: "PENDING",
+  APPROVED: "APPROVED",
+  REJECTED: "REJECTED",
+} as const;
+export type Verification =
+  (typeof VerificationType)[keyof typeof VerificationType];

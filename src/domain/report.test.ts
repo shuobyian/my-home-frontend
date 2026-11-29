@@ -139,4 +139,39 @@ describe("describeActivity", () => {
       describeActivity({ ...log, action: "LOGIN", reportId: null, detail: {} })
     ).toBe("");
   });
+
+  it("닉네임 인증은 낸 닉네임과, 처리한 회원·결과·반려 사유를 보여 준다", () => {
+    const review = {
+      ...log,
+      action: "NICKNAME_REVIEW" as const,
+      reportId: null,
+      detail: {
+        userId: 3,
+        username: "member",
+        nickname: "늘흰",
+        verification: "REJECTED",
+        rejectReason: "닉네임이 안 보입니다.",
+      },
+    };
+    expect(
+      describeActivity({
+        ...review,
+        action: "NICKNAME_PHOTO",
+        detail: { nickname: "늘흰" },
+      })
+    ).toBe("늘흰");
+    expect(describeActivity(review)).toBe(
+      "member(늘흰) → 반려: 닉네임이 안 보입니다."
+    );
+    expect(
+      describeActivity({
+        ...review,
+        detail: {
+          ...review.detail,
+          verification: "APPROVED",
+          rejectReason: "",
+        },
+      })
+    ).toBe("member(늘흰) → 인증됨");
+  });
 });
