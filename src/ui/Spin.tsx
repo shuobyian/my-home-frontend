@@ -6,11 +6,15 @@ export function Spinner({ className }: { className?: string }) {
   return <span css={styles.spinner} className={className} aria-hidden='true' />;
 }
 
+// 첫 조회가 30초 가까이 걸리는 경우가 있어(서버가 쉬다가 깨어나는 시간) 오류로 오해하지 않도록 늘 함께 보여 준다.
 function Indicator() {
   return (
     <>
       <Spinner css={styles.large} />
       <span className='ui-sr-only'>불러오는 중</span>
+      <span css={styles.note}>
+        처음 조회할 때는 30초 정도 걸릴 수 있습니다.
+      </span>
     </>
   );
 }
