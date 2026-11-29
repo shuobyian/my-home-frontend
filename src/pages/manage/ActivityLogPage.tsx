@@ -32,7 +32,7 @@ const columns: TableColumn<ActivityLog>[] = [
   {
     key: "action",
     title: "활동",
-    width: 110,
+    width: 100,
     render: (log) => (
       <Text tone={log.action === "LOGIN_FAILED" ? "danger" : undefined}>
         {ACTIVITY_ACTION_LABEL[log.action] ?? log.action}
@@ -42,7 +42,7 @@ const columns: TableColumn<ActivityLog>[] = [
   {
     key: "username",
     title: "아이디",
-    width: 130,
+    width: 110,
     render: (log) => (
       <>
         {log.username}
@@ -57,7 +57,7 @@ const columns: TableColumn<ActivityLog>[] = [
     key: "detail",
     title: "내용",
     // 모든 칸에 너비가 있어야 표 최소 너비가 잡혀, 좁은 화면에서 칸이 찌그러지지 않고 가로 스크롤된다
-    width: 240,
+    width: 160,
     render: (log) => {
       const text = describeActivity(log);
       // 지워진 제보는 링크를 걸지 않는다
@@ -82,9 +82,11 @@ const columns: TableColumn<ActivityLog>[] = [
   {
     key: "userAgent",
     title: "기기",
-    width: 200,
-    ellipsis: true,
-    render: (log) => log.userAgent,
+    // User-Agent는 길어서 한 줄로 두면 표가 지나치게 넓어진다. 자르지 않고 줄바꿈해 전부 보인다
+    width: 280,
+    render: (log) => (
+      <span style={{ overflowWrap: "anywhere" }}>{log.userAgent}</span>
+    ),
   },
 ];
 
