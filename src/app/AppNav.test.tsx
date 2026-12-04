@@ -2,7 +2,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { fetchMembers, logout } from "@/apis/auth";
 import { MyHomeError } from "@/apis/errors";
-import { AppNav } from "@/app/AppNav";
+import { AppNav, HeaderAccountNav } from "@/app/AppNav";
 import {
   clearAuthSession,
   getAuthSession,
@@ -341,5 +341,76 @@ describe("AppNav 로그인 상태", () => {
     expect(mockedLogout).toHaveBeenCalledTimes(1);
     expect(getAuthSession()).toBeNull();
     expect(screen.queryByText("늘흰")).not.toBeInTheDocument();
+  });
+
+  describe("768px 미만(아래 메뉴 막대)", () => {
+    // 이 블록에서만 미디어 쿼리가 맞는 것처럼 한다(jsdom에는 matchMedia가 없다)
+    beforeEach(() => {
+      window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+        matches: query.includes("max-width"),
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      }));
+    });
+    afterEach(() => {
+      // @ts-expect-error jsdom 기본 상태(matchMedia 없음)로 되돌린다
+      delete window.matchMedia;
+    });
+
+    function renderWithHeader() {
+      return render(
+        <QueryClientProvider client={new QueryClient()}>
+          <MemoryRouter initialEntries={["/walnut"]}>
+            <HeaderAccountNav />
+            <AppNav />
+          </MemoryRouter>
+        </QueryClientProvider>
+      );
+    }
+
+    it("계정 칸은 헤더의 계정 메뉴로 옮겨 아래 막대가 넘치지 않게 한다", () => {
+      saveAuthSession(
+        createSession({}, { username: "member", nickname: "늘흰" })
+      );
+      renderWithHeader();
+
+      const mainNav = screen.getByRole("navigation", { name: "주 메뉴" });
+      const accountNav = screen.getByRole("navigation", { name: "계정 메뉴" });
+      expect(
+        within(mainNav).queryByRole("button", { name: "로그아웃" })
+      ).not.toBeInTheDocument();
+      expect(
+        within(accountNav).getByRole("link", { name: "늘흰" })
+      ).toHaveAttribute("href", "/profile");
+      expect(
+        within(accountNav).getByRole("button", { name: "로그아웃" })
+      ).toBeInTheDocument();
+    });
+
+    it("로그인하지 않았으면 헤더에 로그인 버튼을 둔다", () => {
+      renderWithHeader();
+
+      expect(
+        within(screen.getByRole("navigation", { name: "계정 메뉴" })).getByRole(
+          "button",
+          { name: "로그인" }
+        )
+      ).toBeInTheDocument();
+    });
+  });
+
+  it("768px 이상에서는 헤더에 계정 메뉴를 두지 않는다", () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <MemoryRouter>
+          <HeaderAccountNav />
+        </MemoryRouter>
+      </QueryClientProvider>
+    );
+
+    expect(
+      screen.queryByRole("navigation", { name: "계정 메뉴" })
+    ).not.toBeInTheDocument();
   });
 });

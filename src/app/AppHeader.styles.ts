@@ -47,8 +47,13 @@ export const styles = {
     font-size: var(--ui-font-size-2xl);
     letter-spacing: -0.04em;
   `,
+  // 768px 미만은 오른쪽에 계정 메뉴가 서므로 설명을 다음 줄로 내린다
   description: css`
     margin: 0;
     color: var(--ui-color-text-secondary);
+
+    @media (max-width: ${parseInt(breakpoints.tablet) - 1}px) {
+      flex-basis: 100%;
+    }
   `,
 };
