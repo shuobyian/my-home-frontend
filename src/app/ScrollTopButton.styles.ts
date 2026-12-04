@@ -8,7 +8,10 @@ export const styles = {
   button: css`
     position: fixed;
     right: var(--ui-page-gutter);
-    bottom: calc(env(safe-area-inset-bottom) + ${NAV_BAR_SPACE});
+    bottom: calc(
+      env(safe-area-inset-bottom) + ${NAV_BAR_SPACE} +
+        var(--ui-ad-anchor-bottom)
+    );
     z-index: var(--ui-z-nav);
     width: var(--ui-nav-item-size);
     height: var(--ui-nav-item-size);
@@ -18,7 +21,7 @@ export const styles = {
 
     @media (min-width: ${breakpoints.tablet}) {
       right: var(--ui-space-5);
-      bottom: var(--ui-space-5);
+      bottom: calc(var(--ui-space-5) + var(--ui-ad-anchor-bottom));
     }
   `,
 };

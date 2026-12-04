@@ -1,6 +1,7 @@
-import { styles } from "@/app/AppNav.styles";
+import { COMPACT_NAV_QUERY, styles } from "@/app/AppNav.styles";
 import { ADMIN_MENU, MEMBER_MENU, MenuItem, USER_MENU } from "@/app/menus";
 import { ROUTES } from "@/app/routes";
+import { useMediaQuery } from "@/app/useMediaQuery";
 import { Avatar } from "@/components/common/Avatar";
 import { isVerified } from "@/domain/auth";
 import { useLogoutMutation, usePendingMemberCountQuery } from "@/queries/auth";
@@ -158,12 +159,9 @@ function AdminNav() {
   );
 }
 
-// 모든 화면 공통 메뉴. 둥근 막대로, 768px 미만은 화면 아래, 이상은 위 가운데에 뜬다(모양은 AppNav.styles).
-// 누구나 쓰는 메뉴(USER_MENU)와 계정(프로필·로그인·로그아웃)을 구분선으로 나눈다.
-// 닉네임 인증을 받은 회원의 메뉴(MEMBER_MENU)는 누구나 쓰는 메뉴에 이어 붙인다.
-// 인증 전 회원은 비로그인과 같은 메뉴에 프로필(인증 상태·사진 제출)만 더 보인다.
-// 관리자에게만 보이는 메뉴는 따로 떠 있는 AdminNav가 맡는다.
-export function AppNav() {
+// 계정 메뉴 칸들. 로그인했으면 프로필·로그아웃, 아니면 로그인.
+// 로그인·회원가입 화면에서 비로그인이면 아무것도 없다(그 화면이 곧 로그인 폼).
+function AccountItems() {
   const navigate = useNavigate();
   const location = useLocation();
   const user = useCurrentUser();
@@ -172,6 +170,102 @@ export function AppNav() {
   const onAuthPage = [ROUTES.LOGIN, ROUTES.SIGNUP].some((path) =>
     matchPath(path, location.pathname)
   );
+
+  return (
+    <>
+      {user ? (
+        <>
+          {/* 로그인한 회원은 게임 닉네임으로 보여 주고, 누르면 프로필(닉네임 수정)로 간다 */}
+          <MenuLink
+            item={{
+              label: user.nickname,
+              to: ROUTES.PROFILE,
+              icon: <Avatar name={user.nickname} size={24} />,
+            }}
+          />
+          <li css={styles.entry}>
+            <button
+              type='button'
+              aria-busy={logout.isPending || undefined}
+              title={`${user.nickname} 로그아웃`}
+              css={styles.item}
+              onClick={() => {
+                if (!logout.isPending) logout.mutate();
+              }}
+            >
+              <ItemContent
+                icon={<LogoutIcon />}
+                label='로그아웃'
+                labelCss={styles.hiddenLabel}
+              />
+            </button>
+          </li>
+        </>
+      ) : (
+        !onAuthPage && (
+          <li css={styles.entry}>
+            <button
+              type='button'
+              title='로그인'
+              css={styles.item}
+              // 로그인하면 지금 화면으로 돌아온다(화면의 state도 함께. 예: 시세 조작 모드 결과).
+              // ponytail: 히스토리에는 지금 화면이 한 번 더 쌓인다(로그인 화면 자리를 지금 화면으로 바꾸므로).
+              // 뒤로 가기 한 번이 헛도는 게 문제가 되면 로그인 뒤 navigate(-1)로 돌아가게 바꾼다.
+              onClick={() =>
+                navigate(ROUTES.LOGIN, {
+                  state: {
+                    from: createPath(location),
+                    fromState: location.state,
+                  },
+                })
+              }
+            >
+              <ItemContent icon={<LoginIcon />} label='로그인' />
+            </button>
+          </li>
+        )
+      )}
+    </>
+  );
+}
+
+// 계정 메뉴를 보여 줄 칸이 있는지(AccountItems가 무언가를 그리는지)
+function useHasAccountItems() {
+  const { pathname } = useLocation();
+  const user = useCurrentUser();
+  return (
+    user !== null ||
+    ![ROUTES.LOGIN, ROUTES.SIGNUP].some((path) => matchPath(path, pathname))
+  );
+}
+
+// 768px 미만에서 헤더 오른쪽에 두는 계정 메뉴. 아래 메뉴 막대가 좁은 화면에서 넘치지 않도록 계정 칸을 이리로 옮긴다.
+// 768px 이상에서는 AppNav 막대 안에 있으므로 그리지 않는다.
+export function HeaderAccountNav() {
+  const compact = useMediaQuery(COMPACT_NAV_QUERY);
+  const hasItems = useHasAccountItems();
+  if (!compact || !hasItems) return null;
+
+  return (
+    <nav aria-label='계정 메뉴'>
+      <ul css={[styles.list, styles.accountList]}>
+        <AccountItems />
+      </ul>
+    </nav>
+  );
+}
+
+// 모든 화면 공통 메뉴. 둥근 막대로, 768px 미만은 화면 아래, 이상은 위 가운데에 뜬다(모양은 AppNav.styles).
+// 누구나 쓰는 메뉴(USER_MENU)와 계정(프로필·로그인·로그아웃)을 구분선으로 나눈다.
+// 768px 미만에서는 계정 칸을 헤더(HeaderAccountNav)로 옮겨 막대에는 화면 메뉴만 둔다.
+// 닉네임 인증을 받은 회원의 메뉴(MEMBER_MENU)는 누구나 쓰는 메뉴에 이어 붙인다.
+// 인증 전 회원은 비로그인과 같은 메뉴에 프로필(인증 상태·사진 제출)만 더 보인다.
+// 관리자에게만 보이는 메뉴는 따로 떠 있는 AdminNav가 맡는다.
+export function AppNav() {
+  const user = useCurrentUser();
+  const compact = useMediaQuery(COMPACT_NAV_QUERY);
+  const hasAccountItems = useHasAccountItems();
+  const showAccount = !compact && hasAccountItems;
 
   return (
     <>
@@ -186,58 +280,11 @@ export function AppNav() {
           {isVerified(user) &&
             MEMBER_MENU.map((item) => <MenuLink key={item.to} item={item} />)}
 
-          <li aria-hidden='true' css={styles.divider} />
-          {user ? (
+          {showAccount && (
             <>
-              {/* 로그인한 회원은 게임 닉네임으로 보여 주고, 누르면 프로필(닉네임 수정)로 간다 */}
-              <MenuLink
-                item={{
-                  label: user.nickname,
-                  to: ROUTES.PROFILE,
-                  icon: <Avatar name={user.nickname} size={24} />,
-                }}
-              />
-              <li css={styles.entry}>
-                <button
-                  type='button'
-                  aria-busy={logout.isPending || undefined}
-                  title={`${user.nickname} 로그아웃`}
-                  css={styles.item}
-                  onClick={() => {
-                    if (!logout.isPending) logout.mutate();
-                  }}
-                >
-                  <ItemContent
-                    icon={<LogoutIcon />}
-                    label='로그아웃'
-                    labelCss={styles.hiddenLabel}
-                  />
-                </button>
-              </li>
+              <li aria-hidden='true' css={styles.divider} />
+              <AccountItems />
             </>
-          ) : (
-            !onAuthPage && (
-              <li css={styles.entry}>
-                <button
-                  type='button'
-                  title='로그인'
-                  css={styles.item}
-                  // 로그인하면 지금 화면으로 돌아온다(화면의 state도 함께. 예: 시세 조작 모드 결과).
-                  // ponytail: 히스토리에는 지금 화면이 한 번 더 쌓인다(로그인 화면 자리를 지금 화면으로 바꾸므로).
-                  // 뒤로 가기 한 번이 헛도는 게 문제가 되면 로그인 뒤 navigate(-1)로 돌아가게 바꾼다.
-                  onClick={() =>
-                    navigate(ROUTES.LOGIN, {
-                      state: {
-                        from: createPath(location),
-                        fromState: location.state,
-                      },
-                    })
-                  }
-                >
-                  <ItemContent icon={<LoginIcon />} label='로그인' />
-                </button>
-              </li>
-            )
           )}
         </ul>
       </nav>

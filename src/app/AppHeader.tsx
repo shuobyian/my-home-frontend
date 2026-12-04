@@ -1,9 +1,11 @@
+import { HeaderAccountNav } from "@/app/AppNav";
 import { ROUTES } from "@/app/routes";
 import { HomeIcon, Title } from "@/ui";
 import { Link } from "react-router";
 import { styles } from "./AppHeader.styles";
 
 // 모든 화면 공통 헤더. 로고와 제목을 누르면 홈으로 간다. 메뉴는 AppNav가 맡는다.
+// 768px 미만에서는 오른쪽에 계정 메뉴(프로필·로그아웃 또는 로그인)를 둔다.
 export function AppHeader() {
   return (
     <header css={styles.header}>
@@ -22,6 +24,7 @@ export function AppHeader() {
           </Title>
         </div>
       </Link>
+      <HeaderAccountNav />
       <p css={styles.description}>필요한 재료부터 제작 비용까지 한눈에.</p>
     </header>
   );

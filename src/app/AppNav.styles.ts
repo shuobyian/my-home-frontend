@@ -6,6 +6,12 @@ const BAR_HEIGHT = "var(--ui-nav-height)";
 export const NAV_BAR_SPACE = "var(--ui-nav-space)";
 export const ADMIN_NAV_SPACE = "var(--ui-nav-admin-space)";
 
+// 아래 메뉴 막대를 쓰는 화면(768px 미만). 계정 칸을 헤더로 옮긴다(HeaderAccountNav)
+export const COMPACT_NAV_QUERY = `(max-width: ${parseInt(breakpoints.tablet) - 1}px)`;
+
+// 360px 미만의 아주 좁은 화면. 관리자는 관리자 메뉴 버튼 옆에 막대가 서서 칸이 모자라므로 칸과 간격을 줄인다
+const NARROW_SCREEN = "359px";
+
 // 화면에서만 숨긴다. 스크린 리더에는 그대로 읽힌다
 const visuallyHidden = css`
   position: absolute;
@@ -40,7 +46,10 @@ export const styles = {
   nav: css`
     position: fixed;
     right: var(--ui-nav-offset);
-    bottom: calc(env(safe-area-inset-bottom) + var(--ui-nav-offset));
+    bottom: calc(
+      env(safe-area-inset-bottom) + var(--ui-nav-offset) +
+        var(--ui-ad-anchor-bottom)
+    );
     left: var(--ui-nav-offset);
     z-index: var(--ui-z-nav);
     display: flex;
@@ -48,9 +57,13 @@ export const styles = {
     max-width: calc(100% - 2 * var(--ui-nav-offset));
     margin: 0 auto;
 
+    @media (max-width: ${NARROW_SCREEN}) {
+      --ui-nav-item-size: 40px;
+    }
+
     @media (min-width: ${breakpoints.tablet}) {
       position: sticky;
-      top: 0;
+      top: var(--ui-ad-anchor-top);
       right: auto;
       bottom: auto;
       left: auto;
@@ -79,6 +92,10 @@ export const styles = {
     overflow-x: auto;
     list-style: none;
     border-radius: var(--ui-radius-full);
+
+    @media (max-width: ${NARROW_SCREEN}) {
+      gap: 2px;
+    }
     scrollbar-width: none;
 
     &::-webkit-scrollbar {
@@ -182,6 +199,12 @@ export const styles = {
   // 늘 화면에서 숨기는 이름(로그아웃, 관리자 메뉴 버튼)
   hiddenLabel: visuallyHidden,
 
+  // 헤더 오른쪽의 계정 메뉴(768px 미만). 막대와 같은 모양으로 오른쪽 끝에 붙는다
+  accountList: css`
+    width: fit-content;
+    margin-left: auto;
+  `,
+
   // 메뉴 묶음 사이의 세로 구분선
   divider: css`
     flex: none;
@@ -197,7 +220,10 @@ export const styles = {
   adminNav: css`
     position: fixed;
     right: var(--ui-nav-offset);
-    bottom: calc(env(safe-area-inset-bottom) + var(--ui-nav-offset));
+    bottom: calc(
+      env(safe-area-inset-bottom) + var(--ui-nav-offset) +
+        var(--ui-ad-anchor-bottom)
+    );
     z-index: var(--ui-z-nav-admin);
     display: flex;
     flex-direction: column-reverse;
