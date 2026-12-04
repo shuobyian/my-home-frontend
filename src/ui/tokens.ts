@@ -147,6 +147,9 @@ export const componentTokens = {
   "--ui-nav-admin-space": "calc(var(--ui-nav-space) + var(--ui-space-2))",
   "--ui-nav-bg": "rgba(255, 255, 255, 0.94)",
   "--ui-nav-blur": "12px",
+  // AdSense 앵커 광고가 화면 위·아래를 차지한 높이. 앱(useAnchorAdOffset)이 <html>에 덮어쓴다
+  "--ui-ad-anchor-top": "0px",
+  "--ui-ad-anchor-bottom": "0px",
 } as const;
 
 export const designTokens = {

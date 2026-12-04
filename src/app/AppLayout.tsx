@@ -3,6 +3,7 @@ import { AppHeader } from "@/app/AppHeader";
 import { AppNav } from "@/app/AppNav";
 import { RouteErrorBoundary } from "@/app/RouteErrorBoundary";
 import { ScrollTopButton } from "@/app/ScrollTopButton";
+import { useAnchorAdOffset } from "@/app/useAnchorAdOffset";
 import { useMediaQuery } from "@/app/useMediaQuery";
 import { useSyncMeQuery } from "@/queries/auth";
 import { useCurrentUser } from "@/state/auth";
@@ -21,6 +22,8 @@ export function AppLayout() {
   // 관리자가 닉네임 인증을 처리하면 메뉴·화면 제한에 반영되도록 내 정보를 다시 받는다
   useSyncMeQuery(user?.id);
   const { pathname } = useLocation();
+  // 앵커 광고가 뜨면 떠 있는 메뉴·버튼을 그만큼 비켜 세운다
+  useAnchorAdOffset();
   // 본문 옆에 160px을 내줘도 표가 좁아지지 않는 넓은 화면에서만 왼쪽 세로 광고를 둔다
   const showSideAd = useMediaQuery(SIDE_AD_QUERY) && isAdEnabled(SIDE_SLOT);
 

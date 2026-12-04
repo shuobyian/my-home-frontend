@@ -46,7 +46,10 @@ export const styles = {
   nav: css`
     position: fixed;
     right: var(--ui-nav-offset);
-    bottom: calc(env(safe-area-inset-bottom) + var(--ui-nav-offset));
+    bottom: calc(
+      env(safe-area-inset-bottom) + var(--ui-nav-offset) +
+        var(--ui-ad-anchor-bottom)
+    );
     left: var(--ui-nav-offset);
     z-index: var(--ui-z-nav);
     display: flex;
@@ -60,7 +63,7 @@ export const styles = {
 
     @media (min-width: ${breakpoints.tablet}) {
       position: sticky;
-      top: 0;
+      top: var(--ui-ad-anchor-top);
       right: auto;
       bottom: auto;
       left: auto;
@@ -217,7 +220,10 @@ export const styles = {
   adminNav: css`
     position: fixed;
     right: var(--ui-nav-offset);
-    bottom: calc(env(safe-area-inset-bottom) + var(--ui-nav-offset));
+    bottom: calc(
+      env(safe-area-inset-bottom) + var(--ui-nav-offset) +
+        var(--ui-ad-anchor-bottom)
+    );
     z-index: var(--ui-z-nav-admin);
     display: flex;
     flex-direction: column-reverse;

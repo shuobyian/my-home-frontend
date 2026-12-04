@@ -6,7 +6,11 @@ const SIDE_AD_HEIGHT = "600px";
 
 export const styles = {
   // 본문과 footer 사이의 배너. 광고가 가로 폭을 넘지 않게 하고 위로 띄운다
+  // 광고 iframe에 어떤 z-index가 붙어도 떠 있는 메뉴(z-index 10)를 넘지 못하도록
+  // 광고 칸을 따로 쌓는 영역(z-index 0)으로 묶는다
   banner: css`
+    position: relative;
+    z-index: 0;
     width: 100%;
     min-width: 0;
     margin-top: var(--ui-space-5);
@@ -22,9 +26,10 @@ export const styles = {
   side: css`
     position: sticky;
     top: calc(
-      var(--ui-space-4) + var(--ui-nav-height) + var(--ui-space-2) +
-        var(--ui-space-5)
+      var(--ui-ad-anchor-top) + var(--ui-space-4) + var(--ui-nav-height) +
+        var(--ui-space-2) + var(--ui-space-5)
     );
+    z-index: 0;
     flex: none;
     align-self: flex-start;
     width: ${SIDE_AD_WIDTH};

@@ -35,11 +35,14 @@ export const styles = {
     max-width: var(--ui-content-max-width);
     margin: 0 auto;
     padding: 0 var(--ui-page-gutter)
-      calc(env(safe-area-inset-bottom) + ${NAV_BAR_SPACE});
+      calc(
+        env(safe-area-inset-bottom) + ${NAV_BAR_SPACE} +
+          var(--ui-ad-anchor-bottom)
+      );
 
     @media (min-width: ${breakpoints.tablet}) {
       --ui-page-gutter: var(--ui-space-5);
-      padding-bottom: var(--ui-space-5);
+      padding-bottom: calc(var(--ui-space-5) + var(--ui-ad-anchor-bottom));
     }
 
     @media (min-width: ${breakpoints.wide}) {
