@@ -37,7 +37,7 @@ export function AppLayout() {
         {/* 화면을 옮길 때마다 새 광고를 받도록 경로를 key로 준다 */}
         <AdBanner key={pathname} />
         <footer css={styles.footer}>
-          <Text tone='secondary'>제작자: 늘흰</Text>
+          <Text tone='secondary'>제작자: 설흰</Text>
         </footer>
       </div>
       <ScrollTopButton />
