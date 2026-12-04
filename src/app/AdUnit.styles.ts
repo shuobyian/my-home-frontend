@@ -1,0 +1,39 @@
+import { css } from "@emotion/react";
+
+// 왼쪽 세로 광고(고정 160×600) 크기
+export const SIDE_AD_WIDTH = "160px";
+const SIDE_AD_HEIGHT = "600px";
+
+export const styles = {
+  // 본문과 footer 사이의 배너. 광고가 가로 폭을 넘지 않게 하고 위로 띄운다
+  banner: css`
+    width: 100%;
+    min-width: 0;
+    margin-top: var(--ui-space-5);
+    overflow: hidden;
+    text-align: center;
+  `,
+
+  bannerIns: css`
+    display: block;
+  `,
+
+  // 본문 왼쪽에서 스크롤을 따라오는 세로 광고. 위에 붙는 메뉴 막대 아래에 멈춘다
+  side: css`
+    position: sticky;
+    top: calc(
+      var(--ui-space-4) + var(--ui-nav-height) + var(--ui-space-2) +
+        var(--ui-space-5)
+    );
+    flex: none;
+    align-self: flex-start;
+    width: ${SIDE_AD_WIDTH};
+    margin: var(--ui-space-5) 0 0 var(--ui-space-5);
+  `,
+
+  sideIns: css`
+    display: inline-block;
+    width: ${SIDE_AD_WIDTH};
+    height: ${SIDE_AD_HEIGHT};
+  `,
+};
