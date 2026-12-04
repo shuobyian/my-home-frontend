@@ -1,3 +1,4 @@
+import { AdBanner } from "@/app/AdBanner";
 import { AppHeader } from "@/app/AppHeader";
 import { AppNav } from "@/app/AppNav";
 import { RouteErrorBoundary } from "@/app/RouteErrorBoundary";
@@ -6,7 +7,7 @@ import { useSyncMeQuery } from "@/queries/auth";
 import { useCurrentUser } from "@/state/auth";
 import { Spin, Text } from "@/ui";
 import { Suspense } from "react";
-import { Outlet } from "react-router";
+import { Outlet, useLocation } from "react-router";
 import { styles } from "./AppLayout.styles";
 
 // 공통 레이아웃. 메뉴·헤더·footer는 오류 화면에 가려지지 않도록 ErrorBoundary 밖에 둔다.
@@ -15,6 +16,7 @@ export function AppLayout() {
   const user = useCurrentUser();
   // 관리자가 닉네임 인증을 처리하면 메뉴·화면 제한에 반영되도록 내 정보를 다시 받는다
   useSyncMeQuery(user?.id);
+  const { pathname } = useLocation();
 
   return (
     <div css={styles.layout}>
@@ -32,6 +34,8 @@ export function AppLayout() {
             </Suspense>
           </RouteErrorBoundary>
         </main>
+        {/* 화면을 옮길 때마다 새 광고를 받도록 경로를 key로 준다 */}
+        <AdBanner key={pathname} />
         <footer css={styles.footer}>
           <Text tone='secondary'>제작자: 늘흰</Text>
         </footer>
