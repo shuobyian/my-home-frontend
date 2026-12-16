@@ -97,6 +97,9 @@ export function FreeResultPage() {
         </Text>
       ) : (
         <ResultCards
+          // 검색어나 보는 결과(새 계산·저장본)가 바뀌면 첫 쪽부터 보인다
+          key={`${showSaved ? "saved" : "new"}:${query}`}
+          rows={3}
           loading={isLoading && !showSaved}
           contents={filtered}
           allResults={list}

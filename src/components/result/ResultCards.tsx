@@ -11,9 +11,18 @@ import {
   requiresAffinity,
 } from "@/domain/result";
 import { formatGold } from "@/lib/format";
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Result } from "@/types/result";
-import { Button, CartIcon, Empty, Modal, Spin, Text, Title } from "@/ui";
+import {
+  Button,
+  CartIcon,
+  Empty,
+  Modal,
+  Pagination,
+  Spin,
+  Text,
+  Title,
+} from "@/ui";
 
 interface ResultCardsProps {
   loading: boolean;
@@ -28,9 +37,12 @@ interface ResultCardsProps {
   priceTitle?: string;
   // 상세의 필요 재료(물품)를 찾을 결과 전체. 검색으로 걸러진 contents에 없는 물품도 찾도록 따로 받는다(없으면 contents)
   allResults?: Result[];
+  // 한 쪽에 보일 줄 수. 있으면 (한 줄의 카드 수 × 줄 수)개씩 쪽을 나눈다. 없으면 모두 보인다
+  rows?: number;
 }
 
-// 결과를 쪽 나눔 없이 모두 카드로 보여 준다. 상세(기초 재료 표)는 상세 버튼으로 여는 창에서 본다
+// 결과를 카드로 보여 준다(rows가 있으면 쪽을 나눈다). 상세(기초 재료 표)는 상세 버튼으로 여는 창에서 본다.
+// 검색 조건이 바뀌면 첫 쪽부터 보이도록 부모가 key를 바꿔 다시 그린다
 export function ResultCards({
   loading,
   contents,
@@ -39,13 +51,31 @@ export function ResultCards({
   actualPrices,
   priceTitle,
   allResults = contents,
+  rows,
 }: ResultCardsProps) {
   const [detail, setDetail] = useState<Result>();
+  const [page, setPage] = useState(1);
+  const sectionRef = useRef<HTMLElement>(null);
+  const [columns, gridRef] = useGridColumns();
+
+  const pageSize = rows ? rows * columns : contents.length;
+  const pageCount = Math.max(1, Math.ceil(contents.length / pageSize));
+  // 화면이 넓어져 쪽 수가 줄면 마지막 쪽을 보인다
+  const current = Math.min(page, pageCount);
+  const visible = rows
+    ? contents.slice((current - 1) * pageSize, current * pageSize)
+    : contents;
+
+  const changePage = (next: number) => {
+    setPage(next);
+    // 아래쪽 쪽 이동 버튼을 눌렀으니 목록 처음으로 올린다
+    sectionRef.current?.scrollIntoView?.({ block: "start" });
+  };
   const findResult = (name: string) =>
     allResults.find((result) => result.name === name);
 
   return (
-    <section aria-label='제작 물품'>
+    <section aria-label='제작 물품' ref={sectionRef} css={styles.section}>
       <div css={styles.heading}>
         <Title level={2}>제작 물품</Title>
         <span css={styles.count}>
@@ -59,8 +89,8 @@ export function ResultCards({
             <Empty description='조건에 맞는 물품이 없습니다. 검색어와 필터를 확인해 주세요.' />
           </div>
         ) : (
-          <ul aria-label='결과 목록' css={styles.grid}>
-            {contents.map((result) => (
+          <ul aria-label='결과 목록' css={styles.grid} ref={gridRef}>
+            {visible.map((result) => (
               <li key={result.id} css={styles.card}>
                 <ItemImage name={result.name} variant='cover' />
                 <div css={styles.body}>
@@ -88,6 +118,15 @@ export function ResultCards({
               </li>
             ))}
           </ul>
+        )}
+        {rows && pageCount > 1 && (
+          <Pagination
+            css={styles.pagination}
+            page={current}
+            pageCount={pageCount}
+            pageSize={pageSize}
+            onChange={changePage}
+          />
         )}
         <Modal
           open={!!detail}
@@ -171,4 +210,29 @@ function ResultCardBody({ result, owned }: ResultCardBodyProps) {
       </dl>
     </>
   );
+}
+
+// 카드 그리드의 현재 열 수. 그리드 크기가 바뀌면(창 너비 등) 다시 잰다.
+// 잴 수 없는 환경(테스트의 jsdom 등)에서는 1열로 본다
+function useGridColumns() {
+  const [columns, setColumns] = useState(1);
+
+  const ref = useCallback((grid: HTMLElement | null) => {
+    if (!grid) return;
+    const measure = () => {
+      const tracks = getComputedStyle(grid).gridTemplateColumns;
+      // 계산된 값은 '300px 300px'처럼 열마다 길이 하나. 계산 전 값(repeat 등)은 쓰지 않는다
+      const count = /^[\d.]+px( [\d.]+px)*$/.test(tracks)
+        ? tracks.split(" ").length
+        : 1;
+      setColumns(count);
+    };
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(grid);
+    return () => observer.disconnect();
+  }, []);
+
+  return [columns, ref] as const;
 }
