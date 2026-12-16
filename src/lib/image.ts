@@ -4,3 +4,9 @@ export function getItemImageUrl(name: string) {
   // BASE_URL은 배포 기준 경로이며 항상 "/"로 끝난다
   return `${import.meta.env.BASE_URL}images/${encodeURIComponent(name)}.jpg`;
 }
+
+// 기초 재료(시세) 그림 주소. 배경을 지운 그림이 public/materials/<재료명>.png에 있다.
+// 그림이 없는 재료도 있어, 불러오지 못하면 쓰는 쪽에서 감춘다.
+export function getMaterialImageUrl(name: string) {
+  return `${import.meta.env.BASE_URL}materials/${encodeURIComponent(name)}.png`;
+}
