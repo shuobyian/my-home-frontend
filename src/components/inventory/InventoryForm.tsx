@@ -3,6 +3,7 @@ import { InventoryBulkModal } from "@/components/inventory/InventoryBulkModal";
 import { MaterialGroups } from "@/components/common/MaterialGroups";
 import { MaterialName } from "@/components/common/MaterialName";
 import { styles } from "@/components/inventory/InventoryForm.styles";
+import { matchesSearch } from "@/domain/hangul";
 import { MUNG_UNIT } from "@/domain/result";
 import { InventoryItem, InventoryUpdateItem } from "@/types/inventory";
 import { BasicMaterial } from "@/types/basicMaterial";
@@ -77,7 +78,7 @@ export function InventoryForm({
         count !== (saved.get(basicMaterialId) ?? 0)
     );
   const rows = query
-    ? basicMaterials.filter(({ name }) => name.includes(query))
+    ? basicMaterials.filter(({ name }) => matchesSearch(name, query))
     : basicMaterials;
 
   return (

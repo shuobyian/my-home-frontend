@@ -6,6 +6,7 @@ import { Panel } from "@/components/common/Panel";
 import { SearchBar } from "@/components/common/SearchBar";
 import { ResultCards } from "@/components/result/ResultCards";
 import { parseBasicMaterialList } from "@/domain/basicMaterial";
+import { matchesSearch } from "@/domain/hangul";
 import { parseResultList } from "@/domain/result";
 import { readJSON, STORAGE_KEY, writeJSON } from "@/lib/storage";
 import { useOwnedCounts } from "@/pages/useOwnedCounts";
@@ -42,7 +43,9 @@ export function FreeResultPage() {
   const [query, setQuery] = useState("");
 
   const list = (showSaved ? saved : data) ?? [];
-  const filtered = query ? list.filter((r) => r.name.includes(query)) : list;
+  const filtered = query
+    ? list.filter((r) => matchesSearch(r.name, query))
+    : list;
 
   const onSave = () => {
     if (!data) return;
