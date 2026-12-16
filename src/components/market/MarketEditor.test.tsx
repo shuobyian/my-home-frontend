@@ -30,6 +30,21 @@ const save = () =>
   fireEvent.click(screen.getByRole("button", { name: "저장" }));
 
 describe("MarketEditor", () => {
+  it("이름 입력 칸 왼쪽에 입력한 이름의 재료 그림을 보여 준다", () => {
+    renderEditor();
+    const imageSources = () =>
+      screen.getAllByRole("presentation").map((img) => img.getAttribute("src"));
+    expect(imageSources()).toContain(
+      `/materials/${encodeURIComponent("원목")}.png`
+    );
+
+    change("원목 이름", "참나무");
+
+    expect(imageSources()).toContain(
+      `/materials/${encodeURIComponent("참나무")}.png`
+    );
+  });
+
   it("바뀐 것이 없으면 저장할 수 없고, 바뀐 행만 바뀐 필드로 제출한다", () => {
     const { onSubmit } = renderEditor();
     expect(screen.getByRole("button", { name: "저장" })).toBeDisabled();
