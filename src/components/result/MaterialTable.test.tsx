@@ -93,3 +93,25 @@ describe("MaterialTable", () => {
     ]);
   });
 });
+
+describe("MaterialTable 실제 시세", () => {
+  it("실제 시세를 알면 개수만큼의 값을, 모르면 '-'를 보여 준다", () => {
+    render(
+      <MaterialTable
+        materials={[
+          { name: "원목", count: 3, price: 30 },
+          { name: "자수정", count: 2, price: 20 },
+        ]}
+        actualPrices={new Map([["원목", 1000]])}
+      />
+    );
+
+    expect(
+      screen.getByRole("columnheader", { name: /실제 시세/ })
+    ).toBeInTheDocument();
+    expect(screen.getByRole("row", { name: /원목/ })).toHaveTextContent(
+      "3,000골드"
+    );
+    expect(screen.getByRole("row", { name: /자수정/ })).toHaveTextContent(/-$/);
+  });
+});

@@ -1,6 +1,7 @@
 import { ItemImage } from "@/components/common/ItemImage";
 import { ResultDetail } from "@/components/result/ResultDetail";
 import { styles } from "@/components/result/ResultCards.styles";
+import { ActualPrices } from "@/domain/basicMaterial";
 import { OwnedCounts, sumShortagePrice } from "@/domain/inventory";
 import { getToolLabel } from "@/domain/labels";
 import {
@@ -21,6 +22,8 @@ interface ResultCardsProps {
   onAdd?: (result: Result) => void;
   // 로그인한 회원의 보유 재료. 카드에 부족 재료비를, 상세에 부족 개수를 함께 보여 준다
   owned?: OwnedCounts;
+  // 재료 이름별 실제 시세. 상세의 기초 재료 표에 실제 시세 열을 더한다
+  actualPrices?: ActualPrices;
   // 상세의 필요 재료(물품)를 찾을 결과 전체. 검색으로 걸러진 contents에 없는 물품도 찾도록 따로 받는다(없으면 contents)
   allResults?: Result[];
 }
@@ -31,6 +34,7 @@ export function ResultCards({
   contents,
   onAdd,
   owned,
+  actualPrices,
   allResults = contents,
 }: ResultCardsProps) {
   const [detail, setDetail] = useState<Result>();
@@ -109,6 +113,7 @@ export function ResultCards({
               key={detail.id}
               result={detail}
               owned={owned}
+              actualPrices={actualPrices}
               findResult={findResult}
               onOpenResult={setDetail}
             />

@@ -8,6 +8,7 @@ import {
   ResultSearchState,
   toResultSearchParams,
 } from "@/domain/resultSearch";
+import { useActualPrices } from "@/pages/useActualPrices";
 import { useOwnedCounts } from "@/pages/useOwnedCounts";
 import { useResultsQuery } from "@/queries/result";
 import { useMemo } from "react";
@@ -18,6 +19,7 @@ import { Stack, Text } from "@/ui";
 export function HomePage() {
   const addToCart = useAddToCart("server");
   const owned = useOwnedCounts();
+  const actualPrices = useActualPrices();
 
   const [searchParams, setSearchParams] = useSearchParams();
   const queryString = searchParams.toString();
@@ -74,6 +76,7 @@ export function HomePage() {
         allResults={allResults?.content}
         onAdd={addToCart}
         owned={owned}
+        actualPrices={actualPrices}
       />
     </Stack>
   );

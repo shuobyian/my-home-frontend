@@ -1,4 +1,5 @@
 import { ItemImage } from "@/components/common/ItemImage";
+import { ActualPrices } from "@/domain/basicMaterial";
 import { OwnedCounts, sumShortagePrice } from "@/domain/inventory";
 import {
   formatCraftingPrice,
@@ -16,6 +17,8 @@ interface ResultDetailProps {
   result: Result;
   // 로그인한 회원의 보유 재료. 있으면 필요 금액 아래에 부족 재료비를, 기초 재료 표에 부족 개수를 함께 보여 준다
   owned?: OwnedCounts;
+  // 재료 이름별 실제 시세. 있으면 기초 재료 표에 실제 시세 열을 더한다
+  actualPrices?: ActualPrices;
   // 필요 재료 중 물품(하위재료 O)의 결과를 이름으로 찾는다. 찾으면 그 태그를 눌러 그 물품 상세로 넘어간다
   findResult?: (name: string) => Result | undefined;
   onOpenResult?: (result: Result) => void;
@@ -27,6 +30,7 @@ interface ResultDetailProps {
 export function ResultDetail({
   result,
   owned,
+  actualPrices,
   findResult,
   onOpenResult,
 }: ResultDetailProps) {
@@ -94,7 +98,11 @@ export function ResultDetail({
       {/* 표가 넓으면 칸을 넓히지 않고 표 안에서 가로로 스크롤한다 */}
       <Stack vertical style={{ flex: "1 1 320px", minWidth: 0 }}>
         <Text strong>기초 재료</Text>
-        <MaterialTable materials={result.materials} owned={owned} />
+        <MaterialTable
+          materials={result.materials}
+          owned={owned}
+          actualPrices={actualPrices}
+        />
       </Stack>
     </Stack>
   );
