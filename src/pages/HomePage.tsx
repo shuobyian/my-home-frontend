@@ -1,3 +1,4 @@
+import { PriceCheckButton } from "@/components/basicMaterial/PriceCheckButton";
 import { CartButton } from "@/components/cart/CartButton";
 import { Guide } from "@/components/common/Guide";
 import { useAddToCart } from "@/components/cart/useAddToCart";
@@ -10,6 +11,7 @@ import {
 } from "@/domain/resultSearch";
 import { useActualPrices } from "@/pages/useActualPrices";
 import { useOwnedCounts } from "@/pages/useOwnedCounts";
+import { useBasicMaterialsQuery } from "@/queries/basicMaterial";
 import { useResultsQuery } from "@/queries/result";
 import { useMemo } from "react";
 import { useSearchParams } from "react-router";
@@ -20,6 +22,10 @@ export function HomePage() {
   const addToCart = useAddToCart("server");
   const owned = useOwnedCounts();
   const actualPrices = useActualPrices();
+  // 시세 확인 창의 표. 실제 시세(useActualPrices)와 같은 캐시를 쓴다
+  const { data: basicMaterials } = useBasicMaterialsQuery({
+    throwOnError: false,
+  });
 
   const [searchParams, setSearchParams] = useSearchParams();
   const queryString = searchParams.toString();
@@ -49,7 +55,12 @@ export function HomePage() {
     <Stack vertical gap='var(--ui-page-gap)'>
       <Guide
         title='물품 이름으로 기초 재료를 찾아볼 수 있습니다.'
-        action={<CartButton scope='home' />}
+        action={
+          <Stack wrap>
+            <PriceCheckButton basicMaterials={basicMaterials} />
+            <CartButton scope='home' />
+          </Stack>
+        }
         steps={
           <>
             <li>
