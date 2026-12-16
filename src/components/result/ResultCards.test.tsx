@@ -1,6 +1,6 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { ResultCards } from "@/components/result/ResultCards";
-import { createResult } from "@/test/fixtures";
+import { createProduct, createResult } from "@/test/fixtures";
 
 const results = Array.from({ length: 13 }, (_, index) =>
   createResult({ id: index + 1, name: `물품 ${index + 1}` })
@@ -35,5 +35,40 @@ describe("ResultCards", () => {
 
     expect(onAdd).toHaveBeenCalledWith(results[0]);
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
+
+  it("상세의 필요 재료 중 물품을 누르면 그 물품 상세로 넘어간다(기초 재료는 누를 수 없다)", () => {
+    const plank = createResult({ id: 20, name: "나무 판자" });
+    const table = createResult({
+      id: 21,
+      name: "나무 식탁",
+      product: createProduct({
+        name: "나무 식탁",
+        materials: [
+          { name: "나무 판자", basic: false, count: 2 },
+          { name: "원목", basic: true, count: 1 },
+        ],
+      }),
+    });
+    // 검색으로 걸러져 목록에는 식탁만 있어도 전체 결과에서 판자를 찾는다
+    render(
+      <ResultCards
+        loading={false}
+        contents={[table]}
+        allResults={[table, plank]}
+      />
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "나무 식탁 상세" }));
+    expect(
+      screen.queryByRole("button", { name: "원목 상세로 이동" })
+    ).not.toBeInTheDocument();
+    fireEvent.click(
+      screen.getByRole("button", { name: "나무 판자 상세로 이동" })
+    );
+
+    expect(
+      screen.getByRole("dialog", { name: "나무 판자" })
+    ).toBeInTheDocument();
   });
 });
