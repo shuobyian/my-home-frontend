@@ -126,19 +126,32 @@ export function ResultDetail({
 }
 
 // 필요 재료 태그 왼쪽의 작은 그림(기초 재료는 재료 그림, 물품은 물품 아이콘).
-// 이름이 바로 옆에 있어 alt는 비우고, 그림이 없으면 자리를 차지하지 않게 감춘다
+// 이름이 바로 옆에 있어 alt는 비운다. 그림이 없으면(사진이 없는 물품 등) 상세 사진과 같은
+// 기본 그림(myhome.png)을 동그랗게 보여 주고, 그것마저 없으면 자리를 차지하지 않게 감춘다
+const DEFAULT_TAG_ICON = `${import.meta.env.BASE_URL}myhome.png`;
+
 function TagIcon({ src }: { src: string }) {
-  const [failedSrc, setFailedSrc] = useState<string>();
-  if (failedSrc === src) return null;
+  // 실패한 주소를 기억해, 다른 그림으로 바뀌면 다시 불러온다
+  const [failed, setFailed] = useState<string[]>([]);
+  const current = failed.includes(src)
+    ? failed.includes(DEFAULT_TAG_ICON)
+      ? undefined
+      : DEFAULT_TAG_ICON
+    : src;
+  if (!current) return null;
   return (
     <img
-      src={src}
+      key={current}
+      src={current}
       alt=''
       width={20}
       height={20}
       loading='lazy'
-      css={styles.tagIcon}
-      onError={() => setFailedSrc(src)}
+      css={[
+        styles.tagIcon,
+        current === DEFAULT_TAG_ICON && styles.tagIconDefault,
+      ]}
+      onError={() => setFailed((list) => [...list, current])}
     />
   );
 }

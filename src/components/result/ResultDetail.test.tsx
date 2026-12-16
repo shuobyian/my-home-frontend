@@ -26,7 +26,7 @@ describe("ResultDetail", () => {
     expect(screen.queryByText("부족 재료비")).not.toBeInTheDocument();
   });
 
-  it("필요 재료 태그 왼쪽에 그림을 붙이고(기초 재료는 재료 그림, 물품은 물품 아이콘), 그림이 없으면 감춘다", () => {
+  it("필요 재료 태그 왼쪽에 그림을 붙이고(기초 재료는 재료 그림, 물품은 물품 아이콘), 그림이 없으면 기본 그림을 보여 준다", () => {
     const { container } = render(
       <ResultDetail
         result={createResult({
@@ -56,7 +56,14 @@ describe("ResultDetail", () => {
       .getAllByRole("presentation")
       .find((img) => img.getAttribute("src") === itemIcon);
     fireEvent.error(icon!);
+    // 그림이 없으면 기본 그림으로 바꾸고, 기본 그림도 없으면 감춘다
     expect(sources()).not.toContain(itemIcon);
+    expect(sources()).toContain("/myhome.png");
+    const fallback = screen
+      .getAllByRole("presentation")
+      .find((img) => img.getAttribute("src") === "/myhome.png");
+    fireEvent.error(fallback!);
+    expect(sources()).not.toContain("/myhome.png");
     expect(container).toHaveTextContent("나무 판자 3개");
   });
 });

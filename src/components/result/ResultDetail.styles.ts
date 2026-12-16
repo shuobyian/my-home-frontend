@@ -61,6 +61,12 @@ export const styles = {
     object-fit: contain;
   `,
 
+  // 그림이 없는 물품의 기본 그림(사각형 사진)은 물품 아이콘처럼 동그랗게 자른다
+  tagIconDefault: css`
+    object-fit: cover;
+    border-radius: var(--ui-radius-full);
+  `,
+
   // 하위재료가 있는 필요 재료(물품)는 눌러서 그 물품 상세로 넘어간다
   materialLink: css`
     /* font 단축 속성은 위 태그의 글자 크기·줄 높이까지 덮어써서 글꼴만 물려받는다 */
