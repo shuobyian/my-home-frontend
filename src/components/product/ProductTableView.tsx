@@ -5,7 +5,7 @@ import { ProductNameList } from "@/components/product/ProductNameList";
 import { CatalogNames } from "@/domain/catalog";
 import { formatNumber } from "@/lib/format";
 import { ReactNode, useState } from "react";
-import { NewMarket } from "@/types/market";
+import { NewBasicMaterial } from "@/types/basicMaterial";
 import { Product, ProductCreateRequest } from "@/types/product";
 import { Button, Stack, Table, TableColumn, Text, useDialogs } from "@/ui";
 
@@ -29,16 +29,19 @@ interface ProductTableViewProps {
   onSearch?: (name: string) => void;
   // 물품 모달로 넘긴다(ProductModal 참고)
   catalogNames?: CatalogNames;
-  requireNewMarketPrices?: boolean;
+  requireNewBasicMaterialPrices?: boolean;
   // 있으면 물품명 다음에 상태 열을 둔다
   renderStatus?: (product: Product) => ReactNode;
   // 아래 콜백은 실패하면 reject한다(모달·선택 상태를 유지).
-  // newMarkets는 물품보다 먼저 시세에 추가할 새 재료다(requireNewMarketPrices가 아니면 []).
+  // newBasicMaterials는 물품보다 먼저 시세에 추가할 새 재료다(requireNewBasicMaterialPrices가 아니면 []).
   onAdd: (
     product: ProductCreateRequest,
-    newMarkets: NewMarket[]
+    newBasicMaterials: NewBasicMaterial[]
   ) => Promise<void>;
-  onEdit: (product: Product, newMarkets: NewMarket[]) => Promise<void>;
+  onEdit: (
+    product: Product,
+    newBasicMaterials: NewBasicMaterial[]
+  ) => Promise<void>;
   onRemove: (products: Product[]) => Promise<void>;
   toolbarExtra?: ReactNode;
 }
@@ -51,7 +54,7 @@ export function ProductTableView({
   pagination,
   onSearch,
   catalogNames,
-  requireNewMarketPrices,
+  requireNewBasicMaterialPrices,
   renderStatus,
   onAdd,
   onEdit,
@@ -147,11 +150,11 @@ export function ProductTableView({
         <ProductModal
           product={editing.product}
           catalogNames={catalogNames}
-          requireNewMarketPrices={requireNewMarketPrices}
-          onSubmit={(value, newMarkets) =>
+          requireNewBasicMaterialPrices={requireNewBasicMaterialPrices}
+          onSubmit={(value, newBasicMaterials) =>
             editing.product
-              ? onEdit(value as Product, newMarkets)
-              : onAdd(value as ProductCreateRequest, newMarkets)
+              ? onEdit(value as Product, newBasicMaterials)
+              : onAdd(value as ProductCreateRequest, newBasicMaterials)
           }
           onClose={() => setEditing(null)}
         />

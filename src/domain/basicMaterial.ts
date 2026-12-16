@@ -1,7 +1,7 @@
-import { MarketGroup } from "@/types/enums";
-import { Market, MarketUpdateItem } from "@/types/market";
+import { BasicMaterialGroup } from "@/types/enums";
+import { BasicMaterial, BasicMaterialUpdateItem } from "@/types/basicMaterial";
 
-function isMarket(value: unknown): value is Market {
+function isBasicMaterial(value: unknown): value is BasicMaterial {
   if (typeof value !== "object" || value === null) return false;
   const { id, name, price } = value as Record<string, unknown>;
   return (
@@ -13,16 +13,20 @@ function isMarket(value: unknown): value is Market {
 }
 
 // 저장된 시세 목록을 복원한다. 형태가 맞지 않으면 undefined.
-export function parseMarketList(value: unknown): Market[] | undefined {
-  return Array.isArray(value) && value.every(isMarket) ? value : undefined;
+export function parseBasicMaterialList(
+  value: unknown
+): BasicMaterial[] | undefined {
+  return Array.isArray(value) && value.every(isBasicMaterial)
+    ? value
+    : undefined;
 }
 
 // 서버 시세 가운데 현재 목록에 없는 이름의 재료만 골라 서버 순서대로 반환한다.
 // 서버 목록 안에서 이름이 겹치면 먼저 나온 것만 쓴다.
-export function findNewMarkets(
-  current: readonly Pick<Market, "name">[],
-  server: readonly Market[]
-): Market[] {
+export function findNewBasicMaterials(
+  current: readonly Pick<BasicMaterial, "name">[],
+  server: readonly BasicMaterial[]
+): BasicMaterial[] {
   const names = new Set(current.map(({ name }) => name));
   return server.filter(({ name }) => {
     if (names.has(name)) return false;
@@ -35,9 +39,9 @@ export function findNewMarkets(
 // 같은 id의 서버 시세가 있으면 그 이름으로 바꾸고 나머지(입력한 시세)는 지킨다.
 // 바꾸면 다른 행과 이름이 겹치는 행(서버에서 지워진 재료와 같은 이름 등)은 그대로 둔다.
 // 바꾼 것이 없으면 같은 배열을 돌려준다.
-export function renameByServerId<T extends Pick<Market, "id" | "name">>(
+export function renameByServerId<T extends Pick<BasicMaterial, "id" | "name">>(
   saved: readonly T[],
-  server: readonly Market[]
+  server: readonly BasicMaterial[]
 ): readonly T[] {
   const serverNames = new Map(server.map(({ id, name }) => [id, name]));
   // 행마다 바꿀 이름(바꾸지 않으면 undefined). 이전에 저장된 문자열 id도 숫자로 맞춰 본다
@@ -75,12 +79,14 @@ export function renameByServerId<T extends Pick<Market, "id" | "name">>(
 // 저장해 둔 시세를 서버에 맞춘다. 이름이 바뀐 재료(같은 id)는 새 이름으로 바꾸고(renameByServerId),
 // 서버에만 있는 재료는 끝에 덧붙인다(이름 기준).
 // 이미 있는 재료는 입력값을 그대로 두고, 서버에서 없어진 재료도 지우지 않는다.
-export function mergeMarkets<T extends Pick<Market, "id" | "name">>(
+export function mergeBasicMaterials<
+  T extends Pick<BasicMaterial, "id" | "name">,
+>(
   saved: readonly T[],
-  server: readonly Market[]
-): (T | Market)[] {
+  server: readonly BasicMaterial[]
+): (T | BasicMaterial)[] {
   const renamed = renameByServerId(saved, server);
-  return [...renamed, ...findNewMarkets(renamed, server)];
+  return [...renamed, ...findNewBasicMaterials(renamed, server)];
 }
 
 // 서버(시세 serializer)와 같은 이름 길이 한계
@@ -88,7 +94,7 @@ const NAME_MAX_LENGTH = 255;
 
 // 시세 이름 검사. otherNames는 겹치면 안 되는 다른 이름(서버 시세, 같은 표의 다른 행)이다.
 // 서버는 앞뒤 공백을 지우고 저장하므로 지운 이름으로 비교한다.
-export function validateMarketName(
+export function validateBasicMaterialName(
   name: string,
   otherNames: ReadonlySet<string>
 ): string | undefined {
@@ -103,29 +109,31 @@ export function validateMarketName(
 
 // 시세 편집 표의 한 행. 새 행은 id가 없고, 비운 시세 칸은 null이다.
 // 분류를 고르지 않은 행은 group이 없다(새 행은 서버 기본값인 기타가 된다)
-export interface MarketRowValue {
+export interface BasicMaterialRowValue {
   id?: number;
   name: string;
   price: number | null;
-  group?: MarketGroup;
+  group?: BasicMaterialGroup;
 }
 
-export interface MarketRowDiff {
-  // PUT /market 본문. 기존 행은 바뀐 필드만 { id, name?, price?, group? }로, 새 행은 { name, price, group? }로 보낸다
-  changes: MarketUpdateItem[];
+export interface BasicMaterialRowDiff {
+  // PUT /basic-material 본문. 기존 행은 바뀐 필드만 { id, name?, price?, group? }로, 새 행은 { name, price, group? }로 보낸다
+  changes: BasicMaterialUpdateItem[];
   // 이름을 바꾼 기존 시세(원래 이름 → 새 이름)
   renames: { from: string; to: string }[];
 }
 
 // 서버 시세와 편집한 표를 비교해 바뀐 것만 고른다(표 순서). 바뀌지 않은 행은 빼고,
 // 비운 시세 칸(null)은 기존 행에서는 바꾸지 않은 것으로 본다(저장 전 검증이 막는다).
-export function diffMarketRows(
-  original: readonly Market[],
-  rows: readonly MarketRowValue[]
-): MarketRowDiff {
-  const byId = new Map(original.map((market) => [market.id, market]));
-  const changes: MarketUpdateItem[] = [];
-  const renames: MarketRowDiff["renames"] = [];
+export function diffBasicMaterialRows(
+  original: readonly BasicMaterial[],
+  rows: readonly BasicMaterialRowValue[]
+): BasicMaterialRowDiff {
+  const byId = new Map(
+    original.map((basicMaterial) => [basicMaterial.id, basicMaterial])
+  );
+  const changes: BasicMaterialUpdateItem[] = [];
+  const renames: BasicMaterialRowDiff["renames"] = [];
 
   rows.forEach(({ id, name, price, group }) => {
     const trimmed = name.trim();
@@ -140,7 +148,7 @@ export function diffMarketRows(
       });
       return;
     }
-    const change: MarketUpdateItem = {};
+    const change: BasicMaterialUpdateItem = {};
     if (trimmed !== before.name) {
       change.name = trimmed;
       renames.push({ from: before.name, to: trimmed });

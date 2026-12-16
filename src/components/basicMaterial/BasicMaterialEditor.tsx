@@ -1,13 +1,13 @@
 import {
-  diffMarketRows,
-  MarketRowDiff,
-  validateMarketName,
-} from "@/domain/market";
-import { MARKET_GROUP_OPTIONS } from "@/domain/labels";
+  diffBasicMaterialRows,
+  BasicMaterialRowDiff,
+  validateBasicMaterialName,
+} from "@/domain/basicMaterial";
+import { BASIC_MATERIAL_GROUP_OPTIONS } from "@/domain/labels";
 import { formatNumber } from "@/lib/format";
 import { useState } from "react";
-import { MarketGroup, MarketGroupType } from "@/types/enums";
-import { Market, MarketUpdateItem } from "@/types/market";
+import { BasicMaterialGroup, BasicMaterialGroupType } from "@/types/enums";
+import { BasicMaterial, BasicMaterialUpdateItem } from "@/types/basicMaterial";
 import {
   Button,
   DeleteIcon,
@@ -33,11 +33,11 @@ interface EditorRow {
   name: string;
   // 비운 시세 칸은 null
   price: number | null;
-  group?: MarketGroup;
+  group?: BasicMaterialGroup;
 }
 
-const toRows = (markets: readonly Market[]): EditorRow[] =>
-  markets.map(({ id, name, price, group }) => ({
+const toRows = (basicMaterials: readonly BasicMaterial[]): EditorRow[] =>
+  basicMaterials.map(({ id, name, price, group }) => ({
     key: `id:${id}`,
     id,
     label: name,
@@ -53,7 +53,10 @@ function validate({ rows }: { rows: EditorRow[] }): FormErrors {
     const otherNames = new Set(
       rows.filter((_, i) => i !== index).map(({ name }) => name.trim())
     );
-    errors[`rows.${index}.name`] = validateMarketName(row.name, otherNames);
+    errors[`rows.${index}.name`] = validateBasicMaterialName(
+      row.name,
+      otherNames
+    );
     errors[`rows.${index}.price`] =
       row.price == null ? "시세를 입력해주세요" : undefined;
   });
@@ -68,64 +71,66 @@ const cardLabel = (row: EditorRow, name: string) => (
   </>
 );
 
-interface MarketEditorProps {
+interface BasicMaterialEditorProps {
   // 서버 시세. 도착하면 한 번만 표를 채운다(이후 재조회가 입력 중인 값을 덮어쓰지 않도록).
   // 캐시에 남은 오래된 값으로 채우지 않도록 마운트 후 새로 받은 값만 넘긴다(isFetchedAfterMount)
-  markets?: Market[];
+  basicMaterials?: BasicMaterial[];
   // 시세 이름 → 그 시세를 쓰는 물품 이름. 없으면 사용처를 모르는 것으로 보고 삭제를 막는다
   usage?: ReadonlyMap<string, string[]>;
   submitting?: boolean;
-  // changes: PUT /market 본문(바뀐 것만), renames: 이름을 바꾼 기존 시세
+  // changes: PUT /basic-material 본문(바뀐 것만), renames: 이름을 바꾼 기존 시세
   onSubmit: (
-    changes: MarketUpdateItem[],
-    renames: MarketRowDiff["renames"]
+    changes: BasicMaterialUpdateItem[],
+    renames: BasicMaterialRowDiff["renames"]
   ) => void;
   // 저장된 시세의 삭제 요청. 쓰는 물품이 없는 시세만 부른다
-  onDelete: (market: Market) => void;
+  onDelete: (basicMaterial: BasicMaterial) => void;
   // '재료 추가'를 눌렀을 때. 추가 모달은 호출부가 띄우고 바로 저장한다
   onAdd: () => void;
 }
 
 // 관리자 시세 편집 카드 목록: 이름·시세·분류 수정, 재료 추가(onAdd), 쓰지 않는 시세 삭제.
 // 저장된 분류(얻는 곳)별 묶음으로 나눠 보여 준다
-export function MarketEditor({
-  markets,
+export function BasicMaterialEditor({
+  basicMaterials,
   usage,
   submitting,
   onSubmit,
   onDelete,
   onAdd,
-}: MarketEditorProps) {
+}: BasicMaterialEditorProps) {
   const { values, errors, setValues, handleSubmit } = useForm<{
     rows: EditorRow[];
-  }>(() => ({ rows: toRows(markets ?? []) }), validate);
+  }>(() => ({ rows: toRows(basicMaterials ?? []) }), validate);
   const { rows } = values;
 
   // 서버 시세가 처음 도착하면 한 번만 채운다. 그 뒤로는 입력값을 두고,
   // 서버에서 사라진 시세(삭제)는 빼고 새로 생긴 시세(재료 추가)는 뒤에 덧붙인다
-  const [filled, setFilled] = useState(!!markets);
-  const [prevMarkets, setPrevMarkets] = useState(markets);
-  if (markets !== prevMarkets) {
-    setPrevMarkets(markets);
-    if (markets && !filled) {
+  const [filled, setFilled] = useState(!!basicMaterials);
+  const [prevBasicMaterials, setPrevBasicMaterials] = useState(basicMaterials);
+  if (basicMaterials !== prevBasicMaterials) {
+    setPrevBasicMaterials(basicMaterials);
+    if (basicMaterials && !filled) {
       setFilled(true);
-      setValues({ rows: toRows(markets) });
-    } else if (markets) {
-      const ids = new Set(markets.map(({ id }) => id));
+      setValues({ rows: toRows(basicMaterials) });
+    } else if (basicMaterials) {
+      const ids = new Set(basicMaterials.map(({ id }) => id));
       setValues((prev) => {
         const known = new Set(prev.rows.map(({ id }) => id));
         return {
           rows: [
             ...prev.rows.filter(({ id }) => ids.has(id)),
-            ...toRows(markets.filter(({ id }) => !known.has(id))),
+            ...toRows(basicMaterials.filter(({ id }) => !known.has(id))),
           ],
         };
       });
     }
   }
 
-  const byId = new Map(markets?.map((market) => [market.id, market]));
-  const { changes } = diffMarketRows(markets ?? [], rows);
+  const byId = new Map(
+    basicMaterials?.map((basicMaterial) => [basicMaterial.id, basicMaterial])
+  );
+  const { changes } = diffBasicMaterialRows(basicMaterials ?? [], rows);
 
   const setRow = (key: string, patch: Partial<EditorRow>) =>
     setValues((prev) => ({
@@ -137,20 +142,20 @@ export function MarketEditor({
   return (
     <form
       onSubmit={handleSubmit(({ rows }) => {
-        const diff = diffMarketRows(markets ?? [], rows);
+        const diff = diffBasicMaterialRows(basicMaterials ?? [], rows);
         onSubmit(diff.changes, diff.renames);
       })}
     >
       <Stack justify='space-between' wrap style={{ marginBottom: 10 }}>
         <Stack>
-          <Button onClick={onAdd} disabled={!markets}>
+          <Button onClick={onAdd} disabled={!basicMaterials}>
             재료 추가
           </Button>
           <Button
             onClick={() => {
-              if (markets) setValues({ rows: toRows(markets) });
+              if (basicMaterials) setValues({ rows: toRows(basicMaterials) });
             }}
-            disabled={!markets}
+            disabled={!basicMaterials}
           >
             시세 불러오기
           </Button>
@@ -161,7 +166,7 @@ export function MarketEditor({
           variant='primary'
           type='submit'
           loading={submitting}
-          disabled={!markets || changes.length === 0}
+          disabled={!basicMaterials || changes.length === 0}
         >
           저장
         </Button>
@@ -179,9 +184,9 @@ export function MarketEditor({
           }))}
           getKey={({ row }) => row.key}
           renderItem={({ row, index }) => {
-            const market = byId.get(row.id);
+            const basicMaterial = byId.get(row.id);
             // 이 시세를 쓰는 물품. 사용처를 모르면 undefined
-            const products = market && usage?.get(market.name);
+            const products = basicMaterial && usage?.get(basicMaterial.name);
             return (
               <>
                 <Field
@@ -218,9 +223,9 @@ export function MarketEditor({
                 </Field>
                 <Field label={cardLabel(row, "분류")} inline>
                   <Select
-                    value={row.group ?? MarketGroupType.ETC}
+                    value={row.group ?? BasicMaterialGroupType.ETC}
                     onChange={(group) => setRow(row.key, { group })}
-                    options={MARKET_GROUP_OPTIONS}
+                    options={BASIC_MATERIAL_GROUP_OPTIONS}
                   />
                 </Field>
                 <Stack justify='space-between' wrap>
@@ -236,7 +241,7 @@ export function MarketEditor({
                     icon={<DeleteIcon />}
                     aria-label={`${row.label} 삭제`}
                     disabled={!products || products.length > 0}
-                    onClick={() => market && onDelete(market)}
+                    onClick={() => basicMaterial && onDelete(basicMaterial)}
                   />
                 </Stack>
               </>

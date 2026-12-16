@@ -3,7 +3,7 @@ import {
   ActivityLogPage,
   CatalogCheckPage,
   ManageHomePage,
-  MarketManagePage,
+  BasicMaterialManagePage,
   MemberManagePage,
   ProductManagePage,
 } from "@/app/managePages";
@@ -23,7 +23,7 @@ import { ReportDetailPage } from "@/pages/ReportDetailPage";
 import { ReportFormPage } from "@/pages/ReportFormPage";
 import { ReportListPage } from "@/pages/ReportListPage";
 import { WalnutPage } from "@/pages/WalnutPage";
-import { Route, Routes } from "react-router";
+import { Navigate, Route, Routes } from "react-router";
 
 export function AppRoutes() {
   return (
@@ -55,7 +55,14 @@ export function AppRoutes() {
         <Route element={<RequireAdmin />}>
           <Route path={ROUTES.MANAGE} element={<ManageHomePage />} />
           <Route path={ROUTES.MANAGE_PRODUCT} element={<ProductManagePage />} />
-          <Route path={ROUTES.MANAGE_MARKET} element={<MarketManagePage />} />
+          <Route
+            path={ROUTES.MANAGE_BASIC_MATERIAL}
+            element={<BasicMaterialManagePage />}
+          />
+          <Route
+            path={ROUTES.LEGACY_MANAGE_BASIC_MATERIAL}
+            element={<Navigate to={ROUTES.MANAGE_BASIC_MATERIAL} replace />}
+          />
           <Route path={ROUTES.MANAGE_CHECK} element={<CatalogCheckPage />} />
           <Route path={ROUTES.MANAGE_LOG} element={<ActivityLogPage />} />
           <Route path={ROUTES.MANAGE_MEMBER} element={<MemberManagePage />} />

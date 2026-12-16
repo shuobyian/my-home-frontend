@@ -21,7 +21,7 @@ import {
   CraftingCurrencyType,
   Tool,
 } from "@/types/enums";
-import { NewMarket } from "@/types/market";
+import { NewBasicMaterial } from "@/types/basicMaterial";
 import { Product, ProductCreateRequest } from "@/types/product";
 import {
   Button,
@@ -60,7 +60,7 @@ interface ProductValues {
   category?: Category;
   materials: MaterialValues[];
   // 시세에 없는 새 재료의 시세(재료 이름 → 시세). 지금 레시피에 남은 이름만 제출한다
-  newMarketPrices: Record<string, number | null>;
+  newBasicMaterialPrices: Record<string, number | null>;
 }
 
 const BASIC_OPTIONS = [
@@ -84,7 +84,7 @@ function classifyRows(values: ProductValues, names?: CatalogNames) {
 }
 
 // 시세에 없는 최하위재료 이름(레시피 순, 중복 없음)
-function missingMarketNames(
+function missingBasicMaterialNames(
   values: ProductValues,
   refs: (MaterialRef | undefined)[]
 ) {
@@ -97,7 +97,7 @@ function missingMarketNames(
 function validate(
   values: ProductValues,
   refs: (MaterialRef | undefined)[],
-  requireNewMarketPrices: boolean
+  requireNewBasicMaterialPrices: boolean
 ): FormErrors {
   const errors: FormErrors = {
     name: nameError(values.name),
@@ -111,7 +111,7 @@ function validate(
     const ref = refs[index];
     errors[`materials.${index}.name`] =
       nameError(name) ??
-      (requireNewMarketPrices && isBlockingRef(ref)
+      (requireNewBasicMaterialPrices && isBlockingRef(ref)
         ? MATERIAL_REF_TEXT[ref]
         : undefined);
     errors[`materials.${index}.basic`] =
@@ -123,10 +123,10 @@ function validate(
           ? undefined
           : "개수는 0보다 커야 합니다";
   });
-  if (requireNewMarketPrices) {
-    missingMarketNames(values, refs).forEach((name) => {
-      errors[`newMarkets.${name}`] =
-        values.newMarketPrices[name] == null
+  if (requireNewBasicMaterialPrices) {
+    missingBasicMaterialNames(values, refs).forEach((name) => {
+      errors[`newBasicMaterials.${name}`] =
+        values.newBasicMaterialPrices[name] == null
           ? "시세를 입력해주세요"
           : undefined;
     });
@@ -141,12 +141,12 @@ interface ProductModalProps {
   catalogNames?: CatalogNames;
   // true면 서버가 거절할 참조는 제출을 막고, 시세에 없는 새 재료는 시세를 함께 받는다(서버 물품 관리).
   // false면 참조 상태를 경고로만 보여 준다(Raw 편집)
-  requireNewMarketPrices?: boolean;
-  // newMarkets: 물품보다 먼저 시세에 추가할 새 재료(requireNewMarketPrices가 아니면 []).
+  requireNewBasicMaterialPrices?: boolean;
+  // newBasicMaterials: 물품보다 먼저 시세에 추가할 새 재료(requireNewBasicMaterialPrices가 아니면 []).
   // 실패하면 reject한다. 이때 입력값을 유지하도록 모달을 닫지 않는다.
   onSubmit: (
     value: Product | ProductCreateRequest,
-    newMarkets: NewMarket[]
+    newBasicMaterials: NewBasicMaterial[]
   ) => Promise<void>;
   onClose: () => void;
 }
@@ -155,7 +155,7 @@ interface ProductModalProps {
 export function ProductModal({
   product,
   catalogNames,
-  requireNewMarketPrices = false,
+  requireNewBasicMaterialPrices = false,
   onSubmit,
   onClose,
 }: ProductModalProps) {
@@ -174,26 +174,26 @@ export function ProductModal({
                 ...material,
                 key,
               })),
-              newMarketPrices: {},
+              newBasicMaterialPrices: {},
             }
           : // 새 줄은 하위재료 여부를 고르지 않은 채로 둔다(이름으로 정하거나 직접 고르게 한다)
             {
               craftingCurrency: CraftingCurrencyType.GOLD,
               materials: [{ key: 0 }],
-              newMarketPrices: {},
+              newBasicMaterialPrices: {},
             },
       (values) =>
         validate(
           values,
           classifyRows(values, catalogNames),
-          requireNewMarketPrices
+          requireNewBasicMaterialPrices
         )
     );
   const [submitting, setSubmitting] = useState(false);
   const { materials } = values;
   const refs = classifyRows(values, catalogNames);
-  const newMarketNames = requireNewMarketPrices
-    ? missingMarketNames(values, refs)
+  const newBasicMaterialNames = requireNewBasicMaterialPrices
+    ? missingBasicMaterialNames(values, refs)
     : [];
 
   const setMaterials = (
@@ -224,15 +224,15 @@ export function ProductModal({
       })
     );
 
-  const setNewMarketPrice = (name: string, price: number | null) =>
+  const setNewBasicMaterialPrice = (name: string, price: number | null) =>
     setValues((prev) => ({
       ...prev,
-      newMarketPrices: { ...prev.newMarketPrices, [name]: price },
+      newBasicMaterialPrices: { ...prev.newBasicMaterialPrices, [name]: price },
     }));
 
   const submit = async ({
     materials,
-    newMarketPrices,
+    newBasicMaterialPrices,
     ...value
   }: ProductValues) => {
     setSubmitting(true);
@@ -245,9 +245,9 @@ export function ProductModal({
             ({ key, basicTouched, ...material }) => material
           ),
         } as Product | ProductCreateRequest,
-        newMarketNames.map((name) => ({
+        newBasicMaterialNames.map((name) => ({
           name,
-          price: newMarketPrices[name] as number,
+          price: newBasicMaterialPrices[name] as number,
         }))
       );
       onClose();
@@ -438,7 +438,7 @@ export function ProductModal({
                     <div css={styles.fullRow}>
                       <Text
                         tone={
-                          requireNewMarketPrices && isBlockingRef(ref)
+                          requireNewBasicMaterialPrices && isBlockingRef(ref)
                             ? "danger"
                             : "warning"
                         }
@@ -452,23 +452,23 @@ export function ProductModal({
             })}
           </div>
         </div>
-        {newMarketNames.length > 0 && (
+        {newBasicMaterialNames.length > 0 && (
           <Stack vertical gap='var(--ui-space-1)'>
             <Text strong>시세에 없는 새 재료</Text>
             <Text tone='secondary'>
               오타가 아니라 새 재료라면 시세를 입력하세요. 저장할 때 시세에 함께
               추가됩니다.
             </Text>
-            {newMarketNames.map((name) => (
+            {newBasicMaterialNames.map((name) => (
               <Field
                 key={name}
                 label={`새 시세: ${name}`}
                 required
-                error={errors[`newMarkets.${name}`]}
+                error={errors[`newBasicMaterials.${name}`]}
               >
                 <NumberInput
-                  value={values.newMarketPrices[name] ?? null}
-                  onChange={(price) => setNewMarketPrice(name, price)}
+                  value={values.newBasicMaterialPrices[name] ?? null}
+                  onChange={(price) => setNewBasicMaterialPrice(name, price)}
                   suffix='골드'
                   style={{ width: 180 }}
                   min={0}
@@ -480,8 +480,8 @@ export function ProductModal({
         )}
         {catalogNames && (
           <datalist id={datalistId}>
-            {[...catalogNames.markets].map((name) => (
-              <option key={`market:${name}`} value={name} label='시세' />
+            {[...catalogNames.basicMaterials].map((name) => (
+              <option key={`basicMaterial:${name}`} value={name} label='시세' />
             ))}
             {[...catalogNames.products].map((name) => (
               <option key={`product:${name}`} value={name} label='물품' />

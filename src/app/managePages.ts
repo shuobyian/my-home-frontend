@@ -4,7 +4,8 @@ import { lazy } from "react";
 // 같은 import()를 다시 부르면 이미 받은 모듈을 쓰므로, 미리 받기와 지연 로딩이 같은 코드를 공유한다.
 const loadManageHome = () => import("@/pages/manage/ManageHomePage");
 const loadProductManage = () => import("@/pages/manage/ProductManagePage");
-const loadMarketManage = () => import("@/pages/manage/MarketManagePage");
+const loadBasicMaterialManage = () =>
+  import("@/pages/manage/BasicMaterialManagePage");
 const loadCatalogCheck = () => import("@/pages/manage/CatalogCheckPage");
 const loadActivityLog = () => import("@/pages/manage/ActivityLogPage");
 const loadMemberManage = () => import("@/pages/manage/MemberManagePage");
@@ -15,8 +16,10 @@ export const ManageHomePage = lazy(() =>
 export const ProductManagePage = lazy(() =>
   loadProductManage().then((m) => ({ default: m.ProductManagePage }))
 );
-export const MarketManagePage = lazy(() =>
-  loadMarketManage().then((m) => ({ default: m.MarketManagePage }))
+export const BasicMaterialManagePage = lazy(() =>
+  loadBasicMaterialManage().then((m) => ({
+    default: m.BasicMaterialManagePage,
+  }))
 );
 export const CatalogCheckPage = lazy(() =>
   loadCatalogCheck().then((m) => ({ default: m.CatalogCheckPage }))
@@ -35,7 +38,7 @@ export function preloadManagePages() {
   [
     loadManageHome,
     loadProductManage,
-    loadMarketManage,
+    loadBasicMaterialManage,
     loadCatalogCheck,
     loadActivityLog,
     loadMemberManage,

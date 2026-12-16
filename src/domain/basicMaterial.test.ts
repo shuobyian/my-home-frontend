@@ -1,20 +1,20 @@
 import {
-  diffMarketRows,
-  findNewMarkets,
-  mergeMarkets,
-  parseMarketList,
+  diffBasicMaterialRows,
+  findNewBasicMaterials,
+  mergeBasicMaterials,
+  parseBasicMaterialList,
   renameByServerId,
-  validateMarketName,
-} from "@/domain/market";
-import { MarketGroupType } from "@/types/enums";
+  validateBasicMaterialName,
+} from "@/domain/basicMaterial";
+import { BasicMaterialGroupType } from "@/types/enums";
 
-describe("parseMarketList", () => {
+describe("parseBasicMaterialList", () => {
   it("시세 배열이면 그대로 반환한다(입력 전 빈 시세 포함)", () => {
     const list = [
       { id: 1, name: "원목", price: 500 },
       { id: 2, name: "천", price: null },
     ];
-    expect(parseMarketList(list)).toBe(list);
+    expect(parseBasicMaterialList(list)).toBe(list);
   });
 
   it.each([
@@ -23,11 +23,11 @@ describe("parseMarketList", () => {
     [{ id: null, name: "원목", price: 500 }],
     [{ id: 1, name: 3, price: 1 }],
   ])("형태가 맞지 않으면(%p) undefined", (value) => {
-    expect(parseMarketList(value)).toBeUndefined();
+    expect(parseBasicMaterialList(value)).toBeUndefined();
   });
 });
 
-describe("findNewMarkets", () => {
+describe("findNewBasicMaterials", () => {
   it("현재 목록에 없는 이름의 서버 재료만 서버 순서대로 반환한다", () => {
     const current = [{ name: "원목" }, { name: "천" }];
     const server = [
@@ -36,7 +36,10 @@ describe("findNewMarkets", () => {
       { id: 2, name: "천", price: 300 },
       { id: 85, name: "금화", price: 10 },
     ];
-    expect(findNewMarkets(current, server)).toEqual([server[1], server[3]]);
+    expect(findNewBasicMaterials(current, server)).toEqual([
+      server[1],
+      server[3],
+    ]);
   });
 
   it("서버 목록 안에서 이름이 겹치면 먼저 나온 것만 반환한다", () => {
@@ -44,11 +47,11 @@ describe("findNewMarkets", () => {
       { id: 84, name: "이스터 에그", price: 0 },
       { id: 90, name: "이스터 에그", price: 5 },
     ];
-    expect(findNewMarkets([], server)).toEqual([server[0]]);
+    expect(findNewBasicMaterials([], server)).toEqual([server[0]]);
   });
 });
 
-describe("mergeMarkets", () => {
+describe("mergeBasicMaterials", () => {
   const saved = [
     { id: 1, name: "원목", price: 700 },
     { id: 2, name: "천", price: null },
@@ -60,7 +63,7 @@ describe("mergeMarkets", () => {
       { id: 2, name: "천", price: 300 },
       { id: 84, name: "이스터 에그", price: 0 },
     ];
-    expect(mergeMarkets(saved, server)).toEqual([
+    expect(mergeBasicMaterials(saved, server)).toEqual([
       ...saved,
       { id: 84, name: "이스터 에그", price: 0 },
     ]);
@@ -71,12 +74,12 @@ describe("mergeMarkets", () => {
       { id: 1, name: "원목", price: 500 },
       { id: 2, name: "천", price: 300 },
     ];
-    expect(mergeMarkets(saved, server)).toEqual(saved);
+    expect(mergeBasicMaterials(saved, server)).toEqual(saved);
   });
 
   it("서버에 없어진 재료도 저장본에 그대로 둔다", () => {
     const server = [{ id: 84, name: "이스터 에그", price: 0 }];
-    expect(mergeMarkets(saved, server)).toEqual([...saved, ...server]);
+    expect(mergeBasicMaterials(saved, server)).toEqual([...saved, ...server]);
   });
 
   it("서버 시세가 중복 이름을 담아도 이름이 겹치지 않는다", () => {
@@ -85,13 +88,13 @@ describe("mergeMarkets", () => {
       { id: 90, name: "이스터 에그", price: 5 },
       { id: 1, name: "원목", price: 500 },
     ];
-    const names = mergeMarkets(saved, server).map(({ name }) => name);
+    const names = mergeBasicMaterials(saved, server).map(({ name }) => name);
     expect(names).toEqual(["원목", "천", "이스터 에그"]);
   });
 
   it("입력 배열을 바꾸지 않는다", () => {
     const before = structuredClone(saved);
-    mergeMarkets(saved, [{ id: 84, name: "이스터 에그", price: 0 }]);
+    mergeBasicMaterials(saved, [{ id: 84, name: "이스터 에그", price: 0 }]);
     expect(saved).toEqual(before);
   });
 
@@ -100,7 +103,7 @@ describe("mergeMarkets", () => {
       { id: 1, name: "나무", price: 500 },
       { id: 2, name: "천", price: 300 },
     ];
-    expect(mergeMarkets(saved, server)).toEqual([
+    expect(mergeBasicMaterials(saved, server)).toEqual([
       { id: 1, name: "나무", price: 700 },
       { id: 2, name: "천", price: null },
     ]);
@@ -150,7 +153,7 @@ describe("renameByServerId", () => {
     const server = [{ id: 1, name: "원목", price: 10 }];
     expect(renameByServerId(saved, server)).toBe(saved);
     // 덧붙이는 재료도 없어 같은 id의 행이 둘이 되지 않는다
-    expect(mergeMarkets(saved, server)).toEqual(saved);
+    expect(mergeBasicMaterials(saved, server)).toEqual(saved);
   });
 
   it("바꿀 것이 없으면 같은 배열을 돌려준다", () => {
@@ -161,7 +164,7 @@ describe("renameByServerId", () => {
   });
 });
 
-describe("validateMarketName", () => {
+describe("validateBasicMaterialName", () => {
   const others = new Set(["원목", "천"]);
 
   it.each([
@@ -172,16 +175,16 @@ describe("validateMarketName", () => {
     ["원목", "이미 있는 시세 이름입니다"],
     [" 천 ", "이미 있는 시세 이름입니다"],
   ])("%p → %s", (name, message) => {
-    expect(validateMarketName(name, others)).toBe(message);
+    expect(validateBasicMaterialName(name, others)).toBe(message);
   });
 
   it("문제가 없으면 undefined(255자까지 허용)", () => {
-    expect(validateMarketName("금", others)).toBeUndefined();
-    expect(validateMarketName("가".repeat(255), others)).toBeUndefined();
+    expect(validateBasicMaterialName("금", others)).toBeUndefined();
+    expect(validateBasicMaterialName("가".repeat(255), others)).toBeUndefined();
   });
 });
 
-describe("diffMarketRows", () => {
+describe("diffBasicMaterialRows", () => {
   const original = [
     { id: 1, name: "원목", price: 500 },
     { id: 2, name: "천", price: 300 },
@@ -189,7 +192,7 @@ describe("diffMarketRows", () => {
   ];
 
   it("바뀐 기존 행은 바뀐 필드만, 새 행은 id 없이 보내고 바뀌지 않은 행은 뺀다", () => {
-    const { changes, renames } = diffMarketRows(original, [
+    const { changes, renames } = diffBasicMaterialRows(original, [
       { id: 1, name: "원목", price: 700 },
       { id: 2, name: " 비단 ", price: 300 },
       { id: 3, name: "금", price: 1000 },
@@ -206,13 +209,14 @@ describe("diffMarketRows", () => {
 
   it("이름과 시세를 함께 바꾸면 한 항목에 담는다", () => {
     expect(
-      diffMarketRows(original, [{ id: 1, name: "참나무", price: 900 }]).changes
+      diffBasicMaterialRows(original, [{ id: 1, name: "참나무", price: 900 }])
+        .changes
     ).toEqual([{ id: 1, name: "참나무", price: 900 }]);
   });
 
   it("기존 행의 비운 시세 칸은 바꾸지 않은 것으로 보고, 새 행은 비운 채로 담는다", () => {
     expect(
-      diffMarketRows(original, [
+      diffBasicMaterialRows(original, [
         { id: 1, name: "원목", price: null },
         { name: "은", price: null },
       ]).changes
@@ -220,31 +224,37 @@ describe("diffMarketRows", () => {
   });
 
   it("분류는 바뀐 기존 행만 보내고(고르지 않은 행은 그대로), 새 행은 고른 분류를 함께 담는다", () => {
-    const grouped = original.map((market) => ({
-      ...market,
-      group: MarketGroupType.ETC,
+    const grouped = original.map((basicMaterial) => ({
+      ...basicMaterial,
+      group: BasicMaterialGroupType.ETC,
     }));
     expect(
-      diffMarketRows(grouped, [
-        { id: 1, name: "원목", price: 500, group: MarketGroupType.TIMBER },
-        { id: 2, name: "천", price: 300, group: MarketGroupType.ETC },
+      diffBasicMaterialRows(grouped, [
+        {
+          id: 1,
+          name: "원목",
+          price: 500,
+          group: BasicMaterialGroupType.TIMBER,
+        },
+        { id: 2, name: "천", price: 300, group: BasicMaterialGroupType.ETC },
         { id: 3, name: "금", price: 1000 },
-        { name: "은", price: 50, group: MarketGroupType.MINERAL },
+        { name: "은", price: 50, group: BasicMaterialGroupType.MINERAL },
       ]).changes
     ).toEqual([
-      { id: 1, group: MarketGroupType.TIMBER },
-      { name: "은", price: 50, group: MarketGroupType.MINERAL },
+      { id: 1, group: BasicMaterialGroupType.TIMBER },
+      { name: "은", price: 50, group: BasicMaterialGroupType.MINERAL },
     ]);
   });
 
   it("서버에 없는 id의 행은 전체 값을 보내 서버가 알리게 한다", () => {
     expect(
-      diffMarketRows(original, [{ id: 99, name: "철", price: 10 }]).changes
+      diffBasicMaterialRows(original, [{ id: 99, name: "철", price: 10 }])
+        .changes
     ).toEqual([{ id: 99, name: "철", price: 10 }]);
   });
 
   it("바뀐 것이 없으면 빈 목록", () => {
-    expect(diffMarketRows(original, original)).toEqual({
+    expect(diffBasicMaterialRows(original, original)).toEqual({
       changes: [],
       renames: [],
     });

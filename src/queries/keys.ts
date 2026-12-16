@@ -15,8 +15,8 @@ export const productKeys = {
   allList: ["product", "all"] as const,
 };
 
-export const marketKeys = {
-  all: ["market"] as const,
+export const basicMaterialKeys = {
+  all: ["basicMaterial"] as const,
 };
 
 export const resultKeys = {

@@ -1,6 +1,6 @@
-import { validateMarketName } from "@/domain/market";
+import { validateBasicMaterialName } from "@/domain/basicMaterial";
 import { useId, useState } from "react";
-import { NewMarket } from "@/types/market";
+import { NewBasicMaterial } from "@/types/basicMaterial";
 import {
   Button,
   Field,
@@ -16,14 +16,14 @@ import {
   useToast,
 } from "@/ui";
 
-interface NewMarketRow {
+interface NewBasicMaterialRow {
   // 처음 받은 이름(칸의 접근 이름과 쓰는 물품을 찾는 데 쓴다)
   original: string;
   name: string;
   price: number | null;
 }
 
-interface NewMarketsModalProps {
+interface NewBasicMaterialsModalProps {
   // 추가할 재료 이름(미리 채우고 고칠 수 있다)
   names: string[];
   // 재료 이름 → 그 재료를 쓰는 물품 이름
@@ -31,23 +31,23 @@ interface NewMarketsModalProps {
   // 이미 있는 시세 이름(겹치면 안 된다)
   existingNames: ReadonlySet<string>;
   // 실패하면 reject한다. 이때 입력값을 유지하도록 모달을 닫지 않는다.
-  onSubmit: (markets: NewMarket[]) => Promise<void>;
+  onSubmit: (basicMaterials: NewBasicMaterial[]) => Promise<void>;
   onClose: () => void;
 }
 
 // 시세에 없는 재료를 시세에 추가한다. 열 때마다 새로 마운트해서 사용한다
-export function NewMarketsModal({
+export function NewBasicMaterialsModal({
   names,
   usedBy,
   existingNames,
   onSubmit,
   onClose,
-}: NewMarketsModalProps) {
+}: NewBasicMaterialsModalProps) {
   const toast = useToast();
   const formId = useId();
   const [submitting, setSubmitting] = useState(false);
   const { values, errors, setValues, handleSubmit } = useForm<{
-    rows: NewMarketRow[];
+    rows: NewBasicMaterialRow[];
   }>(
     () => ({
       rows: names.map((name) => ({ original: name, name, price: null })),
@@ -59,7 +59,10 @@ export function NewMarketsModal({
           ...existingNames,
           ...rows.filter((_, i) => i !== index).map(({ name }) => name.trim()),
         ]);
-        errors[`rows.${index}.name`] = validateMarketName(row.name, otherNames);
+        errors[`rows.${index}.name`] = validateBasicMaterialName(
+          row.name,
+          otherNames
+        );
         errors[`rows.${index}.price`] =
           row.price == null ? "시세를 입력해주세요" : undefined;
       });
@@ -67,12 +70,12 @@ export function NewMarketsModal({
     }
   );
 
-  const setRow = (index: number, patch: Partial<NewMarketRow>) =>
+  const setRow = (index: number, patch: Partial<NewBasicMaterialRow>) =>
     setValues(({ rows }) => ({
       rows: rows.map((row, i) => (i === index ? { ...row, ...patch } : row)),
     }));
 
-  const submit = async (rows: NewMarketRow[]) => {
+  const submit = async (rows: NewBasicMaterialRow[]) => {
     setSubmitting(true);
     try {
       // 검증을 통과했으므로 빈 칸이 없다

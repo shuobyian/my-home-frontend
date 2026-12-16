@@ -7,8 +7,8 @@ import {
   ChangeTargetType,
   CraftingCurrency,
   CraftingCurrencyType,
-  MarketGroup,
-  MarketGroupType,
+  BasicMaterialGroup,
+  BasicMaterialGroupType,
   ReportKind,
   ReportKindType,
   ReportStatus,
@@ -42,22 +42,22 @@ export const CATEGORY_LABEL: Record<Category, string> = {
   [CategoryType.EVENT]: "이벤트",
 };
 
-export const MARKET_GROUP_LABEL: Record<MarketGroup, string> = {
-  [MarketGroupType.CROP]: "작물",
-  [MarketGroupType.TREE_FRUIT]: "나무 열매",
-  [MarketGroupType.TIMBER]: "목재",
-  [MarketGroupType.LIVESTOCK]: "축산",
-  [MarketGroupType.ROBIN_SHOP]: "로빈샵",
-  [MarketGroupType.SEAFOOD]: "수산물",
-  [MarketGroupType.SEA_GATHERING]: "바다 채집",
-  [MarketGroupType.MINERAL]: "광물",
-  [MarketGroupType.GEM]: "보석",
-  [MarketGroupType.BUSH_GATHERING]: "수풀 채집",
-  [MarketGroupType.STAR_FRUIT]: "별 열매",
-  [MarketGroupType.STARLIGHT]: "별빛 재료",
-  [MarketGroupType.BADGE]: "뱃지",
-  [MarketGroupType.EVENT]: "이벤트",
-  [MarketGroupType.ETC]: "기타",
+export const BASIC_MATERIAL_GROUP_LABEL: Record<BasicMaterialGroup, string> = {
+  [BasicMaterialGroupType.CROP]: "작물",
+  [BasicMaterialGroupType.TREE_FRUIT]: "나무 열매",
+  [BasicMaterialGroupType.TIMBER]: "목재",
+  [BasicMaterialGroupType.LIVESTOCK]: "축산",
+  [BasicMaterialGroupType.ROBIN_SHOP]: "로빈샵",
+  [BasicMaterialGroupType.SEAFOOD]: "수산물",
+  [BasicMaterialGroupType.SEA_GATHERING]: "바다 채집",
+  [BasicMaterialGroupType.MINERAL]: "광물",
+  [BasicMaterialGroupType.GEM]: "보석",
+  [BasicMaterialGroupType.BUSH_GATHERING]: "수풀 채집",
+  [BasicMaterialGroupType.STAR_FRUIT]: "별 열매",
+  [BasicMaterialGroupType.STARLIGHT]: "별빛 재료",
+  [BasicMaterialGroupType.BADGE]: "뱃지",
+  [BasicMaterialGroupType.EVENT]: "이벤트",
+  [BasicMaterialGroupType.ETC]: "기타",
 };
 
 // Select 옵션 (enum 정의 순서)
@@ -71,9 +71,9 @@ export const CATEGORY_OPTIONS = Object.values(CategoryType).map((value) => ({
   label: CATEGORY_LABEL[value],
 }));
 
-export const MARKET_GROUP_OPTIONS = Object.values(MarketGroupType).map(
-  (value) => ({ value, label: MARKET_GROUP_LABEL[value] })
-);
+export const BASIC_MATERIAL_GROUP_OPTIONS = Object.values(
+  BasicMaterialGroupType
+).map((value) => ({ value, label: BASIC_MATERIAL_GROUP_LABEL[value] }));
 
 export function getToolLabel(tool: Tool) {
   return TOOL_LABEL[tool] ?? "";
@@ -92,7 +92,7 @@ export const REPORT_STATUS_LABEL: Record<ReportStatus, string> = {
 
 export const CHANGE_TARGET_LABEL: Record<ChangeTarget, string> = {
   [ChangeTargetType.EXPERIENCE]: "레벨 경험치",
-  [ChangeTargetType.MARKET]: "시세",
+  [ChangeTargetType.BASIC_MATERIAL]: "시세",
   [ChangeTargetType.PRODUCT]: "물품",
   [ChangeTargetType.MATERIAL]: "물품 재료",
 };

@@ -92,7 +92,7 @@ describe("HomePage", () => {
   it("로그인하면 카드에 부족 재료비를, 상세의 기초 재료에 보유 개수와 부족 개수를 보여 준다", async () => {
     saveAuthSession(createSession({}, { isAdmin: false }));
     mockedFetchInventory.mockResolvedValue([
-      { marketId: 1, name: "원목", count: 100 },
+      { basicMaterialId: 1, name: "원목", count: 100 },
     ]);
     mockedFetchResults.mockResolvedValue({
       content: [

@@ -16,7 +16,7 @@ import {
 
 // 시세: 원목·천·판자(물품과 이름 겹침), 물품: 의자·판자
 const names: CatalogNames = {
-  markets: new Set(["원목", "천", "판자"]),
+  basicMaterials: new Set(["원목", "천", "판자"]),
   products: new Set(["의자", "판자"]),
 };
 
@@ -28,7 +28,7 @@ describe("classifyMaterial", () => {
     [{ name: "은", basic: true }, "missing-market"],
     [{ name: "의자", basic: false }, "ok"],
     [{ name: "판자", basic: false }, "ok"],
-    [{ name: "천", basic: false }, "market-as-sub"],
+    [{ name: "천", basic: false }, "basicMaterial-as-sub"],
     [{ name: "없는물품", basic: false }, "unknown-product"],
   ] as const)("%o → %s", (material, ref) => {
     expect(classifyMaterial(material, names)).toBe(ref);
@@ -73,13 +73,13 @@ describe("toCatalogNames", () => {
         { id: 1, name: "의자", status: "ok", resultId: 1 },
         { id: 2, name: "판자", status: "error", resultId: null },
       ],
-      markets: [{ id: 3, name: "원목", price: 5, usedBy: [] }],
+      basicMaterials: [{ id: 3, name: "원목", price: 5, usedBy: [] }],
     });
 
     const result = toCatalogNames(check);
 
     expect([...result.products]).toEqual(["의자", "판자"]);
-    expect([...result.markets]).toEqual(["원목"]);
+    expect([...result.basicMaterials]).toEqual(["원목"]);
   });
 });
 
@@ -126,11 +126,11 @@ describe("statusByProductId", () => {
 
 describe("findUploadProblems", () => {
   const server: CatalogNames = {
-    markets: new Set(["원목", "천"]),
+    basicMaterials: new Set(["원목", "천"]),
     products: new Set(["의자"]),
   };
   const withUploads = (...uploadNames: string[]): CatalogNames => ({
-    markets: server.markets,
+    basicMaterials: server.basicMaterials,
     products: new Set([...server.products, ...uploadNames]),
   });
 
@@ -150,7 +150,7 @@ describe("findUploadProblems", () => {
     ];
 
     expect(findUploadProblems(rows, withUploads("판자", "식탁"))).toEqual({
-      missingMarkets: [],
+      missingBasicMaterials: [],
       rowProblems: [],
       duplicates: [],
     });
@@ -183,7 +183,8 @@ describe("findUploadProblems", () => {
     ];
 
     expect(
-      findUploadProblems(rows, withUploads("반지", "목걸이")).missingMarkets
+      findUploadProblems(rows, withUploads("반지", "목걸이"))
+        .missingBasicMaterials
     ).toEqual([
       { name: "은", usedBy: ["반지", "목걸이"] },
       { name: "금", usedBy: ["반지"] },
@@ -208,14 +209,14 @@ describe("findUploadProblems", () => {
       }),
     ];
     const uploadNames: CatalogNames = {
-      markets: new Set([...server.markets, "판자"]),
+      basicMaterials: new Set([...server.basicMaterials, "판자"]),
       products: new Set([...server.products, "판자", "식탁"]),
     };
 
     expect(findUploadProblems(rows, uploadNames).rowProblems).toEqual([
       { product: "식탁", material: "의자", ref: "product-as-basic" },
       { product: "식탁", material: "없는물품", ref: "unknown-product" },
-      { product: "식탁", material: "천", ref: "market-as-sub" },
+      { product: "식탁", material: "천", ref: "basicMaterial-as-sub" },
       { product: "식탁", material: "식탁", ref: "self" },
     ]);
   });
@@ -225,9 +226,9 @@ describe("uploadMessagesByProduct", () => {
   it("업로드 문제를 물품 이름별 문구로 모은다", () => {
     expect(
       uploadMessagesByProduct({
-        missingMarkets: [{ name: "은", usedBy: ["반지", "목걸이"] }],
+        missingBasicMaterials: [{ name: "은", usedBy: ["반지", "목걸이"] }],
         rowProblems: [
-          { product: "반지", material: "천", ref: "market-as-sub" },
+          { product: "반지", material: "천", ref: "basicMaterial-as-sub" },
         ],
         duplicates: ["목걸이"],
       })

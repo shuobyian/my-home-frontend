@@ -1,24 +1,29 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { MarketPriceForm } from "@/components/market/MarketPriceForm";
-import { MarketGroupType } from "@/types/enums";
-import { Market } from "@/types/market";
+import { BasicMaterialPriceForm } from "@/components/basicMaterial/BasicMaterialPriceForm";
+import { BasicMaterialGroupType } from "@/types/enums";
+import { BasicMaterial } from "@/types/basicMaterial";
 
-const wood: Market = { id: 1, name: "원목", price: 500 };
+const wood: BasicMaterial = { id: 1, name: "원목", price: 500 };
 
-describe("MarketPriceForm", () => {
+describe("BasicMaterialPriceForm", () => {
   it("마운트 뒤 도착한 시세로 한 번만 채우고, 재조회가 입력값을 덮어쓰지 않는다", () => {
     const onSubmit = vi.fn();
     const props = { submitText: "결과 만들기", onSubmit };
-    const { rerender } = render(<MarketPriceForm {...props} />);
+    const { rerender } = render(<BasicMaterialPriceForm {...props} />);
 
-    rerender(<MarketPriceForm {...props} serverMarkets={[wood]} />);
+    rerender(
+      <BasicMaterialPriceForm {...props} serverBasicMaterials={[wood]} />
+    );
     const input = screen.getByLabelText("원목 시세");
     expect(input).toHaveValue("500");
     expect(input).not.toHaveAttribute("aria-required");
 
     fireEvent.change(input, { target: { value: "700" } });
     rerender(
-      <MarketPriceForm {...props} serverMarkets={[{ ...wood, price: 600 }]} />
+      <BasicMaterialPriceForm
+        {...props}
+        serverBasicMaterials={[{ ...wood, price: 600 }]}
+      />
     );
     expect(input).toHaveValue("700");
 
@@ -29,33 +34,33 @@ describe("MarketPriceForm", () => {
   });
 });
 
-describe("MarketPriceForm 저장해 둔 시세로 시작", () => {
-  const cloth: Market = { id: 2, name: "천", price: 300 };
-  const egg: Market = {
+describe("BasicMaterialPriceForm 저장해 둔 시세로 시작", () => {
+  const cloth: BasicMaterial = { id: 2, name: "천", price: 300 };
+  const egg: BasicMaterial = {
     id: 84,
     name: "이스터 에그",
     price: 0,
-    group: MarketGroupType.EVENT,
+    group: BasicMaterialGroupType.EVENT,
   };
-  const saved: Market[] = [{ ...wood, price: 700 }];
-  // 비워 둔 채 저장된 시세(price: null). Market 타입은 아직 null을 담지 못해 단언한다
-  const blankCloth = { ...cloth, price: null } as unknown as Market;
+  const saved: BasicMaterial[] = [{ ...wood, price: 700 }];
+  // 비워 둔 채 저장된 시세(price: null). BasicMaterial 타입은 아직 null을 담지 못해 단언한다
+  const blankCloth = { ...cloth, price: null } as unknown as BasicMaterial;
   const props = { submitText: "결과 만들기" };
 
   it("서버 시세가 도착하면 저장본에 없는 재료만 끝에 덧붙이고 알린다", () => {
     const onSubmit = vi.fn();
-    const onMarketsAdded = vi.fn();
-    const formProps = { ...props, onSubmit, onMarketsAdded };
+    const onBasicMaterialsAdded = vi.fn();
+    const formProps = { ...props, onSubmit, onBasicMaterialsAdded };
     const { rerender } = render(
-      <MarketPriceForm {...formProps} initialMarkets={saved} />
+      <BasicMaterialPriceForm {...formProps} initialBasicMaterials={saved} />
     );
     expect(screen.queryByLabelText("이스터 에그 시세")).not.toBeInTheDocument();
 
     rerender(
-      <MarketPriceForm
+      <BasicMaterialPriceForm
         {...formProps}
-        initialMarkets={saved}
-        serverMarkets={[wood, cloth, egg]}
+        initialBasicMaterials={saved}
+        serverBasicMaterials={[wood, cloth, egg]}
       />
     );
 
@@ -74,8 +79,8 @@ describe("MarketPriceForm 저장해 둔 시세로 시작", () => {
         .getAllByRole("listitem")
         .map((card) => card.firstChild?.textContent)
     ).toEqual(["이스터 에그", "원목", "천"]);
-    expect(onMarketsAdded).toHaveBeenCalledTimes(1);
-    expect(onMarketsAdded).toHaveBeenCalledWith([cloth, egg]);
+    expect(onBasicMaterialsAdded).toHaveBeenCalledTimes(1);
+    expect(onBasicMaterialsAdded).toHaveBeenCalledWith([cloth, egg]);
 
     fireEvent.click(screen.getByRole("button", { name: "결과 만들기" }));
     expect(onSubmit).toHaveBeenCalledWith([
@@ -87,9 +92,9 @@ describe("MarketPriceForm 저장해 둔 시세로 시작", () => {
 
   it("입력 중인 값과 비워 둔 칸을 서버 시세가 덮어쓰지 않는다", () => {
     const { rerender } = render(
-      <MarketPriceForm
+      <BasicMaterialPriceForm
         {...props}
-        initialMarkets={[wood, blankCloth]}
+        initialBasicMaterials={[wood, blankCloth]}
         onSubmit={vi.fn()}
       />
     );
@@ -98,10 +103,10 @@ describe("MarketPriceForm 저장해 둔 시세로 시작", () => {
     });
 
     rerender(
-      <MarketPriceForm
+      <BasicMaterialPriceForm
         {...props}
-        initialMarkets={[wood, blankCloth]}
-        serverMarkets={[wood, cloth, egg]}
+        initialBasicMaterials={[wood, blankCloth]}
+        serverBasicMaterials={[wood, cloth, egg]}
         onSubmit={vi.fn()}
       />
     );
@@ -112,87 +117,93 @@ describe("MarketPriceForm 저장해 둔 시세로 시작", () => {
   });
 
   it("한 번만 덧붙이고, 이후 재조회는 표를 바꾸지 않는다", () => {
-    const onMarketsAdded = vi.fn();
+    const onBasicMaterialsAdded = vi.fn();
     const formProps = {
       ...props,
-      initialMarkets: saved,
+      initialBasicMaterials: saved,
       onSubmit: vi.fn(),
-      onMarketsAdded,
+      onBasicMaterialsAdded,
     };
     const { rerender } = render(
-      <MarketPriceForm {...formProps} serverMarkets={[wood, egg]} />
+      <BasicMaterialPriceForm
+        {...formProps}
+        serverBasicMaterials={[wood, egg]}
+      />
     );
     fireEvent.change(screen.getByLabelText("이스터 에그 시세"), {
       target: { value: "5" },
     });
 
     rerender(
-      <MarketPriceForm
+      <BasicMaterialPriceForm
         {...formProps}
-        serverMarkets={[wood, { ...egg, price: 9 }, cloth]}
+        serverBasicMaterials={[wood, { ...egg, price: 9 }, cloth]}
       />
     );
 
     expect(screen.getByLabelText("이스터 에그 시세")).toHaveValue("5");
     expect(screen.queryByLabelText("천 시세")).not.toBeInTheDocument();
-    expect(onMarketsAdded).toHaveBeenCalledTimes(1);
+    expect(onBasicMaterialsAdded).toHaveBeenCalledTimes(1);
   });
 
   it("덧붙일 재료가 없으면 알리지 않는다", () => {
-    const onMarketsAdded = vi.fn();
+    const onBasicMaterialsAdded = vi.fn();
     render(
-      <MarketPriceForm
+      <BasicMaterialPriceForm
         {...props}
-        initialMarkets={saved}
-        serverMarkets={[wood]}
+        initialBasicMaterials={saved}
+        serverBasicMaterials={[wood]}
         onSubmit={vi.fn()}
-        onMarketsAdded={onMarketsAdded}
+        onBasicMaterialsAdded={onBasicMaterialsAdded}
       />
     );
 
     expect(screen.getByLabelText("원목 시세")).toHaveValue("700");
-    expect(onMarketsAdded).not.toHaveBeenCalled();
+    expect(onBasicMaterialsAdded).not.toHaveBeenCalled();
   });
 
   it("저장본이 없으면 서버 시세로 채우고 덧붙였다고 알리지 않는다", () => {
-    const onMarketsAdded = vi.fn();
+    const onBasicMaterialsAdded = vi.fn();
     const { rerender } = render(
-      <MarketPriceForm
+      <BasicMaterialPriceForm
         {...props}
         onSubmit={vi.fn()}
-        onMarketsAdded={onMarketsAdded}
+        onBasicMaterialsAdded={onBasicMaterialsAdded}
       />
     );
 
     rerender(
-      <MarketPriceForm
+      <BasicMaterialPriceForm
         {...props}
-        serverMarkets={[wood, egg]}
+        serverBasicMaterials={[wood, egg]}
         onSubmit={vi.fn()}
-        onMarketsAdded={onMarketsAdded}
+        onBasicMaterialsAdded={onBasicMaterialsAdded}
       />
     );
 
     expect(screen.getByLabelText("원목 시세")).toHaveValue("500");
     expect(screen.getByLabelText("이스터 에그 시세")).toHaveValue("0");
-    expect(onMarketsAdded).not.toHaveBeenCalled();
+    expect(onBasicMaterialsAdded).not.toHaveBeenCalled();
   });
 
   it("관리자가 이름을 바꾼 시세(같은 id)는 새 재료로 덧붙이지 않고, 입력값을 지킨 채 새 이름으로 바꾼다", () => {
     const onSubmit = vi.fn();
-    const onMarketsAdded = vi.fn();
+    const onBasicMaterialsAdded = vi.fn();
     const errors = vi.spyOn(console, "error").mockImplementation(() => {});
-    const formProps = { ...props, onSubmit, onMarketsAdded };
+    const formProps = { ...props, onSubmit, onBasicMaterialsAdded };
     const savedWood = { id: 1, name: "나무", price: 99 };
     const { rerender } = render(
-      <MarketPriceForm {...formProps} initialMarkets={[savedWood]} />
+      <BasicMaterialPriceForm
+        {...formProps}
+        initialBasicMaterials={[savedWood]}
+      />
     );
 
     rerender(
-      <MarketPriceForm
+      <BasicMaterialPriceForm
         {...formProps}
-        initialMarkets={[savedWood]}
-        serverMarkets={[{ ...wood, price: 10 }]}
+        initialBasicMaterials={[savedWood]}
+        serverBasicMaterials={[{ ...wood, price: 10 }]}
       />
     );
 
@@ -202,7 +213,7 @@ describe("MarketPriceForm 저장해 둔 시세로 시작", () => {
         .map((card) => card.firstChild?.textContent)
     ).toEqual(["원목"]);
     expect(screen.getByLabelText("원목 시세")).toHaveValue("99");
-    expect(onMarketsAdded).not.toHaveBeenCalled();
+    expect(onBasicMaterialsAdded).not.toHaveBeenCalled();
     // 같은 id의 행이 둘이 되지 않는다(React key 중복 경고가 없다)
     expect(errors).not.toHaveBeenCalled();
 
@@ -212,8 +223,8 @@ describe("MarketPriceForm 저장해 둔 시세로 시작", () => {
 
   it("저장본의 분류는 서버 시세(같은 id)를 따르고, 제출할 때 함께 넘긴다", () => {
     const onSubmit = vi.fn();
-    const formProps = { ...props, onSubmit, initialMarkets: saved };
-    const { rerender } = render(<MarketPriceForm {...formProps} />);
+    const formProps = { ...props, onSubmit, initialBasicMaterials: saved };
+    const { rerender } = render(<BasicMaterialPriceForm {...formProps} />);
     const expectWoodIn = (name: string) =>
       expect(screen.getByRole("region", { name })).toContainElement(
         screen.getByLabelText("원목 시세")
@@ -222,25 +233,27 @@ describe("MarketPriceForm 저장해 둔 시세로 시작", () => {
     expectWoodIn("기타");
 
     rerender(
-      <MarketPriceForm
+      <BasicMaterialPriceForm
         {...formProps}
-        serverMarkets={[{ ...wood, group: MarketGroupType.TIMBER }]}
+        serverBasicMaterials={[
+          { ...wood, group: BasicMaterialGroupType.TIMBER },
+        ]}
       />
     );
     expectWoodIn("목재");
 
     fireEvent.click(screen.getByRole("button", { name: "결과 만들기" }));
     expect(onSubmit).toHaveBeenCalledWith([
-      { id: 1, name: "원목", price: 700, group: MarketGroupType.TIMBER },
+      { id: 1, name: "원목", price: 700, group: BasicMaterialGroupType.TIMBER },
     ]);
   });
 
   it("'서버 시세 불러오기'는 지금처럼 서버 시세 전체로 바꾼다", () => {
     render(
-      <MarketPriceForm
+      <BasicMaterialPriceForm
         {...props}
-        initialMarkets={saved}
-        serverMarkets={[wood, egg]}
+        initialBasicMaterials={saved}
+        serverBasicMaterials={[wood, egg]}
         onSubmit={vi.fn()}
       />
     );

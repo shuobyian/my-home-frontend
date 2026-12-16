@@ -1,47 +1,47 @@
 import { useEffect, useEffectEvent, useState } from "react";
 import {
-  findNewMarkets,
-  mergeMarkets,
+  findNewBasicMaterials,
+  mergeBasicMaterials,
   renameByServerId,
-} from "@/domain/market";
-import { Market } from "@/types/market";
+} from "@/domain/basicMaterial";
+import { BasicMaterial } from "@/types/basicMaterial";
 import { Button, Empty, Field, NumberInput, Stack, Text, useForm } from "@/ui";
 import { MaterialGroups } from "@/components/common/MaterialGroups";
 import { MaterialName } from "@/components/common/MaterialName";
 
 // 비운 시세 칸은 null로 둔다
-type MarketRow = Omit<Market, "price"> & { price: number | null };
+type BasicMaterialRow = Omit<BasicMaterial, "price"> & { price: number | null };
 
-interface MarketPriceFormProps {
+interface BasicMaterialPriceFormProps {
   // 서버 시세. '서버 시세 불러오기'와, 초기값이 없을 때 처음 채우는 데 쓴다.
   // 캐시에 남은 오래된 값으로 채우지 않도록 마운트 후 새로 받은 값만 넘긴다(isFetchedAfterMount)
-  serverMarkets?: Market[];
+  serverBasicMaterials?: BasicMaterial[];
   // 처음 채울 값(예: 브라우저에 저장해 둔 시세). 있으면 서버 시세보다 우선한다.
   // 서버 시세가 도착하면 이 값에 없는 이름의 재료만 표 끝에 덧붙인다(입력값은 그대로 둔다)
-  initialMarkets?: Market[];
+  initialBasicMaterials?: BasicMaterial[];
   // 서버에만 있어 표에 덧붙인 재료를 알린다
-  onMarketsAdded?: (added: Market[]) => void;
+  onBasicMaterialsAdded?: (added: BasicMaterial[]) => void;
   submitText: string;
   submitting?: boolean;
-  onSubmit: (markets: Market[]) => void;
+  onSubmit: (basicMaterials: BasicMaterial[]) => void;
 }
 
 // 재료 시세 입력 카드 목록(시세 조작 모드). 얻는 곳별 묶음으로 나눠 보여 준다.
-// 서버 시세를 고치는 관리 화면은 MarketEditor를 쓴다
-export function MarketPriceForm({
-  serverMarkets,
-  initialMarkets,
-  onMarketsAdded,
+// 서버 시세를 고치는 관리 화면은 BasicMaterialEditor를 쓴다
+export function BasicMaterialPriceForm({
+  serverBasicMaterials,
+  initialBasicMaterials,
+  onBasicMaterialsAdded,
   submitText,
   submitting,
   onSubmit,
-}: MarketPriceFormProps) {
-  const source = initialMarkets ?? serverMarkets;
+}: BasicMaterialPriceFormProps) {
+  const source = initialBasicMaterials ?? serverBasicMaterials;
   // 비운 칸도 그대로 넘기므로 검증할 것이 없다
   const { values, setValues, handleSubmit } = useForm<{
-    markets: MarketRow[];
+    basicMaterials: BasicMaterialRow[];
   }>(
-    () => ({ markets: source ?? [] }),
+    () => ({ basicMaterials: source ?? [] }),
     () => ({})
   );
 
@@ -50,28 +50,37 @@ export function MarketPriceForm({
   const [filled, setFilled] = useState(!!source);
   if (!filled && source) {
     setFilled(true);
-    setValues({ markets: source });
+    setValues({ basicMaterials: source });
   }
 
   // 저장해 둔 값으로 시작한 표는 서버 시세가 도착했을 때 한 번만 서버에 맞춘다.
   // 이름이 바뀐 재료(같은 id)는 입력값을 지킨 채 새 이름으로 바꾸고, 새 재료는 끝에 덧붙인다.
   // 서버 값으로 시작했거나 이미 맞췄다면 하지 않는다(이후 재조회도 입력 중인 값을 건드리지 않는다)
-  const [merged, setMerged] = useState(!initialMarkets);
-  const [added, setAdded] = useState<Market[]>([]);
-  if (!merged && serverMarkets) {
+  const [merged, setMerged] = useState(!initialBasicMaterials);
+  const [added, setAdded] = useState<BasicMaterial[]>([]);
+  if (!merged && serverBasicMaterials) {
     setMerged(true);
-    const renamed = renameByServerId(values.markets, serverMarkets);
-    const newMarkets = findNewMarkets(renamed, serverMarkets);
-    if (renamed !== values.markets || newMarkets.length > 0) {
-      setValues(({ markets }) => ({
-        markets: mergeMarkets(markets, serverMarkets),
+    const renamed = renameByServerId(
+      values.basicMaterials,
+      serverBasicMaterials
+    );
+    const newBasicMaterials = findNewBasicMaterials(
+      renamed,
+      serverBasicMaterials
+    );
+    if (renamed !== values.basicMaterials || newBasicMaterials.length > 0) {
+      setValues(({ basicMaterials }) => ({
+        basicMaterials: mergeBasicMaterials(
+          basicMaterials,
+          serverBasicMaterials
+        ),
       }));
     }
-    if (newMarkets.length > 0) setAdded(newMarkets);
+    if (newBasicMaterials.length > 0) setAdded(newBasicMaterials);
   }
 
-  const notifyAdded = useEffectEvent((markets: Market[]) =>
-    onMarketsAdded?.(markets)
+  const notifyAdded = useEffectEvent((basicMaterials: BasicMaterial[]) =>
+    onBasicMaterialsAdded?.(basicMaterials)
   );
   useEffect(() => {
     if (added.length > 0) notifyAdded(added);
@@ -79,36 +88,40 @@ export function MarketPriceForm({
 
   // 묶음으로 나눠 보여 순서가 바뀌므로 id로 찾는다
   const setPrice = (id: number, price: number | null) =>
-    setValues(({ markets }) => ({
-      markets: markets.map((market) =>
-        market.id === id ? { ...market, price } : market
+    setValues(({ basicMaterials }) => ({
+      basicMaterials: basicMaterials.map((basicMaterial) =>
+        basicMaterial.id === id ? { ...basicMaterial, price } : basicMaterial
       ),
     }));
 
   // 분류는 서버 시세(같은 id)를 따른다. 저장해 둔 시세에는 분류가 없거나 그 뒤 관리자가 바꿨을 수 있다.
   // 서버 시세가 오기 전에는 저장해 둔 분류로 보인다. 이전에 저장된 문자열 id도 숫자로 맞춰 본다
   const serverGroups = new Map(
-    serverMarkets?.map(({ id, group }) => [id, group])
+    serverBasicMaterials?.map(({ id, group }) => [id, group])
   );
-  const withServerGroup = <T extends MarketRow>(market: T): T => ({
-    ...market,
-    group: serverGroups.get(Number(market.id)) ?? market.group,
+  const withServerGroup = <T extends BasicMaterialRow>(
+    basicMaterial: T
+  ): T => ({
+    ...basicMaterial,
+    group: serverGroups.get(Number(basicMaterial.id)) ?? basicMaterial.group,
   });
 
   return (
     <form
-      onSubmit={handleSubmit(({ markets }) =>
-        // 입력칸이 있는 값만 넘긴다. 빈 시세(null)도 그대로 넘긴다(parseMarketList가 받는다).
+      onSubmit={handleSubmit(({ basicMaterials }) =>
+        // 입력칸이 있는 값만 넘긴다. 빈 시세(null)도 그대로 넘긴다(parseBasicMaterialList가 받는다).
         // 분류도 함께 넘겨 다음에 저장본으로 시작할 때 서버 시세가 오기 전에도 묶음이 보이게 한다
         onSubmit(
-          markets.map(withServerGroup).map(({ id, name, price, group }) => ({
-            id,
-            name,
-            // ponytail: 비운 칸에서 넘어가는 null을 이 단언이 가린다.
-            // Market.price를 number | null로 넓히고 서버 계약(계산 요청이 null 시세를 받는지)을 확인한 뒤 없앤다
-            price: price as number,
-            group,
-          }))
+          basicMaterials
+            .map(withServerGroup)
+            .map(({ id, name, price, group }) => ({
+              id,
+              name,
+              // ponytail: 비운 칸에서 넘어가는 null을 이 단언이 가린다.
+              // BasicMaterial.price를 number | null로 넓히고 서버 계약(계산 요청이 null 시세를 받는지)을 확인한 뒤 없앤다
+              price: price as number,
+              group,
+            }))
         )
       )}
     >
@@ -116,9 +129,10 @@ export function MarketPriceForm({
         <Stack>
           <Button
             onClick={() => {
-              if (serverMarkets) setValues({ markets: serverMarkets });
+              if (serverBasicMaterials)
+                setValues({ basicMaterials: serverBasicMaterials });
             }}
-            disabled={!serverMarkets}
+            disabled={!serverBasicMaterials}
           >
             서버 시세 불러오기
           </Button>
@@ -129,22 +143,22 @@ export function MarketPriceForm({
           {submitText}
         </Button>
       </Stack>
-      {values.markets.length === 0 ? (
+      {values.basicMaterials.length === 0 ? (
         <Empty />
       ) : (
         <MaterialGroups
-          items={values.markets.map(withServerGroup)}
+          items={values.basicMaterials.map(withServerGroup)}
           getKey={({ id }) => id}
-          renderItem={(market) => (
+          renderItem={(basicMaterial) => (
             <>
-              <MaterialName name={market.name}>
-                <Text strong>{market.name}</Text>
+              <MaterialName name={basicMaterial.name}>
+                <Text strong>{basicMaterial.name}</Text>
               </MaterialName>
-              <Field label={`${market.name} 시세`} hideLabel>
+              <Field label={`${basicMaterial.name} 시세`} hideLabel>
                 <NumberInput
                   min={0}
-                  value={market.price}
-                  onChange={(price) => setPrice(market.id, price)}
+                  value={basicMaterial.price}
+                  onChange={(price) => setPrice(basicMaterial.id, price)}
                 />
               </Field>
             </>

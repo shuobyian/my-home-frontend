@@ -28,8 +28,8 @@ export type CraftingCurrency =
   (typeof CraftingCurrencyType)[keyof typeof CraftingCurrencyType];
 
 // 기초 재료(시세)를 얻는 곳으로 나눈 분류. 보여 주는 순서대로 적는다.
-// 값과 순서는 서버(my-home-backend apps/markets/models.py MarketGroup)와 같아야 한다(이름은 domain/labels.ts)
-export const MarketGroupType = {
+// 값과 순서는 서버(my-home-backend apps/basic_materials/models.py BasicMaterialGroup)와 같아야 한다(이름은 domain/labels.ts)
+export const BasicMaterialGroupType = {
   CROP: "CROP",
   TREE_FRUIT: "TREE_FRUIT",
   TIMBER: "TIMBER",
@@ -46,8 +46,8 @@ export const MarketGroupType = {
   EVENT: "EVENT",
   ETC: "ETC",
 } as const;
-export type MarketGroup =
-  (typeof MarketGroupType)[keyof typeof MarketGroupType];
+export type BasicMaterialGroup =
+  (typeof BasicMaterialGroupType)[keyof typeof BasicMaterialGroupType];
 
 // 제보 게시판. 값은 서버(my-home-backend apps/reports/models.py)와 같아야 한다(이름은 domain/labels.ts)
 export const ReportKindType = {
@@ -67,7 +67,8 @@ export type ReportStatus =
 // 바꿀 값이 가리키는 데이터. 대상마다 바꿀 수 있는 값은 domain/report.ts에 있다
 export const ChangeTargetType = {
   EXPERIENCE: "EXPERIENCE",
-  MARKET: "MARKET",
+  // 서버가 예전에 MARKET으로 저장한 값은 apis/report.ts에서 이 값으로 바꿔 받는다
+  BASIC_MATERIAL: "BASIC_MATERIAL",
   PRODUCT: "PRODUCT",
   MATERIAL: "MATERIAL",
 } as const;

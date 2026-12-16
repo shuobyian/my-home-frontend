@@ -37,8 +37,8 @@ function renderWithState(state: unknown) {
 describe("FreeResultPage", () => {
   it.each([
     ["state 없이 직접 들어온 경우", null],
-    ["시세 형식이 맞지 않는 경우", { markets: [{ name: "원목" }] }],
-    ["시세가 배열이 아닌 경우", { markets: "원목" }],
+    ["시세 형식이 맞지 않는 경우", { basicMaterials: [{ name: "원목" }] }],
+    ["시세가 배열이 아닌 경우", { basicMaterials: "원목" }],
   ])("%s 시세 입력 화면으로 돌려보낸다", async (_, state) => {
     renderWithState(state);
 
@@ -48,19 +48,19 @@ describe("FreeResultPage", () => {
 
   it("올바른 시세면 그 시세로 계산한다", async () => {
     mockedCalculate.mockResolvedValue({ results: [] });
-    renderWithState({ markets: [{ id: 1, name: "원목", price: 500 }] });
+    renderWithState({ basicMaterials: [{ id: 1, name: "원목", price: 500 }] });
 
     expect(
       await screen.findByText("입력한 시세로 계산한 결과")
     ).toBeInTheDocument();
     expect(mockedCalculate).toHaveBeenCalledWith({
-      markets: [{ id: 1, name: "원목", price: 500 }],
+      basicMaterials: [{ id: 1, name: "원목", price: 500 }],
     });
   });
 
   it("담은 물품을 확인할 수 있게 장바구니 버튼을 둔다", async () => {
     mockedCalculate.mockResolvedValue({ results: [] });
-    renderWithState({ markets: [{ id: 1, name: "원목", price: 500 }] });
+    renderWithState({ basicMaterials: [{ id: 1, name: "원목", price: 500 }] });
 
     expect(
       await screen.findByRole("button", { name: "장바구니" })

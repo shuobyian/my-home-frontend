@@ -1,11 +1,11 @@
 import { parseInventoryText } from "@/domain/inventory";
 import { formatNumber } from "@/lib/format";
-import { Market } from "@/types/market";
+import { BasicMaterial } from "@/types/basicMaterial";
 import { Button, Field, Modal, Text, TextArea, useToast } from "@/ui";
 import { useState } from "react";
 
 interface InventoryBulkModalProps {
-  markets: Market[];
+  basicMaterials: BasicMaterial[];
   // 읽은 개수(시세 id → 개수)로 입력칸을 채운다. 서버 저장은 호출부의 저장하기가 한다
   onApply: (counts: ReadonlyMap<number, number>) => void;
   onClose: () => void;
@@ -13,13 +13,13 @@ interface InventoryBulkModalProps {
 
 // 재료명과 개수를 한 줄씩 붙여 넣어 보유 개수 입력칸을 한꺼번에 채운다. 열 때마다 새로 마운트해서 쓴다
 export function InventoryBulkModal({
-  markets,
+  basicMaterials,
   onApply,
   onClose,
 }: InventoryBulkModalProps) {
   const toast = useToast();
   const [text, setText] = useState("");
-  const { counts, skipped } = parseInventoryText(text, markets);
+  const { counts, skipped } = parseInventoryText(text, basicMaterials);
 
   return (
     <Modal

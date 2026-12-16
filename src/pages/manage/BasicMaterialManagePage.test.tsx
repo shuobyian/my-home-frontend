@@ -7,32 +7,32 @@ import {
   within,
 } from "@testing-library/react";
 import { MyHomeError } from "@/apis/errors";
-import { MarketManagePage } from "@/pages/manage/MarketManagePage";
+import { BasicMaterialManagePage } from "@/pages/manage/BasicMaterialManagePage";
 import { createCatalogCheck } from "@/test/fixtures";
-import { Market } from "@/types/market";
+import { BasicMaterial } from "@/types/basicMaterial";
 import { UIProvider } from "@/ui";
 import { MemoryRouter } from "react-router";
 
 // 화면 코드는 apis/를 직접 가져오지 않으므로(레이어 규칙) 모듈 경로로만 모킹한다
 const api = vi.hoisted(() => ({
-  fetchMarkets: vi.fn(),
-  updateMarkets: vi.fn(),
-  deleteMarkets: vi.fn(),
+  fetchBasicMaterials: vi.fn(),
+  updateBasicMaterials: vi.fn(),
+  deleteBasicMaterials: vi.fn(),
   fetchCatalogCheck: vi.fn(),
 }));
-vi.mock("@/apis/market", async (importOriginal) => ({
+vi.mock("@/apis/basicMaterial", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  fetchMarkets: () => api.fetchMarkets(),
-  updateMarkets: (body: unknown) => api.updateMarkets(body),
-  deleteMarkets: (body: unknown) => api.deleteMarkets(body),
+  fetchBasicMaterials: () => api.fetchBasicMaterials(),
+  updateBasicMaterials: (body: unknown) => api.updateBasicMaterials(body),
+  deleteBasicMaterials: (body: unknown) => api.deleteBasicMaterials(body),
 }));
 vi.mock("@/apis/catalog", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   fetchCatalogCheck: () => api.fetchCatalogCheck(),
 }));
 
-const wood: Market = { id: 1, name: "원목", price: 500 };
-const gold: Market = { id: 3, name: "금", price: 1000 };
+const wood: BasicMaterial = { id: 1, name: "원목", price: 500 };
+const gold: BasicMaterial = { id: 3, name: "금", price: 1000 };
 
 function renderPage() {
   return render(
@@ -42,7 +42,7 @@ function renderPage() {
       <UIProvider>
         {/* 점검 배너의 링크 때문에 라우터가 필요하다 */}
         <MemoryRouter>
-          <MarketManagePage />
+          <BasicMaterialManagePage />
         </MemoryRouter>
       </UIProvider>
     </QueryClientProvider>
@@ -55,12 +55,12 @@ const clickSave = () =>
   fireEvent.click(screen.getByRole("button", { name: "저장" }));
 
 beforeEach(() => {
-  api.fetchMarkets.mockResolvedValue([wood, gold]);
-  api.updateMarkets.mockResolvedValue([]);
-  api.deleteMarkets.mockResolvedValue({ deletedIds: [] });
+  api.fetchBasicMaterials.mockResolvedValue([wood, gold]);
+  api.updateBasicMaterials.mockResolvedValue([]);
+  api.deleteBasicMaterials.mockResolvedValue({ deletedIds: [] });
   api.fetchCatalogCheck.mockResolvedValue(
     createCatalogCheck({
-      markets: [
+      basicMaterials: [
         { ...wood, usedBy: ["의자", "식탁"] },
         { ...gold, usedBy: [] },
       ],
@@ -68,7 +68,7 @@ beforeEach(() => {
   );
 });
 
-describe("MarketManagePage", () => {
+describe("BasicMaterialManagePage", () => {
   it("위쪽에 점검 요약을 보여 준다", async () => {
     renderPage();
 
@@ -90,7 +90,7 @@ describe("MarketManagePage", () => {
     fireEvent.change(within(dialog).getByLabelText("시세"), {
       target: { value: "50" },
     });
-    api.fetchMarkets.mockResolvedValue([
+    api.fetchBasicMaterials.mockResolvedValue([
       wood,
       gold,
       { id: 4, name: "은", price: 50, group: "ETC" },
@@ -98,7 +98,7 @@ describe("MarketManagePage", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "추가" }));
 
     expect(await screen.findByText("시세를 추가했습니다.")).toBeInTheDocument();
-    expect(api.updateMarkets).toHaveBeenCalledWith([
+    expect(api.updateBasicMaterials).toHaveBeenCalledWith([
       { name: "은", price: 50, group: "ETC" },
     ]);
     await waitFor(() =>
@@ -111,7 +111,7 @@ describe("MarketManagePage", () => {
   });
 
   it("재료 추가에 실패하면 서버 메시지를 보여 주고 모달을 입력과 함께 열어 둔다", async () => {
-    api.updateMarkets.mockRejectedValue(
+    api.updateBasicMaterials.mockRejectedValue(
       new MyHomeError({ message: "이미 있는 시세입니다." })
     );
     renderPage();
@@ -147,12 +147,12 @@ describe("MarketManagePage", () => {
     expect(dialog).toHaveTextContent(
       "'원목' → '참나무': 이 재료를 쓰는 물품 2개(의자, 식탁)의 레시피도 함께 바뀝니다."
     );
-    expect(api.updateMarkets).not.toHaveBeenCalled();
+    expect(api.updateBasicMaterials).not.toHaveBeenCalled();
 
     fireEvent.click(within(dialog).getByRole("button", { name: "저장" }));
 
     await waitFor(() =>
-      expect(api.updateMarkets).toHaveBeenCalledWith([
+      expect(api.updateBasicMaterials).toHaveBeenCalledWith([
         { id: 1, name: "참나무" },
       ])
     );
@@ -166,7 +166,9 @@ describe("MarketManagePage", () => {
     clickSave();
 
     await waitFor(() =>
-      expect(api.updateMarkets).toHaveBeenCalledWith([{ id: 3, name: "금괴" }])
+      expect(api.updateBasicMaterials).toHaveBeenCalledWith([
+        { id: 3, name: "금괴" },
+      ])
     );
     expect(
       screen.queryByRole("dialog", { name: "이름을 바꾸시겠습니까?" })
@@ -174,7 +176,7 @@ describe("MarketManagePage", () => {
   });
 
   it("저장에 실패하면 서버 메시지를 알림창으로 보여 주고 입력을 유지한다", async () => {
-    api.updateMarkets.mockRejectedValue(
+    api.updateBasicMaterials.mockRejectedValue(
       new MyHomeError({ message: "존재하지 않는 시세입니다. (id: 3)" })
     );
     renderPage();
@@ -195,8 +197,8 @@ describe("MarketManagePage", () => {
     await screen.findByText("2개");
     expect(screen.getByRole("button", { name: "원목 삭제" })).toBeDisabled();
 
-    api.fetchMarkets.mockResolvedValue([wood]);
-    api.deleteMarkets.mockResolvedValue({ deletedIds: [3] });
+    api.fetchBasicMaterials.mockResolvedValue([wood]);
+    api.deleteBasicMaterials.mockResolvedValue({ deletedIds: [3] });
     fireEvent.click(screen.getByRole("button", { name: "금 삭제" }));
     const dialog = await screen.findByRole("dialog", {
       name: "'금' 시세를 삭제하시겠습니까?",
@@ -204,7 +206,7 @@ describe("MarketManagePage", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "삭제" }));
 
     expect(await screen.findByText("삭제되었습니다.")).toBeInTheDocument();
-    expect(api.deleteMarkets).toHaveBeenCalledWith({ ids: [3] });
+    expect(api.deleteBasicMaterials).toHaveBeenCalledWith({ ids: [3] });
     await waitFor(() =>
       expect(screen.queryByLabelText("금 시세")).not.toBeInTheDocument()
     );

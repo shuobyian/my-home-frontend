@@ -55,7 +55,7 @@ describe("client 인증", () => {
     const server = fakeServer(401);
 
     await expect(
-      client.put("/market", [], { adapter: server.adapter })
+      client.put("/basic-material", [], { adapter: server.adapter })
     ).rejects.toBeInstanceOf(MyHomeError);
     expect(getAuthSession()).toBeNull();
   });
@@ -65,7 +65,7 @@ describe("client 인증", () => {
     const server = fakeServer(403);
 
     await expect(
-      client.put("/market", [], { adapter: server.adapter })
+      client.put("/basic-material", [], { adapter: server.adapter })
     ).rejects.toMatchObject({ status: 403 });
     expect(getAuthSession()).not.toBeNull();
   });
@@ -76,7 +76,7 @@ describe("client 인증", () => {
     const server = fakeServer(401, () => saveAuthSession(newer));
 
     await expect(
-      client.put("/market", [], { adapter: server.adapter })
+      client.put("/basic-material", [], { adapter: server.adapter })
     ).rejects.toBeInstanceOf(MyHomeError);
     expect(getAuthSession()).toBe(newer);
   });

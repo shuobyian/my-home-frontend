@@ -51,7 +51,7 @@ function renderNav(path: InitialEntry = "/walnut") {
 const ADMIN_LABELS = [
   "Raw 엑셀 데이터",
   "물품 리스트",
-  "시세 리스트",
+  "기초 재료 관리",
   "데이터 점검",
   "회원 인증",
 ];
@@ -283,10 +283,9 @@ describe("AppNav 현재 화면 표시", () => {
       "href",
       "/walnut"
     );
-    expect(screen.getByRole("link", { name: "시세 리스트" })).toHaveAttribute(
-      "href",
-      "/manage/market"
-    );
+    expect(
+      screen.getByRole("link", { name: "기초 재료 관리" })
+    ).toHaveAttribute("href", "/manage/basic-material");
     expect(screen.getByRole("link", { name: "데이터 점검" })).toHaveAttribute(
       "href",
       "/manage/check"
@@ -303,7 +302,7 @@ describe("AppNav 로그인 상태", () => {
     renderNav({
       pathname: "/free/result",
       search: "?level=3",
-      state: { markets: [1] },
+      state: { basicMaterials: [1] },
     });
 
     fireEvent.click(screen.getByRole("button", { name: "로그인" }));
@@ -312,7 +311,7 @@ describe("AppNav 로그인 상태", () => {
       "/free/result?level=3"
     );
     expect(screen.getByTestId("login-from-state")).toHaveTextContent(
-      '{"markets":[1]}'
+      '{"basicMaterials":[1]}'
     );
     // 로그인 화면에서는 버튼을 감춘다
     expect(

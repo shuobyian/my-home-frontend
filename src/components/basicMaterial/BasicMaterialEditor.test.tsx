@@ -1,13 +1,13 @@
 import { fireEvent, render, screen } from "@testing-library/react";
-import { MarketEditor } from "@/components/market/MarketEditor";
-import { MarketGroupType } from "@/types/enums";
-import { Market } from "@/types/market";
+import { BasicMaterialEditor } from "@/components/basicMaterial/BasicMaterialEditor";
+import { BasicMaterialGroupType } from "@/types/enums";
+import { BasicMaterial } from "@/types/basicMaterial";
 import { ComponentProps } from "react";
 
-const wood: Market = { id: 1, name: "원목", price: 500 };
-const cloth: Market = { id: 2, name: "천", price: 300 };
-const gold: Market = { id: 3, name: "금", price: 1000 };
-const markets = [wood, cloth, gold];
+const wood: BasicMaterial = { id: 1, name: "원목", price: 500 };
+const cloth: BasicMaterial = { id: 2, name: "천", price: 300 };
+const gold: BasicMaterial = { id: 3, name: "금", price: 1000 };
+const basicMaterials = [wood, cloth, gold];
 const usage = new Map([
   ["원목", ["의자", "식탁"]],
   ["천", ["방석"]],
@@ -15,11 +15,16 @@ const usage = new Map([
 ]);
 
 function renderEditor(
-  props: Partial<ComponentProps<typeof MarketEditor>> = {}
+  props: Partial<ComponentProps<typeof BasicMaterialEditor>> = {}
 ) {
   const handlers = { onSubmit: vi.fn(), onDelete: vi.fn(), onAdd: vi.fn() };
   const view = render(
-    <MarketEditor markets={markets} usage={usage} {...handlers} {...props} />
+    <BasicMaterialEditor
+      basicMaterials={basicMaterials}
+      usage={usage}
+      {...handlers}
+      {...props}
+    />
   );
   return { ...handlers, ...view };
 }
@@ -29,7 +34,7 @@ const change = (label: string, value: string) =>
 const save = () =>
   fireEvent.click(screen.getByRole("button", { name: "저장" }));
 
-describe("MarketEditor", () => {
+describe("BasicMaterialEditor", () => {
   it("이름 입력 칸 왼쪽에 입력한 이름의 재료 그림을 보여 준다", () => {
     renderEditor();
     const imageSources = () =>
@@ -66,7 +71,11 @@ describe("MarketEditor", () => {
 
   it("분류를 바꾸면 분류만 제출하고, 카드는 저장할 때까지 저장된 분류의 묶음에 남는다", () => {
     const { onSubmit } = renderEditor({
-      markets: [{ ...wood, group: MarketGroupType.TIMBER }, cloth, gold],
+      basicMaterials: [
+        { ...wood, group: BasicMaterialGroupType.TIMBER },
+        cloth,
+        gold,
+      ],
     });
     const group = (name: string) => screen.getByRole("region", { name });
     expect(screen.getByLabelText("원목 분류")).toHaveValue("TIMBER");
@@ -74,12 +83,12 @@ describe("MarketEditor", () => {
     // 분류가 없는 시세는 기타로 보인다
     expect(screen.getByLabelText("천 분류")).toHaveValue("ETC");
 
-    change("천 분류", MarketGroupType.CROP);
+    change("천 분류", BasicMaterialGroupType.CROP);
     expect(group("기타")).toContainElement(screen.getByLabelText("천 분류"));
     save();
 
     expect(onSubmit).toHaveBeenCalledWith(
-      [{ id: 2, group: MarketGroupType.CROP }],
+      [{ id: 2, group: BasicMaterialGroupType.CROP }],
       []
     );
   });
@@ -150,16 +159,18 @@ describe("MarketEditor", () => {
       onDelete: vi.fn(),
       onAdd: vi.fn(),
     };
-    const { rerender } = render(<MarketEditor {...props} />);
+    const { rerender } = render(<BasicMaterialEditor {...props} />);
     expect(screen.getByRole("button", { name: "저장" })).toBeDisabled();
     expect(screen.getByRole("button", { name: "재료 추가" })).toBeDisabled();
 
-    rerender(<MarketEditor {...props} markets={markets} />);
+    rerender(
+      <BasicMaterialEditor {...props} basicMaterials={basicMaterials} />
+    );
     change("원목 시세", "700");
     rerender(
-      <MarketEditor
+      <BasicMaterialEditor
         {...props}
-        markets={[
+        basicMaterials={[
           { ...wood, price: 600 },
           cloth,
           { id: 4, name: "은", price: 50 },

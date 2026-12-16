@@ -1,20 +1,20 @@
 import { getErrorMessage } from "@/apis/errors";
 import { ProblemTable } from "@/components/catalog/ProblemTable";
-import { NewMarketsModal } from "@/components/market/NewMarketsModal";
+import { NewBasicMaterialsModal } from "@/components/basicMaterial/NewBasicMaterialsModal";
 import { ProductModal } from "@/components/product/ProductModal";
 import { toCatalogNames } from "@/domain/catalog";
 import { formatNumber } from "@/lib/format";
 import { useSaveProduct } from "@/pages/manage/useSaveProduct";
 import { useCatalogCheckQuery } from "@/queries/catalog";
 import {
-  useDeleteMarketsMutation,
-  useUpdateMarketsMutation,
-} from "@/queries/market";
+  useDeleteBasicMaterialsMutation,
+  useUpdateBasicMaterialsMutation,
+} from "@/queries/basicMaterial";
 import { useAllProductsQuery } from "@/queries/product";
 import { useSyncResultsMutation } from "@/queries/result";
 import { useMemo, useState } from "react";
 import { CatalogProblem } from "@/types/catalog";
-import { NewMarket } from "@/types/market";
+import { NewBasicMaterial } from "@/types/basicMaterial";
 import { Product } from "@/types/product";
 import {
   Alert,
@@ -45,14 +45,16 @@ export function CatalogCheckPage() {
   // 물품 수정 모달에 넣을 물품(점검 응답에는 레시피가 없다)
   const productsQuery = useAllProductsQuery();
   const syncResults = useSyncResultsMutation();
-  const updateMarkets = useUpdateMarketsMutation();
-  const deleteMarkets = useDeleteMarketsMutation();
+  const updateBasicMaterials = useUpdateBasicMaterialsMutation();
+  const deleteBasicMaterials = useDeleteBasicMaterialsMutation();
 
   const catalogNames = useMemo(() => check && toCatalogNames(check), [check]);
-  const saveProduct = useSaveProduct(catalogNames?.markets);
+  const saveProduct = useSaveProduct(catalogNames?.basicMaterials);
   const [editing, setEditing] = useState<Product | null>(null);
   // 시세 추가 모달에 미리 채울 재료 이름
-  const [newMarketName, setNewMarketName] = useState<string | null>(null);
+  const [newBasicMaterialName, setNewBasicMaterialName] = useState<
+    string | null
+  >(null);
 
   const findProduct = (match: (product: Product) => boolean) =>
     productsQuery.data?.find(match);
@@ -74,9 +76,9 @@ export function CatalogCheckPage() {
     }
   };
 
-  const addMarkets = async (markets: NewMarket[]) => {
+  const addBasicMaterials = async (basicMaterials: NewBasicMaterial[]) => {
     try {
-      await updateMarkets.mutateAsync(markets);
+      await updateBasicMaterials.mutateAsync(basicMaterials);
       toast.success("시세를 추가했습니다. 결과도 다시 계산했습니다.");
     } catch (error) {
       dialogs.alert({
@@ -89,14 +91,17 @@ export function CatalogCheckPage() {
     }
   };
 
-  const confirmDeleteMarket = (marketId: number, name: string) => {
+  const confirmDeleteBasicMaterial = (
+    basicMaterialId: number,
+    name: string
+  ) => {
     dialogs.confirm({
       title: `'${name}' 시세를 삭제하시겠습니까?`,
       okText: "삭제",
       cancelText: "취소",
       onOk: async () => {
         try {
-          await deleteMarkets.mutateAsync({ ids: [marketId] });
+          await deleteBasicMaterials.mutateAsync({ ids: [basicMaterialId] });
           toast.success("삭제되었습니다.");
         } catch (error) {
           dialogs.alert({
@@ -125,7 +130,7 @@ export function CatalogCheckPage() {
     code,
     productId,
     material,
-    marketId,
+    basicMaterialId,
     related,
   }: CatalogProblem) => {
     const byId = () => findProduct(({ id }) => id === productId);
@@ -133,7 +138,7 @@ export function CatalogCheckPage() {
       case "MISSING_PRICE":
         return (
           <>
-            <Button onClick={() => setNewMarketName(material)}>
+            <Button onClick={() => setNewBasicMaterialName(material)}>
               시세 추가
             </Button>
             {editButton("물품 수정", byId())}
@@ -152,11 +157,13 @@ export function CatalogCheckPage() {
         );
       case "UNUSED_MARKET":
         return (
-          marketId !== null &&
+          basicMaterialId !== null &&
           material !== null && (
             <Button
               danger
-              onClick={() => confirmDeleteMarket(marketId, material)}
+              onClick={() =>
+                confirmDeleteBasicMaterial(basicMaterialId, material)
+              }
             >
               시세 삭제
             </Button>
@@ -201,7 +208,7 @@ export function CatalogCheckPage() {
           <Text strong>
             물품 {formatNumber(summary.products)} · 결과{" "}
             {formatNumber(summary.results)} · 시세{" "}
-            {formatNumber(summary.markets)} · 오류{" "}
+            {formatNumber(summary.basicMaterials)} · 오류{" "}
             {formatNumber(summary.errors)} · 확인 필요{" "}
             {formatNumber(summary.warnings)} · 참고{" "}
             {formatNumber(summary.infos)}
@@ -243,20 +250,22 @@ export function CatalogCheckPage() {
         <ProductModal
           product={editing}
           catalogNames={catalogNames}
-          requireNewMarketPrices
-          onSubmit={(value, newMarkets) =>
-            saveProduct.edit(value as Product, newMarkets)
+          requireNewBasicMaterialPrices
+          onSubmit={(value, newBasicMaterials) =>
+            saveProduct.edit(value as Product, newBasicMaterials)
           }
           onClose={() => setEditing(null)}
         />
       )}
-      {newMarketName !== null && (
-        <NewMarketsModal
-          names={[newMarketName]}
-          usedBy={{ [newMarketName]: missingPriceUsers(newMarketName) }}
-          existingNames={catalogNames?.markets ?? new Set()}
-          onSubmit={addMarkets}
-          onClose={() => setNewMarketName(null)}
+      {newBasicMaterialName !== null && (
+        <NewBasicMaterialsModal
+          names={[newBasicMaterialName]}
+          usedBy={{
+            [newBasicMaterialName]: missingPriceUsers(newBasicMaterialName),
+          }}
+          existingNames={catalogNames?.basicMaterials ?? new Set()}
+          onSubmit={addBasicMaterials}
+          onClose={() => setNewBasicMaterialName(null)}
         />
       )}
     </Stack>

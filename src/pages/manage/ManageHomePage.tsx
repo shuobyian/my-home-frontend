@@ -1,5 +1,5 @@
 import { getErrorMessage } from "@/apis/errors";
-import { NewMarketsModal } from "@/components/market/NewMarketsModal";
+import { NewBasicMaterialsModal } from "@/components/basicMaterial/NewBasicMaterialsModal";
 import { BulkUploadPanel } from "@/components/product/BulkUploadPanel";
 import { ExcelButton } from "@/components/product/ExcelButton";
 import { ProductNameList } from "@/components/product/ProductNameList";
@@ -21,13 +21,16 @@ import {
 } from "@/domain/productExcel";
 import { formatNumber } from "@/lib/format";
 import { readJSON, STORAGE_KEY, writeJSON } from "@/lib/storage";
-import { useMarketsQuery, useUpdateMarketsMutation } from "@/queries/market";
+import {
+  useBasicMaterialsQuery,
+  useUpdateBasicMaterialsMutation,
+} from "@/queries/basicMaterial";
 import {
   useAllProductsQuery,
   useCreateProductsMutation,
 } from "@/queries/product";
 import { useEffect, useMemo, useState } from "react";
-import { Market, NewMarket } from "@/types/market";
+import { BasicMaterial, NewBasicMaterial } from "@/types/basicMaterial";
 import { Product } from "@/types/product";
 import {
   Button,
@@ -55,12 +58,12 @@ function withNames(known: string[], names: Iterable<string>) {
 function planUpload(
   draft: readonly Product[],
   serverProducts: readonly Product[],
-  markets: readonly Market[],
+  basicMaterials: readonly BasicMaterial[],
   knownNames: readonly string[]
 ): { plan: BulkUploadPlan; problems: UploadProblems } {
   const plan = planBulkUpload(draft, serverProducts, knownNames);
   const problems = findUploadProblems(plan.toAdd, {
-    markets: new Set(markets.map(({ name }) => name)),
+    basicMaterials: new Set(basicMaterials.map(({ name }) => name)),
     products: new Set([
       ...serverProducts.map(nameOf),
       ...plan.toAdd.map(nameOf),
@@ -70,11 +73,11 @@ function planUpload(
 }
 
 const isBlocked = ({
-  missingMarkets,
+  missingBasicMaterials,
   rowProblems,
   duplicates,
 }: UploadProblems) =>
-  missingMarkets.length + rowProblems.length + duplicates.length > 0;
+  missingBasicMaterials.length + rowProblems.length + duplicates.length > 0;
 
 // Raw 표의 상태 칸
 type RowStatus = {
@@ -89,9 +92,9 @@ export function ManageHomePage() {
   const dialogs = useDialogs();
   // 실패해도 초안 편집은 계속할 수 있도록 화면에서 오류를 보여 준다
   const productsQuery = useAllProductsQuery();
-  const marketsQuery = useMarketsQuery({ throwOnError: false });
+  const basicMaterialsQuery = useBasicMaterialsQuery({ throwOnError: false });
   const upload = useCreateProductsMutation();
-  const updateMarkets = useUpdateMarketsMutation();
+  const updateBasicMaterials = useUpdateBasicMaterialsMutation();
 
   // 작업 초안. 마운트할 때 한 번 읽고(모듈 최상단에서 읽으면 앱 시작 시점 값에 고정된다),
   // 바뀔 때마다 저장해 서버에 올리지 않은 편집도 새로고침 뒤에 남게 한다
@@ -125,7 +128,7 @@ export function ManageHomePage() {
 
   // 서버 목록을 새로 받을 때마다 그 이름을 더한다
   const serverProducts = productsQuery.data;
-  const markets = marketsQuery.data;
+  const basicMaterials = basicMaterialsQuery.data;
   const [seenServerProducts, setSeenServerProducts] = useState<Product[]>();
   if (serverProducts && serverProducts !== seenServerProducts) {
     setSeenServerProducts(serverProducts);
@@ -135,13 +138,13 @@ export function ManageHomePage() {
   const prepared = useMemo(
     () =>
       serverProducts &&
-      markets &&
-      planUpload(products, serverProducts, markets, knownNames),
-    [products, serverProducts, markets, knownNames]
+      basicMaterials &&
+      planUpload(products, serverProducts, basicMaterials, knownNames),
+    [products, serverProducts, basicMaterials, knownNames]
   );
   const plan = prepared?.plan;
   const problems = prepared?.problems;
-  const loadFailed = productsQuery.isError || marketsQuery.isError;
+  const loadFailed = productsQuery.isError || basicMaterialsQuery.isError;
   const canSave =
     !!plan &&
     !!problems &&
@@ -153,14 +156,14 @@ export function ManageHomePage() {
   const catalogNames = useMemo<CatalogNames | undefined>(
     () =>
       serverProducts &&
-      markets && {
-        markets: new Set(markets.map(({ name }) => name)),
+      basicMaterials && {
+        basicMaterials: new Set(basicMaterials.map(({ name }) => name)),
         products: new Set([
           ...serverProducts.map(nameOf),
           ...products.map(nameOf),
         ]),
       },
-    [serverProducts, markets, products]
+    [serverProducts, basicMaterials, products]
   );
 
   // 이름별 상태(새 물품 / 서버에 있음 / 서버와 다름 / 서버에서 삭제됨)
@@ -209,18 +212,20 @@ export function ManageHomePage() {
   };
 
   // 시세 추가 모달에 미리 채울 재료 이름
-  const [newMarketNames, setNewMarketNames] = useState<string[] | null>(null);
+  const [newBasicMaterialNames, setNewBasicMaterialNames] = useState<
+    string[] | null
+  >(null);
   const [preparing, setPreparing] = useState(false);
 
   const importProducts = (imported: Product[]) => {
     replaceDraft(normalizeProductIds(imported));
   };
 
-  const addMarkets = async (newMarkets: NewMarket[]) => {
+  const addBasicMaterials = async (newBasicMaterials: NewBasicMaterial[]) => {
     try {
-      await updateMarkets.mutateAsync(newMarkets);
+      await updateBasicMaterials.mutateAsync(newBasicMaterials);
       toast.success(
-        `시세 ${formatNumber(newMarkets.length)}개를 추가했습니다.`
+        `시세 ${formatNumber(newBasicMaterials.length)}개를 추가했습니다.`
       );
     } catch (error) {
       dialogs.alert({
@@ -275,27 +280,29 @@ export function ManageHomePage() {
   const confirmSave = async () => {
     // 그사이 다른 화면에서 바뀐 서버 물품·시세로 다시 계산한다
     setPreparing(true);
-    const [latestProducts, latestMarkets] = await Promise.all([
+    const [latestProducts, latestBasicMaterials] = await Promise.all([
       productsQuery.refetch(),
-      marketsQuery.refetch(),
+      basicMaterialsQuery.refetch(),
     ]).finally(() => setPreparing(false));
     if (
       latestProducts.isError ||
-      latestMarkets.isError ||
+      latestBasicMaterials.isError ||
       !latestProducts.data ||
-      !latestMarkets.data
+      !latestBasicMaterials.data
     ) {
       dialogs.alert({
         status: "error",
         title: "서버 목록을 불러오지 못했습니다",
-        content: getErrorMessage(latestProducts.error ?? latestMarkets.error),
+        content: getErrorMessage(
+          latestProducts.error ?? latestBasicMaterials.error
+        ),
       });
       return;
     }
     const latest = planUpload(
       products,
       latestProducts.data,
-      latestMarkets.data,
+      latestBasicMaterials.data,
       withNames(knownNames, latestProducts.data.map(nameOf))
     );
     if (latest.plan.toAdd.length === 0 || isBlocked(latest.problems)) {
@@ -372,9 +379,9 @@ export function ManageHomePage() {
         <BulkUploadPanel
           plan={plan}
           problems={problems}
-          loading={productsQuery.isPending || marketsQuery.isPending}
+          loading={productsQuery.isPending || basicMaterialsQuery.isPending}
           error={loadFailed}
-          onAddMarkets={setNewMarketNames}
+          onAddBasicMaterials={setNewBasicMaterialNames}
           onDropRevived={confirmDropRevived}
         />
       </Stack>
@@ -383,7 +390,7 @@ export function ManageHomePage() {
         products={products}
         total={products.length}
         catalogNames={catalogNames}
-        requireNewMarketPrices={false}
+        requireNewBasicMaterialPrices={false}
         renderStatus={renderStatus}
         onAdd={async (product) => {
           setProducts((prev) => [
@@ -421,18 +428,18 @@ export function ManageHomePage() {
       />
       <hr />
       <ExcelButton products={products} onImport={importProducts} />
-      {newMarketNames && (
-        <NewMarketsModal
-          names={newMarketNames}
+      {newBasicMaterialNames && (
+        <NewBasicMaterialsModal
+          names={newBasicMaterialNames}
           usedBy={Object.fromEntries(
-            (problems?.missingMarkets ?? []).map(({ name, usedBy }) => [
+            (problems?.missingBasicMaterials ?? []).map(({ name, usedBy }) => [
               name,
               usedBy,
             ])
           )}
-          existingNames={catalogNames?.markets ?? new Set()}
-          onSubmit={addMarkets}
-          onClose={() => setNewMarketNames(null)}
+          existingNames={catalogNames?.basicMaterials ?? new Set()}
+          onSubmit={addBasicMaterials}
+          onClose={() => setNewBasicMaterialNames(null)}
         />
       )}
     </>

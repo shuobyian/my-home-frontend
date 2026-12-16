@@ -175,19 +175,19 @@ describe("ProductModal", () => {
 describe("ProductModal 재료 참조", () => {
   // 시세: 원목·천, 물품: 판자·식탁
   const names: CatalogNames = {
-    markets: new Set(["원목", "천"]),
+    basicMaterials: new Set(["원목", "천"]),
     products: new Set(["판자", "식탁"]),
   };
 
   function renderModal({
-    requireNewMarketPrices,
-  }: { requireNewMarketPrices?: boolean } = {}) {
+    requireNewBasicMaterialPrices,
+  }: { requireNewBasicMaterialPrices?: boolean } = {}) {
     const onSubmit = vi.fn(() => Promise.resolve());
     render(
       <UIProvider>
         <ProductModal
           catalogNames={names}
-          requireNewMarketPrices={requireNewMarketPrices}
+          requireNewBasicMaterialPrices={requireNewBasicMaterialPrices}
           onSubmit={onSubmit}
           onClose={vi.fn()}
         />
@@ -283,8 +283,8 @@ describe("ProductModal 재료 참조", () => {
     ).toBeInTheDocument();
   });
 
-  it("시세에 없는 새 재료는 시세 칸을 필수로 받아 newMarkets로 넘긴다", async () => {
-    const { onSubmit } = renderModal({ requireNewMarketPrices: true });
+  it("시세에 없는 새 재료는 시세 칸을 필수로 받아 newBasicMaterials로 넘긴다", async () => {
+    const { onSubmit } = renderModal({ requireNewBasicMaterialPrices: true });
     fillProduct();
     change(materialName(0), "은");
     fireEvent.click(basicRadio(0, "최하위재료"));
@@ -318,7 +318,7 @@ describe("ProductModal 재료 참조", () => {
   });
 
   it("서버가 거절할 참조는 이름 칸 오류로 제출을 막는다", async () => {
-    const { onSubmit } = renderModal({ requireNewMarketPrices: true });
+    const { onSubmit } = renderModal({ requireNewBasicMaterialPrices: true });
     fillProduct();
     fireEvent.click(basicRadio(0, "하위재료 O"));
     change(materialName(0), "천");
@@ -342,7 +342,7 @@ describe("ProductModal 재료 참조", () => {
     );
   });
 
-  it("requireNewMarketPrices가 아니면 참조 문제를 경고로만 보여 주고 그대로 제출한다", async () => {
+  it("requireNewBasicMaterialPrices가 아니면 참조 문제를 경고로만 보여 주고 그대로 제출한다", async () => {
     const { onSubmit } = renderModal();
     fillProduct();
     change(materialName(0), "은");

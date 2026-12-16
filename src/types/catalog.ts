@@ -23,7 +23,7 @@ export interface CatalogProblem {
   productName: string | null;
   // 문제가 된 재료 이름 또는 시세 이름
   material: string | null;
-  marketId: number | null;
+  basicMaterialId: number | null;
   // 순환이면 닫힌 경로(["A", "B", "A"]), 하위 물품 문제면 그 하위 물품들
   related: string[];
   hint: string | null;
@@ -41,7 +41,7 @@ export interface CatalogProductStatus {
   resultId: number | null;
 }
 
-export interface CatalogMarketUsage {
+export interface CatalogBasicMaterialUsage {
   id: number;
   name: string;
   price: number;
@@ -51,7 +51,7 @@ export interface CatalogMarketUsage {
 
 export interface CatalogSummary {
   products: number;
-  markets: number;
+  basicMaterials: number;
   // 저장된 결과 수
   results: number;
   errors: number;
@@ -64,7 +64,7 @@ export interface CatalogCheck {
   // 물품 id 순
   products: CatalogProductStatus[];
   // 시세 id 순
-  markets: CatalogMarketUsage[];
+  basicMaterials: CatalogBasicMaterialUsage[];
   // severity → 종류 → 물품 순으로 서버가 정렬한다
   problems: CatalogProblem[];
 }

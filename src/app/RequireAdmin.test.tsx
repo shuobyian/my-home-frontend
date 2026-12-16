@@ -43,7 +43,7 @@ function renderManage(initialPath = "/manage") {
             <Route path='/manage/product' element={<div>물품 관리</div>} />
             {/* 저장하지 않은 입력이 남는지 보려는 화면 */}
             <Route
-              path='/manage/market'
+              path='/manage/basic-material'
               element={<input aria-label='시세' />}
             />
           </Route>
@@ -100,7 +100,7 @@ describe("RequireAdmin", () => {
       )
       .mockResolvedValueOnce(renewed);
     saveAuthSession(createSession());
-    renderManage("/manage/market");
+    renderManage("/manage/basic-material");
     fireEvent.change(screen.getByLabelText("시세"), {
       target: { value: "저장 전 입력" },
     });

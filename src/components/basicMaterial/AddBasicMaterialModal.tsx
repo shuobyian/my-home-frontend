@@ -1,8 +1,8 @@
-import { MARKET_GROUP_OPTIONS } from "@/domain/labels";
-import { validateMarketName } from "@/domain/market";
+import { BASIC_MATERIAL_GROUP_OPTIONS } from "@/domain/labels";
+import { validateBasicMaterialName } from "@/domain/basicMaterial";
 import { useId, useState } from "react";
-import { MarketGroup, MarketGroupType } from "@/types/enums";
-import { MarketUpdateItem } from "@/types/market";
+import { BasicMaterialGroup, BasicMaterialGroupType } from "@/types/enums";
+import { BasicMaterialUpdateItem } from "@/types/basicMaterial";
 import {
   Button,
   Field,
@@ -16,31 +16,34 @@ import {
   useToast,
 } from "@/ui";
 
-interface AddMarketModalProps {
+interface AddBasicMaterialModalProps {
   // 이미 있는 시세 이름(겹치면 안 된다)
   existingNames: ReadonlySet<string>;
-  // 새 시세 하나(PUT /market 항목). 실패하면 reject한다. 이때 입력값을 유지하도록 모달을 닫지 않는다.
-  onSubmit: (market: MarketUpdateItem) => Promise<void>;
+  // 새 시세 하나(PUT /basic-material 항목). 실패하면 reject한다. 이때 입력값을 유지하도록 모달을 닫지 않는다.
+  onSubmit: (basicMaterial: BasicMaterialUpdateItem) => Promise<void>;
   onClose: () => void;
 }
 
 // 시세 편집 화면의 '재료 추가': 이름·시세·분류를 받아 새 시세 하나를 추가한다. 열 때마다 새로 마운트해서 사용한다
-export function AddMarketModal({
+export function AddBasicMaterialModal({
   existingNames,
   onSubmit,
   onClose,
-}: AddMarketModalProps) {
+}: AddBasicMaterialModalProps) {
   const toast = useToast();
   const formId = useId();
   const [submitting, setSubmitting] = useState(false);
   const { values, errors, set, handleSubmit } = useForm<{
     name: string;
     price: number | null;
-    group: MarketGroup;
-  }>({ name: "", price: null, group: MarketGroupType.ETC }, (values) => ({
-    name: validateMarketName(values.name, existingNames),
-    price: values.price == null ? "시세를 입력해주세요" : undefined,
-  }));
+    group: BasicMaterialGroup;
+  }>(
+    { name: "", price: null, group: BasicMaterialGroupType.ETC },
+    (values) => ({
+      name: validateBasicMaterialName(values.name, existingNames),
+      price: values.price == null ? "시세를 입력해주세요" : undefined,
+    })
+  );
 
   const submit = async ({ name, price, group }: typeof values) => {
     setSubmitting(true);
@@ -108,7 +111,7 @@ export function AddMarketModal({
             <Select
               value={values.group}
               onChange={(group) => set("group", group)}
-              options={MARKET_GROUP_OPTIONS}
+              options={BASIC_MATERIAL_GROUP_OPTIONS}
             />
           </Field>
         </FieldRow>

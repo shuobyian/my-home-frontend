@@ -12,7 +12,7 @@ const candidates = buildChangeCandidates({
     { id: 91, level: 91, amount: 11000000 },
     { id: 90, level: 90, amount: 9500000 },
   ],
-  markets: [{ id: 3, name: "나무", price: 10 }],
+  basicMaterials: [{ id: 3, name: "나무", price: 10 }],
   products: [
     createProduct({
       id: 5,
@@ -36,7 +36,7 @@ describe("buildChangeCandidates", () => {
       { id: 51, label: "식탁 · 판자", values: { name: "판자", count: 2 } },
     ]);
     // 분류가 없는 옛 시세는 기타로 본다
-    expect(candidates.MARKET[0].values.group).toBe("ETC");
+    expect(candidates.BASIC_MATERIAL[0].values.group).toBe("ETC");
   });
 });
 
@@ -104,8 +104,8 @@ describe("formatChangeValue", () => {
     expect(formatChangeValue("PRODUCT", "tool", "FIRE_PIT")).toBe(
       "요리용 화덕"
     );
-    expect(formatChangeValue("MARKET", "group", "CROP")).toBe("작물");
-    expect(formatChangeValue("MARKET", "name", "나무")).toBe("나무");
+    expect(formatChangeValue("BASIC_MATERIAL", "group", "CROP")).toBe("작물");
+    expect(formatChangeValue("BASIC_MATERIAL", "name", "나무")).toBe("나무");
   });
 });
 

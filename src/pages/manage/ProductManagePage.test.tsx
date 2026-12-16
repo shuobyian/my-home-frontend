@@ -24,7 +24,7 @@ const api = vi.hoisted(() => ({
   createProduct: vi.fn(),
   deleteProducts: vi.fn(),
   fetchCatalogCheck: vi.fn(),
-  updateMarkets: vi.fn(),
+  updateBasicMaterials: vi.fn(),
 }));
 vi.mock("@/apis/product", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -36,9 +36,9 @@ vi.mock("@/apis/catalog", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   fetchCatalogCheck: () => api.fetchCatalogCheck(),
 }));
-vi.mock("@/apis/market", async (importOriginal) => ({
+vi.mock("@/apis/basicMaterial", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  updateMarkets: (body: unknown) => api.updateMarkets(body),
+  updateBasicMaterials: (body: unknown) => api.updateBasicMaterials(body),
 }));
 
 const productsOf = (from: number, count: number) =>
@@ -69,7 +69,7 @@ const requestedPages = () =>
 
 beforeEach(() => {
   api.fetchCatalogCheck.mockResolvedValue(createCatalogCheck());
-  api.updateMarkets.mockResolvedValue([]);
+  api.updateBasicMaterials.mockResolvedValue([]);
   api.createProduct.mockImplementation(async (body: object) => ({
     id: 99,
     ...body,
@@ -238,11 +238,11 @@ describe("ProductManagePage 결과 연결", () => {
         "새 시세 1개와 함께 추가했습니다. 결과 리스트에도 반영했습니다."
       )
     ).toBeInTheDocument();
-    expect(api.updateMarkets).toHaveBeenCalledWith([
+    expect(api.updateBasicMaterials).toHaveBeenCalledWith([
       { name: "은", price: 300 },
     ]);
     expect(api.createProduct).toHaveBeenCalledWith(ring);
-    expect(api.updateMarkets.mock.invocationCallOrder[0]).toBeLessThan(
+    expect(api.updateBasicMaterials.mock.invocationCallOrder[0]).toBeLessThan(
       api.createProduct.mock.invocationCallOrder[0]
     );
     expect(
@@ -279,7 +279,7 @@ describe("ProductManagePage 결과 연결", () => {
 
     fireEvent.click(within(dialog).getByRole("button", { name: "추가" }));
     await waitFor(() => expect(api.createProduct).toHaveBeenCalledTimes(2));
-    expect(api.updateMarkets).toHaveBeenCalledTimes(1);
+    expect(api.updateBasicMaterials).toHaveBeenCalledTimes(1);
     expect(
       await screen.findByText(
         "새 시세 1개와 함께 추가했습니다. 결과 리스트에도 반영했습니다."
@@ -290,7 +290,7 @@ describe("ProductManagePage 결과 연결", () => {
   it("새 시세 추가가 실패하면 점검 정보만 다시 받고 물품 목록은 다시 받지 않는다", async () => {
     // 연결이 끊긴 채 물품 목록까지 다시 받으면 그 실패가 오류 화면으로 올라가 입력하던 모달이 사라진다
     mockedFetchProducts.mockResolvedValue({ content: [], totalElements: 0 });
-    api.updateMarkets.mockRejectedValueOnce(
+    api.updateBasicMaterials.mockRejectedValueOnce(
       new MyHomeError({ message: "서버에 연결할 수 없습니다." })
     );
     renderTable();

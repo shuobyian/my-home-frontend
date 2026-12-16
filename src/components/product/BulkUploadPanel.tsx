@@ -62,7 +62,7 @@ interface BulkUploadPanelProps {
   loading?: boolean;
   error?: boolean;
   // 시세에 없는 재료를 시세에 추가한다
-  onAddMarkets: (names: string[]) => void;
+  onAddBasicMaterials: (names: string[]) => void;
   // 서버에서 지워졌거나 이름이 바뀐 물품을 Raw 목록에서 뺀다
   onDropRevived: () => void;
 }
@@ -73,7 +73,7 @@ export function BulkUploadPanel({
   problems,
   loading,
   error,
-  onAddMarkets,
+  onAddBasicMaterials,
   onDropRevived,
 }: BulkUploadPanelProps) {
   if (loading) {
@@ -95,7 +95,7 @@ export function BulkUploadPanel({
   }
 
   const { toAdd, revived, differs, serverOnly } = plan;
-  const missingMarkets = problems?.missingMarkets ?? [];
+  const missingBasicMaterials = problems?.missingBasicMaterials ?? [];
   const rowProblems = problems?.rowProblems ?? [];
   const duplicates = problems?.duplicates ?? [];
 
@@ -103,14 +103,16 @@ export function BulkUploadPanel({
     <Panel>
       <Stack vertical gap='var(--ui-space-3)'>
         <Text strong>추가할 새 물품 {formatNumber(toAdd.length)}개</Text>
-        {missingMarkets.length > 0 && (
+        {missingBasicMaterials.length > 0 && (
           <Section
             tone='danger'
-            title={`시세에 없는 재료 ${formatNumber(missingMarkets.length)}개가 있어 저장할 수 없습니다. 새 재료라면 시세를 추가하고, 오타라면 Raw 행을 고치세요.`}
+            title={`시세에 없는 재료 ${formatNumber(missingBasicMaterials.length)}개가 있어 저장할 수 없습니다. 새 재료라면 시세를 추가하고, 오타라면 Raw 행을 고치세요.`}
             action={
               <Button
                 onClick={() =>
-                  onAddMarkets(missingMarkets.map(({ name }) => name))
+                  onAddBasicMaterials(
+                    missingBasicMaterials.map(({ name }) => name)
+                  )
                 }
               >
                 시세 추가
@@ -118,7 +120,7 @@ export function BulkUploadPanel({
             }
           >
             <ul style={LIST_STYLE}>
-              {missingMarkets.map(({ name, usedBy }) => (
+              {missingBasicMaterials.map(({ name, usedBy }) => (
                 <li key={name}>
                   {name} (쓰는 물품: {usedBy.join(", ")})
                 </li>
