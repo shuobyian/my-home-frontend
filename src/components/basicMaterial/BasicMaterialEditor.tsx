@@ -33,16 +33,19 @@ interface EditorRow {
   name: string;
   // 비운 시세 칸은 null
   price: number | null;
+  // 비운 실제 시세 칸은 null(비워 둘 수 있다)
+  actualPrice: number | null;
   group?: BasicMaterialGroup;
 }
 
 const toRows = (basicMaterials: readonly BasicMaterial[]): EditorRow[] =>
-  basicMaterials.map(({ id, name, price, group }) => ({
+  basicMaterials.map(({ id, name, price, actualPrice, group }) => ({
     key: `id:${id}`,
     id,
     label: name,
     name,
     price,
+    actualPrice: actualPrice ?? null,
     group,
   }));
 
@@ -58,7 +61,7 @@ function validate({ rows }: { rows: EditorRow[] }): FormErrors {
       otherNames
     );
     errors[`rows.${index}.price`] =
-      row.price == null ? "시세를 입력해주세요" : undefined;
+      row.price == null ? "의뢰 게시판 가격을 입력해주세요" : undefined;
   });
   return errors;
 }
@@ -160,7 +163,9 @@ export function BasicMaterialEditor({
             시세 불러오기
           </Button>
           {/* 카드마다 단위 상자를 붙이면 어수선해서 한 번만 적는다 */}
-          <Text tone='secondary'>단위: 골드</Text>
+          <Text tone='secondary'>
+            단위: 의뢰 게시판 가격은 골드, 실제 시세는 원
+          </Text>
         </Stack>
         <Button
           variant='primary'
@@ -209,7 +214,7 @@ export function BasicMaterialEditor({
                   </div>
                 </Field>
                 <Field
-                  label={cardLabel(row, "시세")}
+                  label={cardLabel(row, "의뢰 게시판 가격")}
                   inline
                   required
                   error={errors[`rows.${index}.price`]}
@@ -219,6 +224,14 @@ export function BasicMaterialEditor({
                     precision={0}
                     value={row.price}
                     onChange={(price) => setRow(row.key, { price })}
+                  />
+                </Field>
+                <Field label={cardLabel(row, "실제 시세")} inline>
+                  <NumberInput
+                    min={0}
+                    precision={0}
+                    value={row.actualPrice}
+                    onChange={(actualPrice) => setRow(row.key, { actualPrice })}
                   />
                 </Field>
                 <Field label={cardLabel(row, "분류")} inline>

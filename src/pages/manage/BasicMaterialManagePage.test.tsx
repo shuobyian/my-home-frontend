@@ -79,15 +79,17 @@ describe("BasicMaterialManagePage", () => {
 
   it("재료 추가 모달에서 바로 저장하고, 편집 중인 입력값은 둔 채 새 시세를 덧붙인다", async () => {
     renderPage();
-    expect(await screen.findByLabelText("원목 시세")).toHaveValue("500");
-    change("원목 시세", "700");
+    expect(await screen.findByLabelText("원목 의뢰 게시판 가격")).toHaveValue(
+      "500"
+    );
+    change("원목 의뢰 게시판 가격", "700");
 
     fireEvent.click(screen.getByRole("button", { name: "재료 추가" }));
     const dialog = await screen.findByRole("dialog", { name: "재료 추가" });
     fireEvent.change(within(dialog).getByLabelText("이름"), {
       target: { value: "은" },
     });
-    fireEvent.change(within(dialog).getByLabelText("시세"), {
+    fireEvent.change(within(dialog).getByLabelText("의뢰 게시판 가격"), {
       target: { value: "50" },
     });
     api.fetchBasicMaterials.mockResolvedValue([
@@ -106,8 +108,10 @@ describe("BasicMaterialManagePage", () => {
         screen.queryByRole("dialog", { name: "재료 추가" })
       ).not.toBeInTheDocument()
     );
-    expect(await screen.findByLabelText("은 시세")).toHaveValue("50");
-    expect(screen.getByLabelText("원목 시세")).toHaveValue("700");
+    expect(await screen.findByLabelText("은 의뢰 게시판 가격")).toHaveValue(
+      "50"
+    );
+    expect(screen.getByLabelText("원목 의뢰 게시판 가격")).toHaveValue("700");
   });
 
   it("재료 추가에 실패하면 서버 메시지를 보여 주고 모달을 입력과 함께 열어 둔다", async () => {
@@ -122,7 +126,7 @@ describe("BasicMaterialManagePage", () => {
     fireEvent.change(within(dialog).getByLabelText("이름"), {
       target: { value: "은" },
     });
-    fireEvent.change(within(dialog).getByLabelText("시세"), {
+    fireEvent.change(within(dialog).getByLabelText("의뢰 게시판 가격"), {
       target: { value: "50" },
     });
     fireEvent.click(within(dialog).getByRole("button", { name: "추가" }));
@@ -182,14 +186,14 @@ describe("BasicMaterialManagePage", () => {
     renderPage();
     await screen.findByText("2개");
 
-    change("금 시세", "2000");
+    change("금 의뢰 게시판 가격", "2000");
     clickSave();
 
     const alert = await screen.findByRole("dialog", {
       name: "저장하지 못했습니다",
     });
     expect(alert).toHaveTextContent("존재하지 않는 시세입니다. (id: 3)");
-    expect(screen.getByLabelText("금 시세")).toHaveValue("2000");
+    expect(screen.getByLabelText("금 의뢰 게시판 가격")).toHaveValue("2000");
   });
 
   it("쓰는 물품이 없는 시세를 확인 뒤 삭제하고 표에서도 뺀다", async () => {
@@ -208,7 +212,9 @@ describe("BasicMaterialManagePage", () => {
     expect(await screen.findByText("삭제되었습니다.")).toBeInTheDocument();
     expect(api.deleteBasicMaterials).toHaveBeenCalledWith({ ids: [3] });
     await waitFor(() =>
-      expect(screen.queryByLabelText("금 시세")).not.toBeInTheDocument()
+      expect(
+        screen.queryByLabelText("금 의뢰 게시판 가격")
+      ).not.toBeInTheDocument()
     );
   });
 });
