@@ -61,10 +61,15 @@ export const styles = {
     object-fit: contain;
   `,
 
-  // 그림이 없는 물품의 기본 그림(사각형 사진)은 물품 아이콘처럼 동그랗게 자른다
-  tagIconDefault: css`
-    object-fit: cover;
-    border-radius: var(--ui-radius-full);
+  // 그림이 없을 때의 기본 그림. 기초 재료 표(MaterialImage)의 기본 그림과 같은 모양이다
+  tagIconFallback: css`
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--ui-font-size-sm);
+    color: var(--ui-color-primary);
+    background: var(--ui-color-primary-bg);
+    border-radius: var(--ui-radius-sm);
   `,
 
   // 하위재료가 있는 필요 재료(물품)는 눌러서 그 물품 상세로 넘어간다

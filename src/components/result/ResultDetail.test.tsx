@@ -56,14 +56,9 @@ describe("ResultDetail", () => {
       .getAllByRole("presentation")
       .find((img) => img.getAttribute("src") === itemIcon);
     fireEvent.error(icon!);
-    // 그림이 없으면 기본 그림으로 바꾸고, 기본 그림도 없으면 감춘다
+    // 그림이 없으면 기초 재료 표와 같은 기본 그림을 보여 준다
     expect(sources()).not.toContain(itemIcon);
-    expect(sources()).toContain("/myhome.png");
-    const fallback = screen
-      .getAllByRole("presentation")
-      .find((img) => img.getAttribute("src") === "/myhome.png");
-    fireEvent.error(fallback!);
-    expect(sources()).not.toContain("/myhome.png");
+    expect(screen.getByTestId("tag-icon-fallback")).toBeInTheDocument();
     expect(container).toHaveTextContent("나무 판자 3개");
   });
 });

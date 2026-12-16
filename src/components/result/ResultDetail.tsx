@@ -13,7 +13,7 @@ import { getItemIconUrl, getMaterialImageUrl } from "@/lib/image";
 import { useState } from "react";
 import { MaterialTable } from "@/components/result/MaterialTable";
 import { styles } from "@/components/result/ResultDetail.styles";
-import { Stack, Text } from "@/ui";
+import { PictureIcon, Stack, Text } from "@/ui";
 
 interface ResultDetailProps {
   result: Result;
@@ -126,32 +126,31 @@ export function ResultDetail({
 }
 
 // 필요 재료 태그 왼쪽의 작은 그림(기초 재료는 재료 그림, 물품은 물품 아이콘).
-// 이름이 바로 옆에 있어 alt는 비운다. 그림이 없으면(사진이 없는 물품 등) 상세 사진과 같은
-// 기본 그림(myhome.png)을 동그랗게 보여 주고, 그것마저 없으면 자리를 차지하지 않게 감춘다
-const DEFAULT_TAG_ICON = `${import.meta.env.BASE_URL}myhome.png`;
-
+// 이름이 바로 옆에 있어 alt는 비운다. 그림이 없으면(사진이 없는 물품 등) 기초 재료 표와 같은
+// 기본 그림(PictureIcon)을 같은 크기로 보여 준다
 function TagIcon({ src }: { src: string }) {
   // 실패한 주소를 기억해, 다른 그림으로 바뀌면 다시 불러온다
-  const [failed, setFailed] = useState<string[]>([]);
-  const current = failed.includes(src)
-    ? failed.includes(DEFAULT_TAG_ICON)
-      ? undefined
-      : DEFAULT_TAG_ICON
-    : src;
-  if (!current) return null;
+  const [failedSrc, setFailedSrc] = useState<string>();
+  if (failedSrc === src) {
+    return (
+      <span
+        aria-hidden='true'
+        data-testid='tag-icon-fallback'
+        css={[styles.tagIcon, styles.tagIconFallback]}
+      >
+        <PictureIcon />
+      </span>
+    );
+  }
   return (
     <img
-      key={current}
-      src={current}
+      src={src}
       alt=''
       width={20}
       height={20}
       loading='lazy'
-      css={[
-        styles.tagIcon,
-        current === DEFAULT_TAG_ICON && styles.tagIconDefault,
-      ]}
-      onError={() => setFailed((list) => [...list, current])}
+      css={styles.tagIcon}
+      onError={() => setFailedSrc(src)}
     />
   );
 }
