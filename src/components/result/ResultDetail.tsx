@@ -16,12 +16,20 @@ interface ResultDetailProps {
   result: Result;
   // 로그인한 회원의 보유 재료. 있으면 필요 금액 아래에 부족 재료비를, 기초 재료 표에 부족 개수를 함께 보여 준다
   owned?: OwnedCounts;
+  // 필요 재료 중 물품(하위재료 O)의 결과를 이름으로 찾는다. 찾으면 그 태그를 눌러 그 물품 상세로 넘어간다
+  findResult?: (name: string) => Result | undefined;
+  onOpenResult?: (result: Result) => void;
 }
 
 // 왼쪽에 사진·물품 정보·필요 재료 태그, 오른쪽에 기초 재료 표를 1:1 폭으로 둔다.
 // 물품명은 창 제목에 있어 따로 적지 않는다.
 // 두 칸이 320px씩 들어가지 않으면 표가 아래로 내려간다
-export function ResultDetail({ result, owned }: ResultDetailProps) {
+export function ResultDetail({
+  result,
+  owned,
+  findResult,
+  onOpenResult,
+}: ResultDetailProps) {
   const lacking = owned ? sumShortagePrice(result.materials, owned) : 0;
 
   return (
@@ -58,11 +66,28 @@ export function ResultDetail({ result, owned }: ResultDetailProps) {
         <div css={styles.section}>
           <Text strong>필요 재료</Text>
           <div css={styles.materials}>
-            {result.product.materials.map((material) => (
-              <span key={material.name} css={styles.material}>
-                {material.name} {formatNumber(material.count)}개
-              </span>
-            ))}
+            {result.product.materials.map((material) => {
+              const label = `${material.name} ${formatNumber(material.count)}개`;
+              // 기초 재료(시세)는 상세가 없다
+              const target = material.basic
+                ? undefined
+                : findResult?.(material.name);
+              return target && onOpenResult ? (
+                <button
+                  key={material.name}
+                  type='button'
+                  css={[styles.material, styles.materialLink]}
+                  aria-label={`${material.name} 상세로 이동`}
+                  onClick={() => onOpenResult(target)}
+                >
+                  {label}
+                </button>
+              ) : (
+                <span key={material.name} css={styles.material}>
+                  {label}
+                </span>
+              );
+            })}
           </div>
         </div>
       </Stack>

@@ -99,6 +99,7 @@ export function FreeResultPage() {
         <ResultCards
           loading={isLoading && !showSaved}
           contents={filtered}
+          allResults={list}
           onAdd={addToCart}
           owned={owned}
         />

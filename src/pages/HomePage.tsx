@@ -34,6 +34,9 @@ export function HomePage() {
     category: search.category,
   });
 
+  // 상세의 필요 재료(물품)로 넘어갈 때 쓰는 결과 전체. 검색 조건이 없으면 위 조회와 같은 캐시를 쓴다
+  const { data: allResults } = useResultsQuery({});
+
   // 같은 주소로의 이동은 히스토리에 쌓지 않는다(링크 클릭과 같은 규칙)
   const navigateTo = (next: ResultSearchState) => {
     const params = toResultSearchParams(next);
@@ -68,6 +71,7 @@ export function HomePage() {
       <ResultCards
         loading={isFetching}
         contents={results?.content ?? []}
+        allResults={allResults?.content}
         onAdd={addToCart}
         owned={owned}
       />

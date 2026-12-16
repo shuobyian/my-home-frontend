@@ -48,4 +48,20 @@ export const styles = {
     background: var(--ui-color-primary-bg);
     border-radius: var(--ui-radius-sm);
   `,
+
+  // 하위재료가 있는 필요 재료(물품)는 눌러서 그 물품 상세로 넘어간다
+  materialLink: css`
+    font: inherit;
+    cursor: pointer;
+    border: 0;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--ui-color-primary);
+      outline-offset: 1px;
+    }
+  `,
 };

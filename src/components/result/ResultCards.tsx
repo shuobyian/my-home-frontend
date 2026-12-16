@@ -21,6 +21,8 @@ interface ResultCardsProps {
   onAdd?: (result: Result) => void;
   // 로그인한 회원의 보유 재료. 카드에 부족 재료비를, 상세에 부족 개수를 함께 보여 준다
   owned?: OwnedCounts;
+  // 상세의 필요 재료(물품)를 찾을 결과 전체. 검색으로 걸러진 contents에 없는 물품도 찾도록 따로 받는다(없으면 contents)
+  allResults?: Result[];
 }
 
 // 결과를 쪽 나눔 없이 모두 카드로 보여 준다. 상세(기초 재료 표)는 상세 버튼으로 여는 창에서 본다
@@ -29,8 +31,11 @@ export function ResultCards({
   contents,
   onAdd,
   owned,
+  allResults = contents,
 }: ResultCardsProps) {
   const [detail, setDetail] = useState<Result>();
+  const findResult = (name: string) =>
+    allResults.find((result) => result.name === name);
 
   return (
     <section aria-label='제작 물품'>
@@ -98,7 +103,16 @@ export function ResultCards({
             )
           }
         >
-          {detail && <ResultDetail result={detail} owned={owned} />}
+          {detail && (
+            <ResultDetail
+              // 다른 물품으로 넘어가면 창 안의 상태(표 정렬·쪽)를 처음부터 다시 그린다
+              key={detail.id}
+              result={detail}
+              owned={owned}
+              findResult={findResult}
+              onOpenResult={setDetail}
+            />
+          )}
         </Modal>
       </Spin>
     </section>
