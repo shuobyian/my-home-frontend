@@ -149,7 +149,7 @@ describe("HomePage", () => {
     expect(
       within(screen.getByRole("dialog", { name: "전체 결과" })).getByRole(
         "columnheader",
-        { name: "골드" }
+        { name: "의뢰 시세" }
       )
     ).toBeInTheDocument();
     expect(screen.queryByText(/부족/)).not.toBeInTheDocument();
