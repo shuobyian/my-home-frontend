@@ -113,6 +113,8 @@ export interface BasicMaterialRowValue {
   id?: number;
   name: string;
   price: number | null;
+  // 실제 시세. 비우면 null, 다루지 않는 표는 undefined(바꾸지 않음)
+  actualPrice?: number | null;
   group?: BasicMaterialGroup;
 }
 
@@ -135,7 +137,7 @@ export function diffBasicMaterialRows(
   const changes: BasicMaterialUpdateItem[] = [];
   const renames: BasicMaterialRowDiff["renames"] = [];
 
-  rows.forEach(({ id, name, price, group }) => {
+  rows.forEach(({ id, name, price, actualPrice, group }) => {
     const trimmed = name.trim();
     const before = id === undefined ? undefined : byId.get(id);
     if (id === undefined || !before) {
@@ -144,6 +146,7 @@ export function diffBasicMaterialRows(
         ...(id !== undefined && { id }),
         name: trimmed,
         ...(price !== null && { price }),
+        ...(actualPrice != null && { actualPrice }),
         ...(group !== undefined && { group }),
       });
       return;
@@ -154,6 +157,11 @@ export function diffBasicMaterialRows(
       renames.push({ from: before.name, to: trimmed });
     }
     if (price !== null && price !== before.price) change.price = price;
+    if (
+      actualPrice !== undefined &&
+      actualPrice !== (before.actualPrice ?? null)
+    )
+      change.actualPrice = actualPrice;
     if (group !== undefined && group !== before.group) change.group = group;
     if (Object.keys(change).length > 0) changes.push({ id, ...change });
   });

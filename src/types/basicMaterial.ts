@@ -4,7 +4,11 @@ import { BasicMaterialGroup } from "@/types/enums";
 export interface BasicMaterial {
   id: number;
   name: string;
+  // 의뢰 게시판 기준 가격(골드). 계산에 쓴다
   price: number;
+  // 유저 거래 실제 시세(골드). 참고용이라 계산에 쓰지 않고, 모르면 null이다.
+  // 시세 조작 모드에 저장해 둔 시세에는 없다
+  actualPrice?: number | null;
   // 서버는 늘 보낸다. 분류가 생기기 전에 브라우저에 저장해 둔 시세(시세 조작 모드)에는 없다
   group?: BasicMaterialGroup;
 }
@@ -15,6 +19,8 @@ export interface BasicMaterialUpdateItem {
   id?: number;
   name?: string;
   price?: number;
+  // null이면 비운다
+  actualPrice?: number | null;
   group?: BasicMaterialGroup;
 }
 
