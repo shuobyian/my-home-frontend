@@ -1,6 +1,19 @@
 import { BasicMaterialGroup } from "@/types/enums";
 import { BasicMaterial, BasicMaterialUpdateItem } from "@/types/basicMaterial";
 
+// 재료 이름 → 실제 시세(개당 골드). 실제 시세를 모르는 재료는 없다
+export type ActualPrices = ReadonlyMap<string, number>;
+
+export function toActualPrices(
+  basicMaterials: readonly BasicMaterial[]
+): ActualPrices {
+  return new Map(
+    basicMaterials.flatMap(({ name, actualPrice }) =>
+      actualPrice == null ? [] : [[name, actualPrice] as const]
+    )
+  );
+}
+
 function isBasicMaterial(value: unknown): value is BasicMaterial {
   if (typeof value !== "object" || value === null) return false;
   const { id, name, price } = value as Record<string, unknown>;

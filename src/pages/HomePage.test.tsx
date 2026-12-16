@@ -28,6 +28,12 @@ vi.mock("@/apis/inventory", () => ({
   fetchInventory: () => mockedFetchInventory(),
 }));
 
+const mockedFetchBasicMaterials = vi.hoisted(() => vi.fn());
+vi.mock("@/apis/basicMaterial", async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  fetchBasicMaterials: () => mockedFetchBasicMaterials(),
+}));
+
 // 첫 칸이 재료 이름인 행의 칸 글자
 const cellsOf = (name: string) =>
   screen
@@ -74,6 +80,7 @@ function renderHome(entries: string | string[]) {
 }
 
 beforeEach(() => {
+  mockedFetchBasicMaterials.mockResolvedValue([]);
   mockedFetchResults.mockImplementation(
     async ({ name }: ResultSearchParams) => ({
       content: [
@@ -91,6 +98,10 @@ afterEach(() => {
 describe("HomePage", () => {
   it("로그인하면 카드에 부족 재료비를, 상세의 기초 재료에 보유 개수와 부족 개수를 보여 준다", async () => {
     saveAuthSession(createSession({}, { isAdmin: false }));
+    // 상세의 기초 재료 표에 개수만큼을 실제 시세로 산 값도 보여 준다
+    mockedFetchBasicMaterials.mockResolvedValue([
+      { id: 1, name: "원목", price: 500, actualPrice: 2000 },
+    ]);
     mockedFetchInventory.mockResolvedValue([
       { basicMaterialId: 1, name: "원목", count: 100 },
     ]);
@@ -123,6 +134,7 @@ describe("HomePage", () => {
         "100개",
         "1.51뭉",
         "(25,000골드 부족) 75,000골드",
+        "300,000골드",
       ])
     );
   });

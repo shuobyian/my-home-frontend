@@ -41,8 +41,9 @@ export function FreePage() {
         steps={
           <>
             <li>
-              <Text strong>서버 시세 불러오기</Text>를 누르면 기본 시세 데이터를
-              불러옵니다.
+              <Text strong>의뢰 시세 불러오기</Text>를 누르면 의뢰 시세를,{" "}
+              <Text strong>실제 시세 불러오기</Text>를 누르면 유저 거래 실제
+              시세를 불러옵니다(실제 시세가 없는 재료는 의뢰 시세).
             </li>
             <li>
               시세를 입력하고 <Text strong>결과 만들기</Text>를 누르면 계산된

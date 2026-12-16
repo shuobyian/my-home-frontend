@@ -1,4 +1,5 @@
 import { MaterialCost } from "@/types/result";
+import { ActualPrices } from "@/domain/basicMaterial";
 import { OwnedCounts, shortage, shortagePrice } from "@/domain/inventory";
 import { mungRemainder, toMung } from "@/domain/result";
 import { formatNumber } from "@/lib/format";
@@ -37,7 +38,10 @@ function withShortage(value: string, lacking: string | null) {
 }
 
 // 보유 재료가 있으면(로그인) 보유 열을 더하고, 개수·뭉·골드 옆에 부족(개수 - 보유)한 만큼을 붙인다
-function materialColumns(owned?: OwnedCounts): TableColumn<MaterialCost>[] {
+function materialColumns(
+  owned?: OwnedCounts,
+  actualPrices?: ActualPrices
+): TableColumn<MaterialCost>[] {
   const ownedOf = (name: string) => owned?.get(name) ?? 0;
   // 보유 재료를 모르면(로그아웃) 부족도 보여 주지 않는다
   const shortageOf = ({ name, count }: MaterialCost) =>
@@ -50,6 +54,22 @@ function materialColumns(owned?: OwnedCounts): TableColumn<MaterialCost>[] {
     key: "owned",
     render: ({ name }) => noWrap(countText(ownedOf(name))),
     align: "right",
+  };
+
+  // 실제 시세로 산 값(개수 × 개당 실제 시세). 실제 시세를 모르는 재료는 undefined
+  const actualTotalOf = ({ name, count }: MaterialCost) => {
+    const unit = actualPrices?.get(name);
+    return unit === undefined ? undefined : Math.round(count * unit);
+  };
+  const actualColumn: TableColumn<MaterialCost> = {
+    title: "실제 시세",
+    key: "actualPrice",
+    render: (material) => {
+      const total = actualTotalOf(material);
+      return noWrap(total === undefined ? "-" : goldText(total));
+    },
+    align: "right",
+    sorter: (a, b) => (actualTotalOf(a) ?? -1) - (actualTotalOf(b) ?? -1),
   };
 
   return [
@@ -100,6 +120,7 @@ function materialColumns(owned?: OwnedCounts): TableColumn<MaterialCost>[] {
       align: "right",
       sorter: (a, b) => a.price - b.price,
     },
+    ...(actualPrices ? [actualColumn] : []),
   ];
 }
 
@@ -107,13 +128,19 @@ interface MaterialTableProps {
   materials: MaterialCost[];
   // 로그인한 회원의 보유 재료. 있으면 보유 열과, 개수·뭉·골드 옆에 부족(개수 - 보유)한 만큼을 함께 보여 준다
   owned?: OwnedCounts;
+  // 재료 이름별 실제 시세. 있으면 개수만큼을 실제 시세로 산 값의 열을 더한다(모르는 재료는 '-')
+  actualPrices?: ActualPrices;
 }
 
-export function MaterialTable({ materials, owned }: MaterialTableProps) {
+export function MaterialTable({
+  materials,
+  owned,
+  actualPrices,
+}: MaterialTableProps) {
   return (
     <Table
       size='small'
-      columns={materialColumns(owned)}
+      columns={materialColumns(owned, actualPrices)}
       data={materials}
       rowKey={(material) => material.name}
       pagination={{ showSizeChanger: true }}

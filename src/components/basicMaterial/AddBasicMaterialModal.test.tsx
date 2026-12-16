@@ -41,9 +41,9 @@ describe("AddBasicMaterialModal", () => {
     expect(screen.getByLabelText("이름")).toHaveAccessibleDescription(
       "이름을 입력해주세요"
     );
-    expect(
-      screen.getByLabelText("의뢰 게시판 가격")
-    ).toHaveAccessibleDescription("의뢰 게시판 가격을 입력해주세요");
+    expect(screen.getByLabelText("의뢰 시세")).toHaveAccessibleDescription(
+      "의뢰 시세를 입력해주세요"
+    );
 
     change("이름", " 원목 ");
     expect(screen.getByLabelText("이름")).toHaveAccessibleDescription(
@@ -57,7 +57,7 @@ describe("AddBasicMaterialModal", () => {
     const { onClose } = renderModal(onSubmit);
 
     change("이름", " 은 ");
-    change("의뢰 게시판 가격", "50");
+    change("의뢰 시세", "50");
     change("분류", BasicMaterialGroupType.MINERAL);
     submit();
 
