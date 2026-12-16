@@ -24,6 +24,8 @@ interface ResultCardsProps {
   owned?: OwnedCounts;
   // 재료 이름별 실제 시세. 상세의 기초 재료 표에 실제 시세 열을 더한다
   actualPrices?: ActualPrices;
+  // 상세의 기초 재료 표에서 재료 값 열의 제목. 없으면 '의뢰 시세'
+  priceTitle?: string;
   // 상세의 필요 재료(물품)를 찾을 결과 전체. 검색으로 걸러진 contents에 없는 물품도 찾도록 따로 받는다(없으면 contents)
   allResults?: Result[];
 }
@@ -35,6 +37,7 @@ export function ResultCards({
   onAdd,
   owned,
   actualPrices,
+  priceTitle,
   allResults = contents,
 }: ResultCardsProps) {
   const [detail, setDetail] = useState<Result>();
@@ -114,6 +117,7 @@ export function ResultCards({
               result={detail}
               owned={owned}
               actualPrices={actualPrices}
+              priceTitle={priceTitle}
               findResult={findResult}
               onOpenResult={setDetail}
             />

@@ -8,7 +8,6 @@ import { ResultCards } from "@/components/result/ResultCards";
 import { parseBasicMaterialList } from "@/domain/basicMaterial";
 import { parseResultList } from "@/domain/result";
 import { readJSON, STORAGE_KEY, writeJSON } from "@/lib/storage";
-import { useActualPrices } from "@/pages/useActualPrices";
 import { useOwnedCounts } from "@/pages/useOwnedCounts";
 import { useCalculateResultsQuery } from "@/queries/result";
 import { useState } from "react";
@@ -20,7 +19,6 @@ export function FreeResultPage() {
   const toast = useToast();
   const addToCart = useAddToCart("free");
   const owned = useOwnedCounts();
-  const actualPrices = useActualPrices();
 
   // 시세 입력 화면이 넘긴 시세. 주소로 직접 들어왔거나 형식이 맞지 않으면 입력 화면으로 돌려보낸다.
   const { state }: { state: unknown } = useLocation();
@@ -104,7 +102,8 @@ export function FreeResultPage() {
           allResults={list}
           onAdd={addToCart}
           owned={owned}
-          actualPrices={actualPrices}
+          // 입력한 시세로 계산한 결과라 기초 재료 표에는 그 시세만 보인다(실제 시세 열 없음)
+          priceTitle='시세'
         />
       )}
     </Stack>

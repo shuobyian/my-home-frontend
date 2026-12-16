@@ -79,6 +79,8 @@ export function CartSummary({ scope, owned, actualPrices }: CartSummaryProps) {
               materials={materials}
               owned={owned}
               actualPrices={actualPrices}
+              // 시세 조작 모드는 입력한 시세로 담은 값이다
+              priceTitle={scope === "free" ? "시세" : undefined}
             />
           </Stack>
         </Stack>

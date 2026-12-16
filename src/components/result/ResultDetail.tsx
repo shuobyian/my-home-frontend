@@ -19,6 +19,8 @@ interface ResultDetailProps {
   owned?: OwnedCounts;
   // 재료 이름별 실제 시세. 있으면 기초 재료 표에 실제 시세 열을 더한다
   actualPrices?: ActualPrices;
+  // 기초 재료 표의 재료 값 열 제목(MaterialTable). 없으면 '의뢰 시세'
+  priceTitle?: string;
   // 필요 재료 중 물품(하위재료 O)의 결과를 이름으로 찾는다. 찾으면 그 태그를 눌러 그 물품 상세로 넘어간다
   findResult?: (name: string) => Result | undefined;
   onOpenResult?: (result: Result) => void;
@@ -31,6 +33,7 @@ export function ResultDetail({
   result,
   owned,
   actualPrices,
+  priceTitle,
   findResult,
   onOpenResult,
 }: ResultDetailProps) {
@@ -102,6 +105,7 @@ export function ResultDetail({
           materials={result.materials}
           owned={owned}
           actualPrices={actualPrices}
+          priceTitle={priceTitle}
         />
       </Stack>
     </Stack>
