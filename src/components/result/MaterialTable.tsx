@@ -56,7 +56,10 @@ function materialColumns(owned?: OwnedCounts): TableColumn<MaterialCost>[] {
     {
       title: "재료",
       key: "name",
-      render: ({ name }) => <MaterialName name={name} />,
+      // 표는 값처럼 이름도 한 줄로 두고, 모자라면 가로로 스크롤된다
+      render: ({ name }) => (
+        <MaterialName name={name}>{noWrap(name)}</MaterialName>
+      ),
     },
     {
       title: "개수",

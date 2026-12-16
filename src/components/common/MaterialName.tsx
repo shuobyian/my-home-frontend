@@ -29,7 +29,7 @@ interface MaterialNameProps {
   children?: ReactNode;
 }
 
-// 기초 재료 이름과 그 왼쪽의 작은 그림
+// 기초 재료 이름과 그 왼쪽의 작은 그림. 한 줄로 두려면 children을 nowrap으로 감싼다
 export function MaterialName({ name, children = name }: MaterialNameProps) {
   return (
     <span
@@ -37,7 +37,8 @@ export function MaterialName({ name, children = name }: MaterialNameProps) {
         display: "inline-flex",
         alignItems: "center",
         gap: 8,
-        whiteSpace: "nowrap",
+        // 긴 이름(예: 애니멀 포포레스 멤버십 입장권)은 좁은 카드에서 낱말 단위로 줄을 바꾼다
+        wordBreak: "keep-all",
       }}
     >
       <MaterialImage name={name} />
