@@ -41,8 +41,7 @@ export function AddBasicMaterialModal({
     { name: "", price: null, group: BasicMaterialGroupType.ETC },
     (values) => ({
       name: validateBasicMaterialName(values.name, existingNames),
-      price:
-        values.price == null ? "의뢰 게시판 가격을 입력해주세요" : undefined,
+      price: values.price == null ? "의뢰 시세를 입력해주세요" : undefined,
     })
   );
 
@@ -99,7 +98,7 @@ export function AddBasicMaterialModal({
           />
         </Field>
         <FieldRow>
-          <Field label='의뢰 게시판 가격' required error={errors.price}>
+          <Field label='의뢰 시세' required error={errors.price}>
             <NumberInput
               value={values.price}
               onChange={(price) => set("price", price)}

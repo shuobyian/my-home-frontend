@@ -61,7 +61,7 @@ function validate({ rows }: { rows: EditorRow[] }): FormErrors {
       otherNames
     );
     errors[`rows.${index}.price`] =
-      row.price == null ? "의뢰 게시판 가격을 입력해주세요" : undefined;
+      row.price == null ? "의뢰 시세를 입력해주세요" : undefined;
   });
   return errors;
 }
@@ -212,7 +212,7 @@ export function BasicMaterialEditor({
                   </div>
                 </Field>
                 <Field
-                  label={cardLabel(row, "의뢰 게시판 가격")}
+                  label={cardLabel(row, "의뢰 시세")}
                   inline
                   required
                   error={errors[`rows.${index}.price`]}

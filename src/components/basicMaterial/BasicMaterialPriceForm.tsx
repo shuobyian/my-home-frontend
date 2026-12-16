@@ -13,7 +13,7 @@ import { MaterialName } from "@/components/common/MaterialName";
 type BasicMaterialRow = Omit<BasicMaterial, "price"> & { price: number | null };
 
 interface BasicMaterialPriceFormProps {
-  // 서버 시세. '서버 시세 불러오기'와, 초기값이 없을 때 처음 채우는 데 쓴다.
+  // 서버 시세. '의뢰 시세 불러오기'·'실제 시세 불러오기'와, 초기값이 없을 때 처음 채우는 데 쓴다.
   // 캐시에 남은 오래된 값으로 채우지 않도록 마운트 후 새로 받은 값만 넘긴다(isFetchedAfterMount)
   serverBasicMaterials?: BasicMaterial[];
   // 처음 채울 값(예: 브라우저에 저장해 둔 시세). 있으면 서버 시세보다 우선한다.
@@ -125,8 +125,8 @@ export function BasicMaterialPriceForm({
         )
       )}
     >
-      <Stack justify='space-between' style={{ marginBottom: 10 }}>
-        <Stack>
+      <Stack justify='space-between' wrap style={{ marginBottom: 10 }}>
+        <Stack wrap>
           <Button
             onClick={() => {
               if (serverBasicMaterials)
@@ -134,7 +134,22 @@ export function BasicMaterialPriceForm({
             }}
             disabled={!serverBasicMaterials}
           >
-            서버 시세 불러오기
+            의뢰 시세 불러오기
+          </Button>
+          {/* 실제 시세를 모르는 재료는 의뢰 시세로 채운다(비우면 0골드로 계산된다) */}
+          <Button
+            onClick={() => {
+              if (serverBasicMaterials)
+                setValues({
+                  basicMaterials: serverBasicMaterials.map((basicMaterial) => ({
+                    ...basicMaterial,
+                    price: basicMaterial.actualPrice ?? basicMaterial.price,
+                  })),
+                });
+            }}
+            disabled={!serverBasicMaterials}
+          >
+            실제 시세 불러오기
           </Button>
           {/* 카드마다 단위 상자를 붙이면 어수선해서 한 번만 적는다 */}
           <Text tone='secondary'>단위: 골드</Text>

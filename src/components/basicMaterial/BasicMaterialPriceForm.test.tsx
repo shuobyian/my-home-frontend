@@ -248,7 +248,7 @@ describe("BasicMaterialPriceForm 저장해 둔 시세로 시작", () => {
     ]);
   });
 
-  it("'서버 시세 불러오기'는 지금처럼 서버 시세 전체로 바꾼다", () => {
+  it("'의뢰 시세 불러오기'는 지금처럼 서버 시세 전체로 바꾼다", () => {
     render(
       <BasicMaterialPriceForm
         {...props}
@@ -258,8 +258,27 @@ describe("BasicMaterialPriceForm 저장해 둔 시세로 시작", () => {
       />
     );
 
-    fireEvent.click(screen.getByRole("button", { name: "서버 시세 불러오기" }));
+    fireEvent.click(screen.getByRole("button", { name: "의뢰 시세 불러오기" }));
 
     expect(screen.getByLabelText("원목 시세")).toHaveValue("500");
+  });
+
+  it("'실제 시세 불러오기'는 실제 시세로 채우고, 실제 시세가 없는 재료는 의뢰 시세로 채운다", () => {
+    const onSubmit = vi.fn();
+    render(
+      <BasicMaterialPriceForm
+        {...props}
+        initialBasicMaterials={saved}
+        serverBasicMaterials={[{ ...wood, actualPrice: 2000 }, egg]}
+        onSubmit={onSubmit}
+      />
+    );
+
+    fireEvent.click(screen.getByRole("button", { name: "실제 시세 불러오기" }));
+
+    expect(screen.getByLabelText("원목 시세")).toHaveValue("2000");
+    expect(screen.getByLabelText("이스터 에그 시세")).toHaveValue(
+      String(egg.price)
+    );
   });
 });
