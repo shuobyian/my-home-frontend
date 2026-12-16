@@ -394,6 +394,17 @@ export const styles = {
     }
   `,
 
+  // base-select에서 닫힌 칸의 글자: 한 줄로 두고 넘치면 말줄임
+  selectButton: css`
+    all: unset;
+    display: block;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  `,
+
   // select 뒤에 둔다
   placeholder: css`
     color: var(--ui-color-text-placeholder);
