@@ -45,7 +45,9 @@ export function FreeResultPage() {
   const [query, setQuery] = useState("");
 
   const list = (showSaved ? saved : data) ?? [];
-  const filtered = query ? list.filter((r) => matchesSearch(r.name, query)) : list;
+  const filtered = query
+    ? list.filter((r) => matchesSearch(r.name, query))
+    : list;
 
   const onSave = () => {
     if (!data) return;
