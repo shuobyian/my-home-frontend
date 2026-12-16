@@ -41,9 +41,32 @@ export const styles = {
   `,
 
   material: css`
+    display: inline-flex;
+    gap: var(--ui-space-1);
+    align-items: center;
     padding: 0 var(--ui-space-2);
     font-size: var(--ui-font-size-sm);
     line-height: calc(var(--ui-badge-size) + var(--ui-space-1));
+    color: var(--ui-color-primary);
+    background: var(--ui-color-primary-bg);
+    border-radius: var(--ui-radius-sm);
+  `,
+
+  // 태그 왼쪽 그림. 그림 비율은 그대로 두고 칸 안에 맞춘다
+  tagIcon: css`
+    flex: none;
+    width: var(--ui-badge-size);
+    height: var(--ui-badge-size);
+    margin-left: calc(var(--ui-space-1) * -1);
+    object-fit: contain;
+  `,
+
+  // 그림이 없을 때의 기본 그림. 기초 재료 표(MaterialImage)의 기본 그림과 같은 모양이다
+  tagIconFallback: css`
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--ui-font-size-sm);
     color: var(--ui-color-primary);
     background: var(--ui-color-primary-bg);
     border-radius: var(--ui-radius-sm);

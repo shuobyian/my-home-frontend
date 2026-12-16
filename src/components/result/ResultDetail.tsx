@@ -9,9 +9,11 @@ import {
 } from "@/domain/result";
 import { Result } from "@/types/result";
 import { formatGold, formatNumber } from "@/lib/format";
+import { getItemIconUrl, getMaterialImageUrl } from "@/lib/image";
+import { useState } from "react";
 import { MaterialTable } from "@/components/result/MaterialTable";
 import { styles } from "@/components/result/ResultDetail.styles";
-import { Stack, Text } from "@/ui";
+import { PictureIcon, Stack, Text } from "@/ui";
 
 interface ResultDetailProps {
   result: Result;
@@ -75,6 +77,15 @@ export function ResultDetail({
           <div css={styles.materials}>
             {result.product.materials.map((material) => {
               const label = `${material.name} ${formatNumber(material.count)}개`;
+              const icon = (
+                <TagIcon
+                  src={
+                    material.basic
+                      ? getMaterialImageUrl(material.name)
+                      : getItemIconUrl(material.name)
+                  }
+                />
+              );
               // 기초 재료(시세)는 상세가 없다
               const target = material.basic
                 ? undefined
@@ -87,10 +98,12 @@ export function ResultDetail({
                   aria-label={`${material.name} 상세로 이동`}
                   onClick={() => onOpenResult(target)}
                 >
+                  {icon}
                   {label}
                 </button>
               ) : (
                 <span key={material.name} css={styles.material}>
+                  {icon}
                   {label}
                 </span>
               );
@@ -109,5 +122,35 @@ export function ResultDetail({
         />
       </Stack>
     </Stack>
+  );
+}
+
+// 필요 재료 태그 왼쪽의 작은 그림(기초 재료는 재료 그림, 물품은 물품 아이콘).
+// 이름이 바로 옆에 있어 alt는 비운다. 그림이 없으면(사진이 없는 물품 등) 기초 재료 표와 같은
+// 기본 그림(PictureIcon)을 같은 크기로 보여 준다
+function TagIcon({ src }: { src: string }) {
+  // 실패한 주소를 기억해, 다른 그림으로 바뀌면 다시 불러온다
+  const [failedSrc, setFailedSrc] = useState<string>();
+  if (failedSrc === src) {
+    return (
+      <span
+        aria-hidden='true'
+        data-testid='tag-icon-fallback'
+        css={[styles.tagIcon, styles.tagIconFallback]}
+      >
+        <PictureIcon />
+      </span>
+    );
+  }
+  return (
+    <img
+      src={src}
+      alt=''
+      width={20}
+      height={20}
+      loading='lazy'
+      css={styles.tagIcon}
+      onError={() => setFailedSrc(src)}
+    />
   );
 }
