@@ -82,6 +82,9 @@ export function HomePage() {
         loading={isFetching}
       />
       <ResultCards
+        // 검색 조건이 바뀌면 첫 쪽부터 보인다
+        key={queryString}
+        rows={3}
         loading={isFetching}
         contents={results?.content ?? []}
         allResults={allResults?.content}

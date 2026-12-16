@@ -18,10 +18,11 @@ export { Select } from "./Select";
 export type { SelectProps } from "./Select";
 export { Spin, Spinner } from "./Spin";
 export { Stack } from "./Stack";
-export { Table } from "./Table";
+export { Pagination, Table } from "./Table";
 export { TextArea } from "./TextArea";
 export type { TextAreaProps } from "./TextArea";
 export type {
+  PaginationProps,
   TableColumn,
   TablePagination,
   TableProps,

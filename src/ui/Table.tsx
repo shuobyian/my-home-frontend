@@ -377,7 +377,7 @@ export function Table<T>({
       </div>
       {pagination !== false &&
         total > (options.showSizeChanger ? PAGE_SIZES[0] : pageSize) && (
-          <Pager
+          <Pagination
             page={page}
             pageCount={pageCount}
             pageSize={pageSize}
@@ -401,23 +401,27 @@ function pageItems(page: number, count: number) {
   return items;
 }
 
-interface PagerProps {
+export interface PaginationProps {
   page: number;
   pageCount: number;
   pageSize: number;
   showSizeChanger?: boolean;
   onChange: (page: number, pageSize: number) => void;
+  // 자리·정렬을 바꿀 때(css prop)
+  className?: string;
 }
 
-function Pager({
+// 쪽 이동(이전·번호·다음, 선택하면 쪽당 개수). Table 밖의 목록(카드 등)에서도 쓴다
+export function Pagination({
   page,
   pageCount,
   pageSize,
   showSizeChanger,
   onChange,
-}: PagerProps) {
+  className,
+}: PaginationProps) {
   return (
-    <nav aria-label='페이지 이동' css={styles.pager}>
+    <nav aria-label='페이지 이동' css={styles.pager} className={className}>
       <button
         type='button'
         css={styles.pageButton}

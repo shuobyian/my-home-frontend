@@ -19,6 +19,7 @@ export function WalnutResult({ result, onSelectAmple }: WalnutResultProps) {
         <Text>필요한 앰플 개수: {formatNumber(result.remindCount)}</Text>
         <Text strong>필요한 앰플 재료</Text>
         <ResultCards
+          rows={3}
           loading={false}
           contents={[result.ample.result]}
           onAdd={onSelectAmple}
