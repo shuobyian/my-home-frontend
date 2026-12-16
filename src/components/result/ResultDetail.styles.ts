@@ -51,7 +51,9 @@ export const styles = {
 
   // 하위재료가 있는 필요 재료(물품)는 눌러서 그 물품 상세로 넘어간다
   materialLink: css`
-    font: inherit;
+    /* font 단축 속성은 위 태그의 글자 크기·줄 높이까지 덮어써서 글꼴만 물려받는다 */
+    font-family: inherit;
+    font-weight: inherit;
     cursor: pointer;
     border: 0;
 
