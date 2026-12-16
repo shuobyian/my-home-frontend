@@ -41,12 +41,24 @@ export const styles = {
   `,
 
   material: css`
+    display: inline-flex;
+    gap: var(--ui-space-1);
+    align-items: center;
     padding: 0 var(--ui-space-2);
     font-size: var(--ui-font-size-sm);
     line-height: calc(var(--ui-badge-size) + var(--ui-space-1));
     color: var(--ui-color-primary);
     background: var(--ui-color-primary-bg);
     border-radius: var(--ui-radius-sm);
+  `,
+
+  // 태그 왼쪽 그림. 그림 비율은 그대로 두고 칸 안에 맞춘다
+  tagIcon: css`
+    flex: none;
+    width: var(--ui-badge-size);
+    height: var(--ui-badge-size);
+    margin-left: calc(var(--ui-space-1) * -1);
+    object-fit: contain;
   `,
 
   // 하위재료가 있는 필요 재료(물품)는 눌러서 그 물품 상세로 넘어간다

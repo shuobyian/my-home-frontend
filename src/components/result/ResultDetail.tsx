@@ -9,6 +9,8 @@ import {
 } from "@/domain/result";
 import { Result } from "@/types/result";
 import { formatGold, formatNumber } from "@/lib/format";
+import { getItemIconUrl, getMaterialImageUrl } from "@/lib/image";
+import { useState } from "react";
 import { MaterialTable } from "@/components/result/MaterialTable";
 import { styles } from "@/components/result/ResultDetail.styles";
 import { Stack, Text } from "@/ui";
@@ -75,6 +77,15 @@ export function ResultDetail({
           <div css={styles.materials}>
             {result.product.materials.map((material) => {
               const label = `${material.name} ${formatNumber(material.count)}개`;
+              const icon = (
+                <TagIcon
+                  src={
+                    material.basic
+                      ? getMaterialImageUrl(material.name)
+                      : getItemIconUrl(material.name)
+                  }
+                />
+              );
               // 기초 재료(시세)는 상세가 없다
               const target = material.basic
                 ? undefined
@@ -87,10 +98,12 @@ export function ResultDetail({
                   aria-label={`${material.name} 상세로 이동`}
                   onClick={() => onOpenResult(target)}
                 >
+                  {icon}
                   {label}
                 </button>
               ) : (
                 <span key={material.name} css={styles.material}>
+                  {icon}
                   {label}
                 </span>
               );
@@ -109,5 +122,23 @@ export function ResultDetail({
         />
       </Stack>
     </Stack>
+  );
+}
+
+// 필요 재료 태그 왼쪽의 작은 그림(기초 재료는 재료 그림, 물품은 물품 아이콘).
+// 이름이 바로 옆에 있어 alt는 비우고, 그림이 없으면 자리를 차지하지 않게 감춘다
+function TagIcon({ src }: { src: string }) {
+  const [failedSrc, setFailedSrc] = useState<string>();
+  if (failedSrc === src) return null;
+  return (
+    <img
+      src={src}
+      alt=''
+      width={20}
+      height={20}
+      loading='lazy'
+      css={styles.tagIcon}
+      onError={() => setFailedSrc(src)}
+    />
   );
 }

@@ -5,6 +5,12 @@ export function getItemImageUrl(name: string) {
   return `${import.meta.env.BASE_URL}images/${encodeURIComponent(name)}.jpg`;
 }
 
+// 물품 아이콘 주소. 물품 사진에서 배경·작업대를 지운 작은 그림이 public/item-icons/<물품명>.png에 있다.
+// 배경을 깔끔하게 지우지 못한 물품은 그림이 없어, 불러오지 못하면 쓰는 쪽에서 감춘다.
+export function getItemIconUrl(name: string) {
+  return `${import.meta.env.BASE_URL}item-icons/${encodeURIComponent(name)}.png`;
+}
+
 // 기초 재료(시세) 그림 주소. 배경을 지운 그림이 public/materials/<재료명>.png에 있다.
 // 그림이 없는 재료도 있어, 불러오지 못하면 쓰는 쪽에서 감춘다.
 export function getMaterialImageUrl(name: string) {
