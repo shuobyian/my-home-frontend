@@ -6,10 +6,11 @@ const fadeIn = keyframes`
   }
 `;
 
+// 아래에서 살짝 떠오르며 커진다
 const zoomIn = keyframes`
   from {
     opacity: 0;
-    transform: scale(0.95);
+    transform: translateY(16px) scale(0.94);
   }
 `;
 

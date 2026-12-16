@@ -39,7 +39,41 @@ interface OverlayProps {
   width: number;
   maskCss?: SerializedStyles;
   panelCss: SerializedStyles;
+  // 닫힐 때 패널이 사라지는 모양(Web Animations 키프레임). 마스크는 늘 흐려지며 사라진다
+  panelExit?: Keyframe[];
   children: ReactNode;
+}
+
+const EXIT_MS = 160;
+
+// 닫힌 겹의 마지막 모습을 복제해 사라지는 애니메이션만 보여 주고 지운다.
+// 실제 겹은 곧바로 언마운트되므로 포커스 복원·스크롤 잠금은 그대로이고, 닫히며 비워진 내용(예: 상세 결과)도 남는다
+function playExit(mask: HTMLElement, panelExit: Keyframe[] | undefined) {
+  const reduce = window.matchMedia?.(
+    "(prefers-reduced-motion: reduce)"
+  ).matches;
+  if (reduce || typeof mask.animate !== "function") return;
+  const { scrollTop } = mask;
+  const ghost = mask.cloneNode(true) as HTMLElement;
+  ghost.setAttribute("aria-hidden", "true");
+  ghost.inert = true;
+  ghost.style.pointerEvents = "none";
+  // 복제본이 붙을 때 열림 애니메이션이 다시 돌지 않게 끈다
+  ghost.style.animation = "none";
+  const panel = ghost.firstElementChild as HTMLElement | null;
+  if (panel) panel.style.animation = "none";
+  ghost.querySelector("[role='dialog']")?.removeAttribute("role");
+  document.body.appendChild(ghost);
+  ghost.scrollTop = scrollTop;
+
+  const timing = {
+    duration: EXIT_MS,
+    easing: "ease-in",
+    fill: "forwards",
+  } as const;
+  ghost.animate([{ opacity: 1 }, { opacity: 0 }], timing);
+  if (panelExit && panel) panel.animate(panelExit, timing);
+  window.setTimeout(() => ghost.remove(), EXIT_MS);
 }
 
 // Modal·Drawer의 바탕: 마스크, 포커스 가두기·복원, 스크롤 잠금. 닫히면 언마운트한다.
@@ -54,14 +88,26 @@ function Layer({
   width,
   maskCss,
   panelCss,
+  panelExit,
   children,
 }: Omit<OverlayProps, "open">) {
+  const maskRef = useRef<HTMLDivElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const pressedMaskRef = useRef(false);
   // 렌더 때 잡아야 autoFocus 자식이 포커스를 가져가기 전의 요소가 남는다
   const [returnFocus] = useState(() => document.activeElement);
 
   useLayoutEffect(lockScroll, []);
+
+  useLayoutEffect(() => {
+    const mask = maskRef.current;
+    return () => {
+      // StrictMode의 가짜 언마운트는 DOM이 남아 있으므로 실제로 떨어졌을 때만 보여 준다
+      queueMicrotask(() => {
+        if (mask && !mask.isConnected) playExit(mask, panelExit);
+      });
+    };
+  }, [panelExit]);
 
   useEffect(() => {
     const panel = panelRef.current;
@@ -134,6 +180,7 @@ function Layer({
     // 바깥 클릭은 마우스 편의 기능이다. 키보드는 Esc와 닫기 버튼으로 닫는다.
     // eslint-disable-next-line jsx-a11y-x/click-events-have-key-events, jsx-a11y-x/no-static-element-interactions
     <div
+      ref={maskRef}
       css={[styles.mask, maskCss]}
       onMouseDown={(event) => {
         // 대화상자 안에서 누르고 밖에서 놓은 경우는 바깥 클릭으로 보지 않는다

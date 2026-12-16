@@ -234,3 +234,38 @@ describe("Modal", () => {
     expect(document.body).not.toHaveStyle({ overflow: "hidden" });
   });
 });
+
+describe("Modal 닫힘 애니메이션", () => {
+  const originalAnimate = Element.prototype.animate;
+  afterEach(() => {
+    vi.useRealTimers();
+    Element.prototype.animate = originalAnimate;
+  });
+
+  it("닫히면 마지막 모습의 복제본을 잠깐 남겨 사라지게 하고, 실제 대화상자는 곧바로 없앤다", async () => {
+    vi.useFakeTimers();
+    // jsdom에는 Web Animations가 없어 흉내 낸다
+    const animate = vi.fn();
+    Element.prototype.animate = animate;
+    const { rerender } = render(
+      <Modal open title='상세' onClose={() => {}}>
+        본문
+      </Modal>
+    );
+
+    rerender(
+      <Modal open={false} title='상세' onClose={() => {}}>
+        {null}
+      </Modal>
+    );
+    await vi.advanceTimersByTimeAsync(0);
+
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    // 복제본은 접근성 트리에서 숨긴다
+    expect(screen.getByText("본문")).toBeInTheDocument();
+    expect(animate).toHaveBeenCalledTimes(2);
+
+    await vi.advanceTimersByTimeAsync(200);
+    expect(screen.queryByText("본문")).not.toBeInTheDocument();
+  });
+});

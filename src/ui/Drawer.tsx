@@ -2,6 +2,12 @@ import { ReactNode, useId } from "react";
 import { CloseButton, Overlay } from "./Overlay";
 import { styles } from "./Overlay.styles";
 
+// 닫힐 때 열릴 때처럼 오른쪽으로 빠진다
+const DRAWER_EXIT: Keyframe[] = [
+  { transform: "none" },
+  { transform: "translateX(100%)" },
+];
+
 interface DrawerProps {
   open: boolean;
   title: ReactNode;
@@ -30,6 +36,7 @@ export function Drawer({
       labelledBy={titleId}
       width={width}
       panelCss={styles.drawer}
+      panelExit={DRAWER_EXIT}
     >
       <div css={styles.drawerHeader}>
         <CloseButton onClick={onClose} />
