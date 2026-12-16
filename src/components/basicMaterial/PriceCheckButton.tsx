@@ -23,6 +23,19 @@ const scrollBox = css`
     top: 0;
     z-index: 1;
   }
+
+  /* 모바일에서는 시세만 보이도록 맨 뒤의 분류 열을 감추고, 남은 세 열이 가로 스크롤 없이 들어가도록 칸 여백을 줄인다 */
+  @media (max-width: 767px) {
+    & th:last-child,
+    & td:last-child {
+      display: none;
+    }
+
+    & table > thead > tr > th,
+    & table > tbody > tr > td {
+      padding-inline: 6px;
+    }
+  }
 `;
 
 const noWrap = (text: string) => (
