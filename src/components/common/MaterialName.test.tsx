@@ -12,7 +12,7 @@ describe("MaterialImage", () => {
     rerender(<MaterialImage name='밀' />);
     expect(screen.getByRole("presentation")).toHaveAttribute(
       "src",
-      `/materials/${encodeURIComponent("밀")}.png`
+      `/materials/${encodeURIComponent("밀")}.webp`
     );
   });
 });

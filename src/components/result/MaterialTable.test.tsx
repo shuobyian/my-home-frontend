@@ -26,7 +26,7 @@ describe("MaterialTable", () => {
     const sources = screen
       .getAllByRole("presentation")
       .map((img) => img.getAttribute("src"));
-    expect(sources).toContain(`/materials/${encodeURIComponent("원목")}.png`);
+    expect(sources).toContain(`/materials/${encodeURIComponent("원목")}.webp`);
   });
 
   it("보유 재료가 없으면(로그아웃) 보유 열과 부족 표시 없이 보여 준다", () => {

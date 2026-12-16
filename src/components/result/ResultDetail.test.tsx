@@ -43,11 +43,11 @@ describe("ResultDetail", () => {
     // 이름이 옆에 있어 alt를 비운 그림이라 presentation 역할로 찾는다
     const sources = () =>
       screen.getAllByRole("presentation").map((img) => img.getAttribute("src"));
-    const itemIcon = `/item-icons/${encodeURIComponent("나무 판자")}.png`;
+    const itemIcon = `/item-icons/${encodeURIComponent("나무 판자")}.webp`;
     // 아래 기초 재료 표의 재료 그림도 같은 역할이라 포함 여부로 본다
     expect(sources()).toEqual(
       expect.arrayContaining([
-        `/materials/${encodeURIComponent("원목")}.png`,
+        `/materials/${encodeURIComponent("원목")}.webp`,
         itemIcon,
       ])
     );
