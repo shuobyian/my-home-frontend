@@ -40,13 +40,13 @@ describe("BasicMaterialEditor", () => {
     const imageSources = () =>
       screen.getAllByRole("presentation").map((img) => img.getAttribute("src"));
     expect(imageSources()).toContain(
-      `/materials/${encodeURIComponent("원목")}.png`
+      `/materials/${encodeURIComponent("원목")}.webp`
     );
 
     change("원목 이름", "참나무");
 
     expect(imageSources()).toContain(
-      `/materials/${encodeURIComponent("참나무")}.png`
+      `/materials/${encodeURIComponent("참나무")}.webp`
     );
   });
 
