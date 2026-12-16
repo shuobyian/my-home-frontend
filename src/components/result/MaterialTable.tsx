@@ -2,7 +2,7 @@ import { MaterialCost } from "@/types/result";
 import { OwnedCounts, shortage, shortagePrice } from "@/domain/inventory";
 import { mungRemainder, toMung } from "@/domain/result";
 import { formatNumber } from "@/lib/format";
-import { getMaterialImageUrl } from "@/lib/image";
+import { MaterialName } from "@/components/common/MaterialName";
 import { ShortageText } from "@/components/common/ShortageText";
 import { Table, TableColumn } from "@/ui";
 
@@ -16,32 +16,6 @@ const mungText = (count: number) => {
   const rest = Math.floor(mungRemainder(count));
   return rest > 0 ? `${mung}.${String(rest).padStart(2, "0")}뭉` : `${mung}뭉`;
 };
-
-// 재료 이름 왼쪽의 작은 그림. 이름이 바로 옆에 있어 alt는 비운다.
-// 그림이 없는 재료는 자리만 남기고 감춰 이름 줄이 맞도록 한다
-const materialName = (name: string) => (
-  <span
-    style={{
-      display: "inline-flex",
-      alignItems: "center",
-      gap: 8,
-      whiteSpace: "nowrap",
-    }}
-  >
-    <img
-      src={getMaterialImageUrl(name)}
-      alt=''
-      width={28}
-      height={28}
-      loading='lazy'
-      style={{ flex: "none" }}
-      onError={(event) => {
-        event.currentTarget.style.visibility = "hidden";
-      }}
-    />
-    {name}
-  </span>
-);
 
 const goldText = (price: number) => `${formatNumber(price)}골드`;
 
@@ -82,7 +56,7 @@ function materialColumns(owned?: OwnedCounts): TableColumn<MaterialCost>[] {
     {
       title: "재료",
       key: "name",
-      render: ({ name }) => materialName(name),
+      render: ({ name }) => <MaterialName name={name} />,
     },
     {
       title: "개수",
