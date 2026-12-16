@@ -1,8 +1,8 @@
 import {
   CATEGORY_LABEL,
   CATEGORY_OPTIONS,
-  MARKET_GROUP_LABEL,
-  MARKET_GROUP_OPTIONS,
+  BASIC_MATERIAL_GROUP_LABEL,
+  BASIC_MATERIAL_GROUP_OPTIONS,
   REPORT_STATUS_LABEL,
   TOOL_LABEL,
   TOOL_OPTIONS,
@@ -17,7 +17,7 @@ import {
   Verification,
 } from "@/types/enums";
 import { Experience } from "@/types/experience";
-import { Market } from "@/types/market";
+import { BasicMaterial } from "@/types/basicMaterial";
 import { Product } from "@/types/product";
 import { ActivityLog, ChangeValue, ReportChangeInput } from "@/types/report";
 
@@ -50,10 +50,10 @@ const CATEGORY = {
   options: CATEGORY_OPTIONS,
   labels: CATEGORY_LABEL,
 } as const;
-const MARKET_GROUP = {
+const BASIC_MATERIAL_GROUP = {
   type: "enum",
-  options: MARKET_GROUP_OPTIONS,
-  labels: MARKET_GROUP_LABEL,
+  options: BASIC_MATERIAL_GROUP_OPTIONS,
+  labels: BASIC_MATERIAL_GROUP_LABEL,
 } as const;
 
 // 대상마다 바꿀 수 있는 값. 필드 이름은 각 API 응답과 같고, 서버 목록
@@ -62,10 +62,10 @@ export const CHANGE_FIELDS: Record<ChangeTarget, readonly ChangeField[]> = {
   [ChangeTargetType.EXPERIENCE]: [
     { field: "amount", label: "필요 경험치", kind: INT },
   ],
-  [ChangeTargetType.MARKET]: [
+  [ChangeTargetType.BASIC_MATERIAL]: [
     { field: "price", label: "가격", kind: INT },
     { field: "name", label: "이름", kind: TEXT },
-    { field: "group", label: "얻는 곳", kind: MARKET_GROUP },
+    { field: "group", label: "얻는 곳", kind: BASIC_MATERIAL_GROUP },
   ],
   [ChangeTargetType.PRODUCT]: [
     { field: "level", label: "레벨", kind: INT },
@@ -106,11 +106,11 @@ export interface ChangeCandidate {
 
 export function buildChangeCandidates({
   experiences,
-  markets,
+  basicMaterials,
   products,
 }: {
   experiences: readonly Experience[];
-  markets: readonly Market[];
+  basicMaterials: readonly BasicMaterial[];
   products: readonly Product[];
 }): Record<ChangeTarget, ChangeCandidate[]> {
   return {
@@ -121,11 +121,13 @@ export function buildChangeCandidates({
         label: `${level}레벨`,
         values: { amount },
       })),
-    [ChangeTargetType.MARKET]: markets.map(({ id, name, price, group }) => ({
-      id,
-      label: name,
-      values: { name, price, group: group ?? "ETC" },
-    })),
+    [ChangeTargetType.BASIC_MATERIAL]: basicMaterials.map(
+      ({ id, name, price, group }) => ({
+        id,
+        label: name,
+        values: { name, price, group: group ?? "ETC" },
+      })
+    ),
     [ChangeTargetType.PRODUCT]: products.map(
       ({ id, name, level, craftingPrice, tool, category }) => ({
         id,

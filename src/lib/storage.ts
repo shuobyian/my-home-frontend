@@ -1,6 +1,8 @@
 // localStorage 키
 export const STORAGE_KEY = {
-  MARKET: "my-home-market",
+  BASIC_MATERIAL: "my-home-basic-material",
+  // 이전 키(시세 → 기초 재료 이름 바꾸기 전). 새 키로 옮긴 뒤 삭제한다.
+  LEGACY_BASIC_MATERIAL: "my-home-market",
   RESULT: "my-home-result",
   PRODUCT: "my-home-product",
   // Raw 화면에서 서버에 올렸거나 서버 목록에서 본 물품 이름(string[]).

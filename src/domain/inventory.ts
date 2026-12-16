@@ -1,5 +1,5 @@
 import { InventoryItem } from "@/types/inventory";
-import { Market } from "@/types/market";
+import { BasicMaterial } from "@/types/basicMaterial";
 import { MaterialCost } from "@/types/result";
 
 // 재료 이름 → 보유 개수. 결과의 기초 재료는 시세 이름으로 오므로 이름으로 찾는다.
@@ -35,9 +35,9 @@ const LINE = /^(.+?)[\s,:=]+(\d[\d,]*)\s*개?$/;
 // 같은 재료가 여러 번 나오면 마지막 줄을 쓴다
 export function parseInventoryText(
   text: string,
-  markets: readonly Market[]
+  basicMaterials: readonly BasicMaterial[]
 ): ParsedInventoryText {
-  const idByName = new Map(markets.map(({ id, name }) => [name, id]));
+  const idByName = new Map(basicMaterials.map(({ id, name }) => [name, id]));
   const counts = new Map<number, number>();
   const skipped: string[] = [];
   for (const raw of text.split(/\r?\n/)) {

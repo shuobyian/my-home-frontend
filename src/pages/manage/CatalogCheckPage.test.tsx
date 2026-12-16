@@ -20,8 +20,8 @@ import { UIProvider } from "@/ui";
 const api = vi.hoisted(() => ({
   fetchCatalogCheck: vi.fn(),
   syncResults: vi.fn(),
-  updateMarkets: vi.fn(),
-  deleteMarkets: vi.fn(),
+  updateBasicMaterials: vi.fn(),
+  deleteBasicMaterials: vi.fn(),
   fetchAllProducts: vi.fn(),
   updateProduct: vi.fn(),
 }));
@@ -33,10 +33,10 @@ vi.mock("@/apis/result", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   syncResults: () => api.syncResults(),
 }));
-vi.mock("@/apis/market", async (importOriginal) => ({
+vi.mock("@/apis/basicMaterial", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  updateMarkets: (body: unknown) => api.updateMarkets(body),
-  deleteMarkets: (body: unknown) => api.deleteMarkets(body),
+  updateBasicMaterials: (body: unknown) => api.updateBasicMaterials(body),
+  deleteBasicMaterials: (body: unknown) => api.deleteBasicMaterials(body),
 }));
 vi.mock("@/apis/product", async (importOriginal) => ({
   ...(await importOriginal<object>()),
@@ -83,13 +83,13 @@ const missingResult = createProblem({
   hint: "'결과 다시 맞추기'를 누르세요.",
   message: "결과가 없습니다. (판자)",
 });
-const unusedMarket = createProblem({
+const unusedBasicMaterial = createProblem({
   code: "UNUSED_MARKET",
   severity: "info",
   productId: null,
   productName: null,
   material: "금",
-  marketId: 4,
+  basicMaterialId: 4,
   hint: "필요 없으면 삭제하세요.",
   message: "어떤 물품도 쓰지 않는 시세입니다. (금)",
 });
@@ -101,8 +101,8 @@ const checkWith = (problems = [missingPrice, blocked, missingResult]) =>
       { id: 2, name: "나무 의자", status: "error", resultId: null },
       { id: 3, name: "식탁", status: "error", resultId: null },
     ],
-    markets: [{ id: 4, name: "금", price: 1000, usedBy: [] }],
-    problems: [...problems, unusedMarket],
+    basicMaterials: [{ id: 4, name: "금", price: 1000, usedBy: [] }],
+    problems: [...problems, unusedBasicMaterial],
   });
 
 function renderPage(check: CatalogCheck = checkWith()) {
@@ -131,8 +131,8 @@ const problemRow = async (message: string) => {
 beforeEach(() => {
   api.fetchAllProducts.mockResolvedValue([plank, chair, table]);
   api.syncResults.mockResolvedValue([]);
-  api.updateMarkets.mockResolvedValue([]);
-  api.deleteMarkets.mockResolvedValue({ deletedIds: [] });
+  api.updateBasicMaterials.mockResolvedValue([]);
+  api.deleteBasicMaterials.mockResolvedValue({ deletedIds: [] });
   api.updateProduct.mockImplementation(async (body: unknown) => body);
 });
 
@@ -149,7 +149,7 @@ describe("CatalogCheckPage", () => {
       missingPrice.message,
       blocked.message,
       missingResult.message,
-      unusedMarket.message,
+      unusedBasicMaterial.message,
     ]) {
       expect(screen.getByText(message)).toBeInTheDocument();
     }
@@ -203,7 +203,7 @@ describe("CatalogCheckPage", () => {
     expect(
       await screen.findByText("시세를 추가했습니다. 결과도 다시 계산했습니다.")
     ).toBeInTheDocument();
-    expect(api.updateMarkets).toHaveBeenCalledWith([
+    expect(api.updateBasicMaterials).toHaveBeenCalledWith([
       { name: "원목", price: 700 },
     ]);
     await waitFor(() =>
@@ -214,7 +214,7 @@ describe("CatalogCheckPage", () => {
   });
 
   it("시세 추가가 실패하면 알림창을 띄우고 시세 추가 창을 유지한다", async () => {
-    api.updateMarkets.mockRejectedValue(
+    api.updateBasicMaterials.mockRejectedValue(
       new MyHomeError({ message: "이미 존재하는 시세 이름입니다." })
     );
     renderPage();
@@ -236,7 +236,7 @@ describe("CatalogCheckPage", () => {
 
   it("쓰지 않는 시세는 확인 뒤 삭제한다", async () => {
     renderPage();
-    const row = await problemRow(unusedMarket.message);
+    const row = await problemRow(unusedBasicMaterial.message);
 
     fireEvent.click(within(row).getByRole("button", { name: "시세 삭제" }));
     const dialog = await screen.findByRole("dialog", {
@@ -245,7 +245,7 @@ describe("CatalogCheckPage", () => {
     fireEvent.click(within(dialog).getByRole("button", { name: "삭제" }));
 
     expect(await screen.findByText("삭제되었습니다.")).toBeInTheDocument();
-    expect(api.deleteMarkets).toHaveBeenCalledWith({ ids: [4] });
+    expect(api.deleteBasicMaterials).toHaveBeenCalledWith({ ids: [4] });
   });
 
   it("물품 수정은 그 물품의 모달을 열고, 새 재료 시세를 먼저 추가한 뒤 물품을 저장한다", async () => {
@@ -269,11 +269,11 @@ describe("CatalogCheckPage", () => {
         "새 시세 1개와 함께 수정했습니다. 이 물품을 재료로 쓰는 물품의 결과도 다시 계산했습니다."
       )
     ).toBeInTheDocument();
-    expect(api.updateMarkets).toHaveBeenCalledWith([
+    expect(api.updateBasicMaterials).toHaveBeenCalledWith([
       { name: "원목", price: 300 },
     ]);
     expect(api.updateProduct).toHaveBeenCalledWith(chair);
-    expect(api.updateMarkets.mock.invocationCallOrder[0]).toBeLessThan(
+    expect(api.updateBasicMaterials.mock.invocationCallOrder[0]).toBeLessThan(
       api.updateProduct.mock.invocationCallOrder[0]
     );
   });
@@ -282,9 +282,9 @@ describe("CatalogCheckPage", () => {
     // 서버 흉내: 시세 추가·삭제를 기억하고, 점검과 물품 저장이 그 상태를 따른다
     const silver = { id: 6, name: "은", price: 100, usedBy: [] };
     const unusedSilver = createProblem({
-      ...unusedMarket,
+      ...unusedBasicMaterial,
       material: "은",
-      marketId: 6,
+      basicMaterialId: 6,
       message: "어떤 물품도 쓰지 않는 시세입니다. (은)",
     });
     let hasSilver = false;
@@ -293,16 +293,16 @@ describe("CatalogCheckPage", () => {
       return hasSilver
         ? {
             ...check,
-            markets: [...check.markets, silver],
+            basicMaterials: [...check.basicMaterials, silver],
             problems: [...check.problems, unusedSilver],
           }
         : check;
     });
-    api.updateMarkets.mockImplementation(async () => {
+    api.updateBasicMaterials.mockImplementation(async () => {
       hasSilver = true;
       return [];
     });
-    api.deleteMarkets.mockImplementation(async () => {
+    api.deleteBasicMaterials.mockImplementation(async () => {
       hasSilver = false;
       return { deletedIds: [6] };
     });
@@ -357,7 +357,7 @@ describe("CatalogCheckPage", () => {
     });
     fireEvent.click(within(alert).getByRole("button", { name: "확인" }));
     fireEvent.click(within(first).getByRole("button", { name: "취소" }));
-    expect(api.updateMarkets).toHaveBeenCalledTimes(1);
+    expect(api.updateBasicMaterials).toHaveBeenCalledTimes(1);
 
     // 2) 남은 은은 쓰지 않는 시세로 보이고, 같은 화면에서 지운다
     const unusedRow = await problemRow(unusedSilver.message);
@@ -382,8 +382,8 @@ describe("CatalogCheckPage", () => {
         "새 시세 1개와 함께 수정했습니다. 이 물품을 재료로 쓰는 물품의 결과도 다시 계산했습니다."
       )
     ).toBeInTheDocument();
-    expect(api.updateMarkets).toHaveBeenCalledTimes(2);
-    expect(api.updateMarkets).toHaveBeenLastCalledWith([
+    expect(api.updateBasicMaterials).toHaveBeenCalledTimes(2);
+    expect(api.updateBasicMaterials).toHaveBeenLastCalledWith([
       { name: "은", price: 100 },
     ]);
   });
@@ -391,7 +391,7 @@ describe("CatalogCheckPage", () => {
   it("새 시세 추가가 실패하면 점검을 다시 받아, 그사이 생긴 시세로 다시 저장할 수 있다", async () => {
     // 다른 탭에서 원목 시세를 먼저 추가했지만 이 화면의 점검 정보는 아직 낡았다
     let hasWood = false;
-    api.updateMarkets.mockImplementation(async () => {
+    api.updateBasicMaterials.mockImplementation(async () => {
       hasWood = true;
       throw new MyHomeError({ message: "이미 존재하는 시세 이름입니다." });
     });
@@ -406,8 +406,8 @@ describe("CatalogCheckPage", () => {
       return hasWood
         ? {
             ...check,
-            markets: [
-              ...check.markets,
+            basicMaterials: [
+              ...check.basicMaterials,
               { id: 5, name: "원목", price: 300, usedBy: ["나무 의자"] },
             ],
           }
@@ -443,7 +443,7 @@ describe("CatalogCheckPage", () => {
         "수정했습니다. 이 물품을 재료로 쓰는 물품의 결과도 다시 계산했습니다."
       )
     ).toBeInTheDocument();
-    expect(api.updateMarkets).toHaveBeenCalledTimes(1);
+    expect(api.updateBasicMaterials).toHaveBeenCalledTimes(1);
     expect(api.updateProduct).toHaveBeenCalledWith(chair);
   });
 

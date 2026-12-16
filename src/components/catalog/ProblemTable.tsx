@@ -17,8 +17,8 @@ interface ProblemRow {
 function toRows(problems: readonly CatalogProblem[]): ProblemRow[] {
   const seen = new Map<string, number>();
   return problems.map((problem) => {
-    const { code, productId, material, marketId, related } = problem;
-    const base = `${code}:${productId}:${material}:${marketId}:${related.join("/")}`;
+    const { code, productId, material, basicMaterialId, related } = problem;
+    const base = `${code}:${productId}:${material}:${basicMaterialId}:${related.join("/")}`;
     const count = seen.get(base) ?? 0;
     seen.set(base, count + 1);
     return { key: count === 0 ? base : `${base}#${count}`, problem };

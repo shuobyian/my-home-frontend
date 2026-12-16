@@ -10,13 +10,13 @@ import { MemoryRouter, Route, Routes, useLocation } from "react-router";
 
 // 화면 코드는 apis/를 직접 가져오지 않으므로(레이어 규칙) 모듈 경로로만 모킹한다
 const api = vi.hoisted(() => ({
-  fetchMarkets: vi.fn(),
+  fetchBasicMaterials: vi.fn(),
   fetchInventory: vi.fn(),
   updateInventory: vi.fn(),
 }));
-vi.mock("@/apis/market", async (importOriginal) => ({
+vi.mock("@/apis/basicMaterial", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  fetchMarkets: () => api.fetchMarkets(),
+  fetchBasicMaterials: () => api.fetchBasicMaterials(),
 }));
 vi.mock("@/apis/inventory", () => ({
   fetchInventory: () => api.fetchInventory(),
@@ -53,13 +53,13 @@ const saveButton = () => screen.getByRole("button", { name: "저장하기" });
 
 beforeEach(() => {
   clearAuthSession();
-  api.fetchMarkets.mockResolvedValue([
+  api.fetchBasicMaterials.mockResolvedValue([
     { id: 1, name: "원목", price: 500 },
     { id: 2, name: "못", price: 10 },
     { id: 3, name: "천", price: 70 },
   ]);
   api.fetchInventory.mockResolvedValue([
-    { marketId: 1, name: "원목", count: 3 },
+    { basicMaterialId: 1, name: "원목", count: 3 },
   ]);
 });
 
@@ -76,8 +76,8 @@ describe("InventoryPage", () => {
   it("저장된 보유 개수를 채우고, 저장된 값과 달라진 재료만 저장한다", async () => {
     saveAuthSession(createSession({}, { id: 7, isAdmin: false }));
     api.updateInventory.mockResolvedValue([
-      { marketId: 1, name: "원목", count: 3 },
-      { marketId: 2, name: "못", count: 120 },
+      { basicMaterialId: 1, name: "원목", count: 3 },
+      { basicMaterialId: 2, name: "못", count: 120 },
     ]);
     renderPage();
 
@@ -92,7 +92,7 @@ describe("InventoryPage", () => {
 
     expect(await screen.findByText("보유 재료를 저장했습니다.")).toBeVisible();
     expect(api.updateInventory).toHaveBeenCalledWith([
-      { marketId: 2, count: 120 },
+      { basicMaterialId: 2, count: 120 },
     ]);
     // 저장된 값과 같아졌으므로 다시 바꾸기 전까지 저장하지 않는다
     await waitFor(() => expect(saveButton()).toBeDisabled());
@@ -118,8 +118,8 @@ describe("InventoryPage", () => {
 
     await waitFor(() =>
       expect(api.updateInventory).toHaveBeenCalledWith([
-        { marketId: 1, count: 0 },
-        { marketId: 2, count: 9 },
+        { basicMaterialId: 1, count: 0 },
+        { basicMaterialId: 2, count: 9 },
       ])
     );
   });
@@ -145,8 +145,8 @@ describe("InventoryPage", () => {
 
     await waitFor(() =>
       expect(api.updateInventory).toHaveBeenCalledWith([
-        { marketId: 2, count: 120 },
-        { marketId: 3, count: 4 },
+        { basicMaterialId: 2, count: 120 },
+        { basicMaterialId: 3, count: 4 },
       ])
     );
   });
@@ -176,15 +176,15 @@ describe("InventoryPage", () => {
 
     await waitFor(() =>
       expect(api.updateInventory).toHaveBeenCalledWith([
-        { marketId: 1, count: 0 },
-        { marketId: 2, count: 198 },
+        { basicMaterialId: 1, count: 0 },
+        { basicMaterialId: 2, count: 198 },
       ])
     );
   });
 
   it("재료 카드를 서버 시세의 분류별로 묶어 보여 준다", async () => {
     saveAuthSession(createSession({}, { isAdmin: false }));
-    api.fetchMarkets.mockResolvedValue([
+    api.fetchBasicMaterials.mockResolvedValue([
       { id: 1, name: "원목", price: 500, group: "ETC" },
       { id: 44, name: "철", price: 7000, group: "MINERAL" },
       { id: 1001, name: "밀", price: 1010, group: "CROP" },

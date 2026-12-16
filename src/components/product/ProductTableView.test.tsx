@@ -8,7 +8,7 @@ import { ComponentProps } from "react";
 
 const chair = createProduct({ id: 1, name: "의자" });
 const names: CatalogNames = {
-  markets: new Set(["원목"]),
+  basicMaterials: new Set(["원목"]),
   products: new Set(["의자"]),
 };
 
@@ -55,7 +55,7 @@ describe("ProductTableView", () => {
   it("모달에 시세·물품 이름을 넘기고, 수정하면 새 시세와 함께 onEdit을 부른다", async () => {
     const { onEdit } = renderTable({
       catalogNames: names,
-      requireNewMarketPrices: true,
+      requireNewBasicMaterialPrices: true,
     });
 
     fireEvent.click(screen.getByText("의자"));

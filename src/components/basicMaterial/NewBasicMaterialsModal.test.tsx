@@ -5,15 +5,17 @@ import {
   screen,
   waitFor,
 } from "@testing-library/react";
-import { NewMarketsModal } from "@/components/market/NewMarketsModal";
-import { NewMarket } from "@/types/market";
+import { NewBasicMaterialsModal } from "@/components/basicMaterial/NewBasicMaterialsModal";
+import { NewBasicMaterial } from "@/types/basicMaterial";
 import { UIProvider } from "@/ui";
 
-function renderModal(onSubmit: (markets: NewMarket[]) => Promise<void>) {
+function renderModal(
+  onSubmit: (basicMaterials: NewBasicMaterial[]) => Promise<void>
+) {
   const onClose = vi.fn();
   render(
     <UIProvider>
-      <NewMarketsModal
+      <NewBasicMaterialsModal
         names={["은", "금"]}
         usedBy={{ 은: ["반지", "목걸이"] }}
         existingNames={new Set(["원목"])}
@@ -30,7 +32,7 @@ const change = (label: string, value: string) =>
 const submit = () =>
   fireEvent.click(screen.getByRole("button", { name: "추가" }));
 
-describe("NewMarketsModal", () => {
+describe("NewBasicMaterialsModal", () => {
   it("이름을 미리 채우고 쓰는 물품을 함께 보여 준다", () => {
     renderModal(() => Promise.resolve());
 

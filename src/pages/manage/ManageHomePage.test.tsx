@@ -10,7 +10,7 @@ import { MyHomeError } from "@/apis/errors";
 import { readJSON, removeItem, STORAGE_KEY, writeJSON } from "@/lib/storage";
 import { ManageHomePage } from "@/pages/manage/ManageHomePage";
 import { createProduct } from "@/test/fixtures";
-import { Market } from "@/types/market";
+import { BasicMaterial } from "@/types/basicMaterial";
 import { Product } from "@/types/product";
 import { UIProvider } from "@/ui";
 
@@ -18,21 +18,21 @@ import { UIProvider } from "@/ui";
 const api = vi.hoisted(() => ({
   fetchAllProducts: vi.fn(),
   createProducts: vi.fn(),
-  fetchMarkets: vi.fn(),
-  updateMarkets: vi.fn(),
+  fetchBasicMaterials: vi.fn(),
+  updateBasicMaterials: vi.fn(),
 }));
 vi.mock("@/apis/product", async (importOriginal) => ({
   ...(await importOriginal<object>()),
   fetchAllProducts: () => api.fetchAllProducts(),
   createProducts: (body: unknown) => api.createProducts(body),
 }));
-vi.mock("@/apis/market", async (importOriginal) => ({
+vi.mock("@/apis/basicMaterial", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  fetchMarkets: () => api.fetchMarkets(),
-  updateMarkets: (body: unknown) => api.updateMarkets(body),
+  fetchBasicMaterials: () => api.fetchBasicMaterials(),
+  updateBasicMaterials: (body: unknown) => api.updateBasicMaterials(body),
 }));
 
-const wood: Market = { id: 1, name: "원목", price: 500 };
+const wood: BasicMaterial = { id: 1, name: "원목", price: 500 };
 // 서버에 있는 물품
 const chair = createProduct({ id: 1, name: "나무 의자" });
 // 서버에 없는 새 물품(서버의 나무 의자를 하위재료로 쓴다)
@@ -83,8 +83,8 @@ beforeEach(() => {
   // 처음 실행(올린 이름 기록 없음)은 따로 본다
   writeJSON(STORAGE_KEY.PRODUCT_KNOWN_NAMES, []);
   api.fetchAllProducts.mockResolvedValue([chair]);
-  api.fetchMarkets.mockResolvedValue([wood]);
-  api.updateMarkets.mockResolvedValue([]);
+  api.fetchBasicMaterials.mockResolvedValue([wood]);
+  api.updateBasicMaterials.mockResolvedValue([]);
   api.createProducts.mockImplementation(
     async ({ products }: { products: Omit<Product, "id">[] }) =>
       products.map((product, index) => ({ id: 10 + index, ...product }))
@@ -208,7 +208,7 @@ describe("ManageHomePage", () => {
     ).toHaveAttribute("title", "은: 시세에 없는 새 재료입니다.");
     expect(saveButton()).toBeDisabled();
 
-    api.fetchMarkets.mockResolvedValue([
+    api.fetchBasicMaterials.mockResolvedValue([
       wood,
       { id: 2, name: "은", price: 300 },
     ]);
@@ -223,7 +223,7 @@ describe("ManageHomePage", () => {
     expect(
       await screen.findByText("시세 1개를 추가했습니다.")
     ).toBeInTheDocument();
-    expect(api.updateMarkets).toHaveBeenCalledWith([
+    expect(api.updateBasicMaterials).toHaveBeenCalledWith([
       { name: "은", price: 300 },
     ]);
     await waitFor(() => expect(saveButton()).toBeEnabled());
@@ -440,7 +440,9 @@ describe("ManageHomePage", () => {
   });
 
   it("서버 목록을 받지 못하면 저장할 수 없다고 알리고 편집은 계속할 수 있다", async () => {
-    api.fetchMarkets.mockRejectedValue(new MyHomeError({ message: "실패" }));
+    api.fetchBasicMaterials.mockRejectedValue(
+      new MyHomeError({ message: "실패" })
+    );
     writeJSON(STORAGE_KEY.PRODUCT, [chair, table]);
     renderPage();
 

@@ -3,7 +3,7 @@ import {
   catalogKeys,
   experienceKeys,
   inventoryKeys,
-  marketKeys,
+  basicMaterialKeys,
   productKeys,
   resultKeys,
 } from "@/queries/keys";
@@ -14,7 +14,7 @@ import { useQueryClient } from "@tanstack/react-query";
 // 보유 재료도 시세 이름을 따라가고 지운 시세는 빠지므로 함께 다시 받는다.
 export const CATALOG_QUERY_KEYS = [
   productKeys.all,
-  marketKeys.all,
+  basicMaterialKeys.all,
   resultKeys.all,
   calculatorKeys.all,
   catalogKeys.all,

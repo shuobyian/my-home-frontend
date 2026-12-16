@@ -8,13 +8,13 @@ import { Product, ProductMaterial } from "@/types/product";
 
 // 재료 이름을 맞춰 볼 시세 이름과 물품 이름
 export interface CatalogNames {
-  markets: ReadonlySet<string>;
+  basicMaterials: ReadonlySet<string>;
   products: ReadonlySet<string>;
 }
 
 export function toCatalogNames(check: CatalogCheck): CatalogNames {
   return {
-    markets: new Set(check.markets.map(({ name }) => name)),
+    basicMaterials: new Set(check.basicMaterials.map(({ name }) => name)),
     products: new Set(check.products.map(({ name }) => name)),
   };
 }
@@ -31,7 +31,7 @@ export type MaterialRef =
   // 하위재료 O인데 물품이 없다
   | "unknown-product"
   // 하위재료 O인데 시세에만 있다
-  | "market-as-sub"
+  | "basicMaterial-as-sub"
   // 하위재료 O로 자기 자신을 가리킨다
   | "self"
   // 최하위재료로 시세를 가리키지만 같은 이름의 물품도 있다
@@ -46,15 +46,15 @@ export function classifyMaterial(
 ): MaterialRef | undefined {
   const target = name?.trim();
   if (!target || basic === undefined) return undefined;
-  const isMarket = names.markets.has(target);
+  const isBasicMaterial = names.basicMaterials.has(target);
   const isProduct = names.products.has(target);
   if (basic) {
-    if (isMarket) return isProduct ? "ambiguous" : "ok";
+    if (isBasicMaterial) return isProduct ? "ambiguous" : "ok";
     return isProduct ? "product-as-basic" : "missing-market";
   }
   if (target === selfName?.trim()) return "self";
   if (isProduct) return "ok";
-  return isMarket ? "market-as-sub" : "unknown-product";
+  return isBasicMaterial ? "basicMaterial-as-sub" : "unknown-product";
 }
 
 // 손봐야 하거나 확인할 참조("ok"가 아닌 것)
@@ -64,7 +64,7 @@ export const MATERIAL_REF_TEXT: Record<MaterialRefIssue, string> = {
   "missing-market": "시세에 없는 새 재료입니다.",
   "product-as-basic": "물품 이름입니다. '하위재료 O'로 바꾸세요.",
   "unknown-product": "없는 물품입니다.",
-  "market-as-sub": "시세 재료 이름입니다. '최하위재료'로 바꾸세요.",
+  "basicMaterial-as-sub": "시세 재료 이름입니다. '최하위재료'로 바꾸세요.",
   self: "자기 자신을 재료로 쓸 수 없습니다.",
   ambiguous:
     "같은 이름의 물품도 있습니다. 물품을 재료로 쓰려면 '하위재료 O'로 바꾸세요.",
@@ -74,7 +74,7 @@ export const MATERIAL_REF_TEXT: Record<MaterialRefIssue, string> = {
 export const BLOCKING_REFS: readonly MaterialRefIssue[] = [
   "product-as-basic",
   "unknown-product",
-  "market-as-sub",
+  "basicMaterial-as-sub",
   "self",
 ];
 
@@ -90,10 +90,10 @@ export function inferBasic(
 ): boolean | undefined {
   const target = name?.trim();
   if (!target) return undefined;
-  const isMarket = names.markets.has(target);
+  const isBasicMaterial = names.basicMaterials.has(target);
   const isProduct = names.products.has(target);
-  if (isProduct && !isMarket) return false;
-  if (isMarket && !isProduct) return true;
+  if (isProduct && !isBasicMaterial) return false;
+  if (isBasicMaterial && !isProduct) return true;
   return undefined;
 }
 
@@ -149,7 +149,7 @@ export function statusByProductId(
 
 export interface UploadProblems {
   // 시세에 없는 최하위재료와 그것을 쓰는 업로드 물품(처음 나온 순서)
-  missingMarkets: { name: string; usedBy: string[] }[];
+  missingBasicMaterials: { name: string; usedBy: string[] }[];
   // 서버가 거절할 참조(BLOCKING_REFS)
   rowProblems: { product: string; material: string; ref: MaterialRefIssue }[];
   // 업로드 안에서 두 번 이상 나온 물품 이름(처음 나온 순서). 서버가 업로드 전체를 거절한다
@@ -162,7 +162,7 @@ export function findUploadProblems(
   rows: readonly Pick<Product, "name" | "materials">[],
   names: CatalogNames
 ): UploadProblems {
-  const usedByMarket = new Map<string, string[]>();
+  const usedByBasicMaterial = new Map<string, string[]>();
   const rowProblems: UploadProblems["rowProblems"] = [];
   const seenProblems = new Set<string>();
   const seenNames = new Set<string>();
@@ -176,9 +176,9 @@ export function findUploadProblems(
       const ref = classifyMaterial(material, names, product);
       const materialName = material.name.trim();
       if (ref === "missing-market") {
-        const usedBy = usedByMarket.get(materialName) ?? [];
+        const usedBy = usedByBasicMaterial.get(materialName) ?? [];
         if (!usedBy.includes(product)) usedBy.push(product);
-        usedByMarket.set(materialName, usedBy);
+        usedByBasicMaterial.set(materialName, usedBy);
       } else if (isBlockingRef(ref)) {
         // 같은 물품에 같은 재료 줄이 둘이어도 한 번만 알린다
         const key = JSON.stringify([product, materialName, ref]);
@@ -190,7 +190,7 @@ export function findUploadProblems(
   });
 
   return {
-    missingMarkets: [...usedByMarket].map(([name, usedBy]) => ({
+    missingBasicMaterials: [...usedByBasicMaterial].map(([name, usedBy]) => ({
       name,
       usedBy,
     })),
@@ -201,7 +201,7 @@ export function findUploadProblems(
 
 // 업로드할 물품 이름별 문제 문구(Raw 표의 상태 칸에 쓴다)
 export function uploadMessagesByProduct({
-  missingMarkets,
+  missingBasicMaterials,
   rowProblems,
   duplicates,
 }: UploadProblems): Map<string, string[]> {
@@ -212,7 +212,7 @@ export function uploadMessagesByProduct({
   duplicates.forEach((product) =>
     add(product, "같은 이름의 새 물품이 여러 번 있습니다.")
   );
-  missingMarkets.forEach(({ name, usedBy }) =>
+  missingBasicMaterials.forEach(({ name, usedBy }) =>
     usedBy.forEach((product) =>
       add(product, `${name}: ${MATERIAL_REF_TEXT["missing-market"]}`)
     )

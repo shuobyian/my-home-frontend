@@ -112,11 +112,11 @@ describe("AuthPage", () => {
     saveAuthSession(createSession());
     renderAuth({
       pathname: "/login",
-      state: { from: "/free/result", fromState: { markets: [1] } },
+      state: { from: "/free/result", fromState: { basicMaterials: [1] } },
     });
 
     expect(await screen.findByTestId("result-state")).toHaveTextContent(
-      '{"markets":[1]}'
+      '{"basicMaterials":[1]}'
     );
   });
 

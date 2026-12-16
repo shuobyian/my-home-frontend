@@ -67,7 +67,7 @@ export function createProblem(
     productId: 1,
     productName: "나무 의자",
     material: "원목",
-    marketId: null,
+    basicMaterialId: null,
     related: [],
     hint: "새 재료라면 시세를 추가하고, 오타라면 레시피를 고치세요.",
     message: "시세 정보가 없는 재료가 있습니다. (나무 의자: 원목)",
@@ -82,7 +82,9 @@ export function createCatalogCheck(
 ): CatalogCheck {
   const {
     products = [{ id: 1, name: "나무 의자", status: "ok", resultId: 1 }],
-    markets = [{ id: 1, name: "원목", price: 500, usedBy: ["나무 의자"] }],
+    basicMaterials = [
+      { id: 1, name: "원목", price: 500, usedBy: ["나무 의자"] },
+    ],
     problems = [],
   } = overrides;
   const count = (severity: CatalogProblem["severity"]) =>
@@ -90,14 +92,14 @@ export function createCatalogCheck(
   return {
     summary: {
       products: products.length,
-      markets: markets.length,
+      basicMaterials: basicMaterials.length,
       results: products.filter(({ resultId }) => resultId !== null).length,
       errors: count("error"),
       warnings: count("warning"),
       infos: count("info"),
     },
     products,
-    markets,
+    basicMaterials,
     problems,
     ...overrides,
   };

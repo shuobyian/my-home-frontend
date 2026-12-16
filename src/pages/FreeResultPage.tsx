@@ -5,7 +5,7 @@ import { useAddToCart } from "@/components/cart/useAddToCart";
 import { Panel } from "@/components/common/Panel";
 import { SearchBar } from "@/components/common/SearchBar";
 import { ResultCards } from "@/components/result/ResultCards";
-import { parseMarketList } from "@/domain/market";
+import { parseBasicMaterialList } from "@/domain/basicMaterial";
 import { parseResultList } from "@/domain/result";
 import { readJSON, STORAGE_KEY, writeJSON } from "@/lib/storage";
 import { useOwnedCounts } from "@/pages/useOwnedCounts";
@@ -22,15 +22,15 @@ export function FreeResultPage() {
 
   // 시세 입력 화면이 넘긴 시세. 주소로 직접 들어왔거나 형식이 맞지 않으면 입력 화면으로 돌려보낸다.
   const { state }: { state: unknown } = useLocation();
-  const markets = parseMarketList(
-    typeof state === "object" && state !== null && "markets" in state
-      ? state.markets
+  const basicMaterials = parseBasicMaterialList(
+    typeof state === "object" && state !== null && "basicMaterials" in state
+      ? state.basicMaterials
       : undefined
   );
 
   const { isLoading, isError, error, data } = useCalculateResultsQuery(
-    { markets: markets ?? [] },
-    { enabled: !!markets }
+    { basicMaterials: basicMaterials ?? [] },
+    { enabled: !!basicMaterials }
   );
 
   // 브라우저에 저장해 둔 결과. 기본은 새로 계산한 결과를 보여 주고, 저장본은 명시적으로 연다.
@@ -56,7 +56,7 @@ export function FreeResultPage() {
     toast.success("현재 결과를 브라우저에 저장했습니다.");
   };
 
-  if (!markets) return <Navigate to={ROUTES.FREE} replace />;
+  if (!basicMaterials) return <Navigate to={ROUTES.FREE} replace />;
 
   return (
     <Stack vertical>

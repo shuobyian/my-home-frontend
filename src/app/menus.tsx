@@ -47,7 +47,11 @@ export const ADMIN_MENU: readonly MenuItem[] = [
     end: true,
   },
   { label: "물품 리스트", to: ROUTES.MANAGE_PRODUCT, icon: <BoxIcon /> },
-  { label: "시세 리스트", to: ROUTES.MANAGE_MARKET, icon: <TrendingUpIcon /> },
+  {
+    label: "기초 재료 관리",
+    to: ROUTES.MANAGE_BASIC_MATERIAL,
+    icon: <TrendingUpIcon />,
+  },
   { label: "데이터 점검", to: ROUTES.MANAGE_CHECK, icon: <WarningIcon /> },
   { label: "회원 인증", to: ROUTES.MANAGE_MEMBER, icon: <UserCheckIcon /> },
   { label: "활동 로그", to: ROUTES.MANAGE_LOG, icon: <HistoryIcon /> },

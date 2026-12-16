@@ -5,7 +5,7 @@ import { MaterialName } from "@/components/common/MaterialName";
 import { styles } from "@/components/inventory/InventoryForm.styles";
 import { MUNG_UNIT } from "@/domain/result";
 import { InventoryItem, InventoryUpdateItem } from "@/types/inventory";
-import { Market } from "@/types/market";
+import { BasicMaterial } from "@/types/basicMaterial";
 import {
   Button,
   Empty,
@@ -20,7 +20,7 @@ import { useId, useMemo, useState } from "react";
 
 interface InventoryFormProps {
   // 기초 재료 목록(시세)
-  markets: Market[];
+  basicMaterials: BasicMaterial[];
   // 저장된 보유 재료. 저장에 성공해 바뀌면 입력한 값과 같아져 저장 버튼이 다시 꺼진다
   inventory: InventoryItem[];
   submitting?: boolean;
@@ -32,13 +32,16 @@ interface InventoryFormProps {
 // 검색으로 좁혀도 입력한 값은 그대로 둔다.
 // 일괄 입력은 붙여 넣은 글로 입력칸만 채우고, 저장은 저장하기로 한 번에 한다
 export function InventoryForm({
-  markets,
+  basicMaterials,
   inventory,
   submitting,
   onSubmit,
 }: InventoryFormProps) {
   const saved = useMemo(
-    () => new Map(inventory.map(({ marketId, count }) => [marketId, count])),
+    () =>
+      new Map(
+        inventory.map(({ basicMaterialId, count }) => [basicMaterialId, count])
+      ),
     [inventory]
   );
   // 입력한 값(시세 id → 개수, 비운 칸은 null). 손대지 않은 재료는 저장된 값을 보여 준다
@@ -49,28 +52,33 @@ export function InventoryForm({
   const [bulkOpen, setBulkOpen] = useState(false);
   const formId = useId();
 
-  const valueOf = (marketId: number, from = edits) =>
-    from.has(marketId) ? from.get(marketId) : saved.get(marketId);
+  const valueOf = (basicMaterialId: number, from = edits) =>
+    from.has(basicMaterialId)
+      ? from.get(basicMaterialId)
+      : saved.get(basicMaterialId);
   // −/+ 버튼: 1뭉씩 더하고 뺀다. 0 밑으로는 내려가지 않는다.
   // 빠르게 여러 번 눌러도 빠지지 않게 직전 입력값(prev)에서 센다
-  const stepBy = (marketId: number, delta: number) =>
+  const stepBy = (basicMaterialId: number, delta: number) =>
     setEdits((prev) =>
       new Map(prev).set(
-        marketId,
-        Math.max(0, Math.round(valueOf(marketId, prev) ?? 0) + delta)
+        basicMaterialId,
+        Math.max(0, Math.round(valueOf(basicMaterialId, prev) ?? 0) + delta)
       )
     );
-  const changes = markets
+  const changes = basicMaterials
     .filter(({ id }) => edits.has(id))
     // Enter로 바로 제출하면 입력칸이 값을 다듬기 전이라 여기서도 0 이상의 정수로 맞춘다
     .map(({ id }) => ({
-      marketId: id,
+      basicMaterialId: id,
       count: Math.max(0, Math.round(edits.get(id) ?? 0)),
     }))
-    .filter(({ marketId, count }) => count !== (saved.get(marketId) ?? 0));
+    .filter(
+      ({ basicMaterialId, count }) =>
+        count !== (saved.get(basicMaterialId) ?? 0)
+    );
   const rows = query
-    ? markets.filter(({ name }) => name.includes(query))
-    : markets;
+    ? basicMaterials.filter(({ name }) => name.includes(query))
+    : basicMaterials;
 
   return (
     <Stack vertical>
@@ -109,19 +117,19 @@ export function InventoryForm({
           <MaterialGroups
             items={rows}
             getKey={({ id }) => id}
-            renderItem={(market) => (
+            renderItem={(basicMaterial) => (
               <>
-                <MaterialName name={market.name}>
-                  <Text strong>{market.name}</Text>
+                <MaterialName name={basicMaterial.name}>
+                  <Text strong>{basicMaterial.name}</Text>
                 </MaterialName>
-                <Field label={`${market.name} 보유 개수`} hideLabel>
+                <Field label={`${basicMaterial.name} 보유 개수`} hideLabel>
                   <div css={styles.stepper}>
                     <Button
                       icon={<MinusIcon />}
-                      aria-label={`${market.name} 1뭉 빼기`}
+                      aria-label={`${basicMaterial.name} 1뭉 빼기`}
                       title={`1뭉(${MUNG_UNIT}개) 빼기`}
-                      disabled={(valueOf(market.id) ?? 0) <= 0}
-                      onClick={() => stepBy(market.id, -MUNG_UNIT)}
+                      disabled={(valueOf(basicMaterial.id) ?? 0) <= 0}
+                      onClick={() => stepBy(basicMaterial.id, -MUNG_UNIT)}
                     />
                     <NumberInput
                       style={{ flex: 1, minWidth: 0 }}
@@ -129,16 +137,18 @@ export function InventoryForm({
                       min={0}
                       precision={0}
                       placeholder='0'
-                      value={valueOf(market.id) ?? null}
+                      value={valueOf(basicMaterial.id) ?? null}
                       onChange={(count) =>
-                        setEdits((prev) => new Map(prev).set(market.id, count))
+                        setEdits((prev) =>
+                          new Map(prev).set(basicMaterial.id, count)
+                        )
                       }
                     />
                     <Button
                       icon={<PlusIcon />}
-                      aria-label={`${market.name} 1뭉 더하기`}
+                      aria-label={`${basicMaterial.name} 1뭉 더하기`}
                       title={`1뭉(${MUNG_UNIT}개) 더하기`}
-                      onClick={() => stepBy(market.id, MUNG_UNIT)}
+                      onClick={() => stepBy(basicMaterial.id, MUNG_UNIT)}
                     />
                   </div>
                 </Field>
@@ -149,7 +159,7 @@ export function InventoryForm({
       </form>
       {bulkOpen && (
         <InventoryBulkModal
-          markets={markets}
+          basicMaterials={basicMaterials}
           onApply={(counts) =>
             setEdits((prev) => new Map([...prev, ...counts]))
           }

@@ -9,8 +9,8 @@ import {
 describe("inventory", () => {
   it("보유 재료를 재료 이름별 개수로 바꾼다", () => {
     const owned = toOwnedCounts([
-      { marketId: 1, name: "원목", count: 3 },
-      { marketId: 2, name: "못", count: 120 },
+      { basicMaterialId: 1, name: "원목", count: 3 },
+      { basicMaterialId: 2, name: "못", count: 120 },
     ]);
 
     expect(owned.get("원목")).toBe(3);
@@ -54,7 +54,7 @@ describe("inventory", () => {
   });
 
   describe("parseInventoryText", () => {
-    const markets = [
+    const basicMaterials = [
       { id: 1, name: "원목", price: 500 },
       { id: 2, name: "못", price: 10 },
       { id: 3, name: "고급 천", price: 70 },
@@ -63,7 +63,7 @@ describe("inventory", () => {
     it("한 줄에 하나씩 적은 재료명과 개수를 시세 id별로 읽는다", () => {
       const text = "원목 3\n못\t1,200\r\n\n 고급 천, 4개 \n";
 
-      expect(parseInventoryText(text, markets)).toEqual({
+      expect(parseInventoryText(text, basicMaterials)).toEqual({
         counts: new Map([
           [1, 3],
           [2, 1200],
@@ -75,7 +75,7 @@ describe("inventory", () => {
 
     it("형식이 틀리거나 시세에 없는 재료의 줄은 건너뛰고 알려 준다", () => {
       const text = "재료\t보유 개수\n원목\n철 5\n못 0\n원목 7";
-      const { counts, skipped } = parseInventoryText(text, markets);
+      const { counts, skipped } = parseInventoryText(text, basicMaterials);
 
       // 같은 재료는 마지막 줄을 쓰고, 0개도 그대로 읽는다
       expect(counts).toEqual(

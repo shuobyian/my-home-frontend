@@ -31,9 +31,9 @@ vi.mock("@/apis/experience", async (importOriginal) => ({
     { id: 90, level: 90, amount: 9500000 },
   ],
 }));
-vi.mock("@/apis/market", async (importOriginal) => ({
+vi.mock("@/apis/basicMaterial", async (importOriginal) => ({
   ...(await importOriginal<object>()),
-  fetchMarkets: async () => [{ id: 1, name: "원목", price: 500 }],
+  fetchBasicMaterials: async () => [{ id: 1, name: "원목", price: 500 }],
 }));
 vi.mock("@/apis/product", async (importOriginal) => ({
   ...(await importOriginal<object>()),

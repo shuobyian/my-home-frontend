@@ -1,10 +1,10 @@
 import { styles } from "@/components/common/MaterialGroups.styles";
 import { groupMaterials } from "@/domain/materialGroup";
-import { MarketGroup } from "@/types/enums";
+import { BasicMaterialGroup } from "@/types/enums";
 import { Title } from "@/ui";
 import { Key, ReactNode } from "react";
 
-interface MaterialGroupsProps<T extends { group?: MarketGroup }> {
+interface MaterialGroupsProps<T extends { group?: BasicMaterialGroup }> {
   // group으로 묶음을 찾는다. 묶음 안은 받은 순서대로 보인다
   items: readonly T[];
   getKey: (item: T) => Key;
@@ -12,7 +12,7 @@ interface MaterialGroupsProps<T extends { group?: MarketGroup }> {
 }
 
 // 재료 카드를 얻는 곳별 묶음(세로 열)으로 나눠 보여 준다. 묶음마다 제목을 달고 접근 이름으로도 쓴다
-export function MaterialGroups<T extends { group?: MarketGroup }>({
+export function MaterialGroups<T extends { group?: BasicMaterialGroup }>({
   items,
   getKey,
   renderItem,

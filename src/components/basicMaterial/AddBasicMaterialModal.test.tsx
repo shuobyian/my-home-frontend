@@ -1,14 +1,16 @@
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { AddMarketModal } from "@/components/market/AddMarketModal";
-import { MarketGroupType } from "@/types/enums";
-import { MarketUpdateItem } from "@/types/market";
+import { AddBasicMaterialModal } from "@/components/basicMaterial/AddBasicMaterialModal";
+import { BasicMaterialGroupType } from "@/types/enums";
+import { BasicMaterialUpdateItem } from "@/types/basicMaterial";
 import { UIProvider } from "@/ui";
 
-function renderModal(onSubmit: (market: MarketUpdateItem) => Promise<void>) {
+function renderModal(
+  onSubmit: (basicMaterial: BasicMaterialUpdateItem) => Promise<void>
+) {
   const onClose = vi.fn();
   render(
     <UIProvider>
-      <AddMarketModal
+      <AddBasicMaterialModal
         existingNames={new Set(["원목"])}
         onSubmit={onSubmit}
         onClose={onClose}
@@ -23,11 +25,13 @@ const change = (label: string, value: string) =>
 const submit = () =>
   fireEvent.click(screen.getByRole("button", { name: "추가" }));
 
-describe("AddMarketModal", () => {
+describe("AddBasicMaterialModal", () => {
   it("빈 이름·시세 누락·이미 있는 이름을 알리고 제출하지 않는다", async () => {
     const onSubmit = vi.fn(() => Promise.resolve());
     renderModal(onSubmit);
-    expect(screen.getByLabelText("분류")).toHaveValue(MarketGroupType.ETC);
+    expect(screen.getByLabelText("분류")).toHaveValue(
+      BasicMaterialGroupType.ETC
+    );
 
     submit();
 
@@ -54,14 +58,14 @@ describe("AddMarketModal", () => {
 
     change("이름", " 은 ");
     change("시세", "50");
-    change("분류", MarketGroupType.MINERAL);
+    change("분류", BasicMaterialGroupType.MINERAL);
     submit();
 
     await waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
     expect(onSubmit).toHaveBeenCalledWith({
       name: "은",
       price: 50,
-      group: MarketGroupType.MINERAL,
+      group: BasicMaterialGroupType.MINERAL,
     });
   });
 });

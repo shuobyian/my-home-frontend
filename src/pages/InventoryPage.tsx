@@ -5,7 +5,7 @@ import {
   useInventoryQuery,
   useUpdateInventoryMutation,
 } from "@/queries/inventory";
-import { useMarketsQuery } from "@/queries/market";
+import { useBasicMaterialsQuery } from "@/queries/basicMaterial";
 import { useCurrentUser } from "@/state/auth";
 import { createPath, Navigate, useLocation } from "react-router";
 import { Spin, Stack, Text, Title, useDialogs, useToast } from "@/ui";
@@ -17,7 +17,7 @@ export function InventoryPage() {
   const location = useLocation();
   const toast = useToast();
   const dialogs = useDialogs();
-  const markets = useMarketsQuery();
+  const basicMaterials = useBasicMaterialsQuery();
   const inventory = useInventoryQuery(user?.id);
   const save = useUpdateInventoryMutation(user?.id);
 
@@ -42,11 +42,11 @@ export function InventoryPage() {
           개수를 뺀 부족 개수를 함께 보여 줍니다.
         </Text>
       </Stack>
-      {markets.data && inventory.data ? (
+      {basicMaterials.data && inventory.data ? (
         <InventoryForm
           // 다른 계정으로 바꿔 로그인하면 입력하던 값을 지운다
           key={user.id}
-          markets={markets.data}
+          basicMaterials={basicMaterials.data}
           inventory={inventory.data}
           submitting={save.isPending}
           onSubmit={(changes) =>

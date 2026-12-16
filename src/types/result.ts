@@ -1,5 +1,5 @@
 import { Category, CraftingCurrency, Tool } from "@/types/enums";
-import { Market } from "@/types/market";
+import { BasicMaterial } from "@/types/basicMaterial";
 import { Product } from "@/types/product";
 
 // 기초 재료와 그 가격(시세 × 개수)
@@ -48,7 +48,7 @@ export interface ResultSearchParams {
 }
 
 export interface CalculatorRequest {
-  markets: Market[];
+  basicMaterials: BasicMaterial[];
 }
 
 export interface CalculatorResponse {

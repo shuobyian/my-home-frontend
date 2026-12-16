@@ -79,8 +79,8 @@ describe("CalculationPage", () => {
   it("로그인하면 합산한 기초 재료에서 보유 개수를 뺀 부족 개수를 함께 보여 준다", async () => {
     saveAuthSession(createSession({}, { isAdmin: false }));
     mockedFetchInventory.mockResolvedValue([
-      { marketId: 1, name: "원목", count: 45 },
-      { marketId: 2, name: "못", count: 3 },
+      { basicMaterialId: 1, name: "원목", count: 45 },
+      { basicMaterialId: 2, name: "못", count: 3 },
     ]);
     renderPage();
 

@@ -18,7 +18,9 @@ export const ROUTES = {
   SIGNUP: "/signup",
   MANAGE: "/manage",
   MANAGE_PRODUCT: "/manage/product",
-  MANAGE_MARKET: "/manage/market",
+  MANAGE_BASIC_MATERIAL: "/manage/basic-material",
+  // 이전 주소. 즐겨찾기 등으로 들어오면 새 주소로 넘긴다
+  LEGACY_MANAGE_BASIC_MATERIAL: "/manage/market",
   MANAGE_CHECK: "/manage/check",
   MANAGE_LOG: "/manage/log",
   MANAGE_MEMBER: "/manage/member",

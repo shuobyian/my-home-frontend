@@ -13,13 +13,13 @@ const staleResult = createProblem({
   hint: "'결과 다시 맞추기'를 누르세요.",
   message: "저장된 결과가 현재 레시피·시세와 다릅니다. (식탁)",
 });
-const unusedMarket = createProblem({
+const unusedBasicMaterial = createProblem({
   code: "UNUSED_MARKET",
   severity: "info",
   productId: null,
   productName: null,
   material: "금",
-  marketId: 4,
+  basicMaterialId: 4,
   hint: "필요 없으면 삭제하세요.",
   message: "어떤 물품도 쓰지 않는 시세입니다. (금)",
 });
@@ -38,7 +38,9 @@ const cellTexts = () =>
 describe("ProblemTable", () => {
   it("수준·종류를 한국어 라벨로, 설명은 문구와 힌트를 함께 서버 순서 그대로 보여 준다", () => {
     render(
-      <ProblemTable problems={[missingPrice, staleResult, unusedMarket]} />
+      <ProblemTable
+        problems={[missingPrice, staleResult, unusedBasicMaterial]}
+      />
     );
 
     expect(
@@ -75,7 +77,7 @@ describe("ProblemTable", () => {
     );
     render(
       <ProblemTable
-        problems={[missingPrice, unusedMarket]}
+        problems={[missingPrice, unusedBasicMaterial]}
         renderActions={renderActions}
       />
     );
@@ -85,7 +87,7 @@ describe("ProblemTable", () => {
     );
     expect(renderActions.mock.calls.map(([problem]) => problem)).toEqual([
       missingPrice,
-      unusedMarket,
+      unusedBasicMaterial,
     ]);
     const [, unusedRow] = screen.getAllByRole("row").slice(1);
     expect(

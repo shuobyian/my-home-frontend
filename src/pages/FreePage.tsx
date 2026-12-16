@@ -1,29 +1,36 @@
 import { ROUTES } from "@/app/routes";
 import { CartButton } from "@/components/cart/CartButton";
 import { Guide } from "@/components/common/Guide";
-import { MarketPriceForm } from "@/components/market/MarketPriceForm";
-import { parseMarketList } from "@/domain/market";
-import { readJSON, STORAGE_KEY, writeJSON } from "@/lib/storage";
-import { useMarketsQuery } from "@/queries/market";
+import { BasicMaterialPriceForm } from "@/components/basicMaterial/BasicMaterialPriceForm";
+import { parseBasicMaterialList } from "@/domain/basicMaterial";
+import { readJSON, removeItem, STORAGE_KEY, writeJSON } from "@/lib/storage";
+import { useBasicMaterialsQuery } from "@/queries/basicMaterial";
 import { useState } from "react";
 import { useNavigate } from "react-router";
-import { Market } from "@/types/market";
+import { BasicMaterial } from "@/types/basicMaterial";
 import { Stack, Text, useToast } from "@/ui";
 
 export function FreePage() {
   const navigate = useNavigate();
   const toast = useToast();
-  const { data, isFetchedAfterMount } = useMarketsQuery();
-  const serverMarkets = isFetchedAfterMount ? data : undefined;
+  const { data, isFetchedAfterMount } = useBasicMaterialsQuery();
+  const serverBasicMaterials = isFetchedAfterMount ? data : undefined;
 
-  // 마지막으로 입력해 둔 시세가 있으면 그 값으로 시작한다(마운트 시 한 번 읽기)
-  const [savedMarkets] = useState(() =>
-    parseMarketList(readJSON(STORAGE_KEY.MARKET))
+  // 마지막으로 입력해 둔 시세가 있으면 그 값으로 시작한다(마운트 시 한 번 읽기).
+  // 새 키에 없으면 이전 키(my-home-market)에 저장해 둔 값을 쓴다
+  const [savedBasicMaterials] = useState(() =>
+    parseBasicMaterialList(
+      readJSON(STORAGE_KEY.BASIC_MATERIAL) ??
+        readJSON(STORAGE_KEY.LEGACY_BASIC_MATERIAL)
+    )
   );
 
-  const onSubmit = (markets: Market[]) => {
-    writeJSON(STORAGE_KEY.MARKET, markets);
-    navigate(ROUTES.FREE_RESULT, { state: { markets } });
+  const onSubmit = (basicMaterials: BasicMaterial[]) => {
+    // 새 키에 저장했을 때만 이전 키를 지운다(실패하면 다음에도 이전 값을 읽는다)
+    if (writeJSON(STORAGE_KEY.BASIC_MATERIAL, basicMaterials)) {
+      removeItem(STORAGE_KEY.LEGACY_BASIC_MATERIAL);
+    }
+    navigate(ROUTES.FREE_RESULT, { state: { basicMaterials } });
   };
 
   return (
@@ -44,10 +51,10 @@ export function FreePage() {
           </>
         }
       />
-      <MarketPriceForm
-        serverMarkets={serverMarkets}
-        initialMarkets={savedMarkets}
-        onMarketsAdded={(added) =>
+      <BasicMaterialPriceForm
+        serverBasicMaterials={serverBasicMaterials}
+        initialBasicMaterials={savedBasicMaterials}
+        onBasicMaterialsAdded={(added) =>
           toast.success(`새 재료 ${added.length}개를 시세에 추가했습니다.`)
         }
         submitText='결과 만들기'

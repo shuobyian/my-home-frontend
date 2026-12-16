@@ -9,7 +9,7 @@ import {
   toChangeInput,
 } from "@/domain/report";
 import { useExperienceQuery } from "@/queries/experience";
-import { useMarketsQuery } from "@/queries/market";
+import { useBasicMaterialsQuery } from "@/queries/basicMaterial";
 import { useAllProductsQuery } from "@/queries/product";
 import {
   useCreateReportMutation,
@@ -169,19 +169,19 @@ function ReportEditor({
   const toast = useToast();
   // 바꿀 값으로 고를 데이터와 그 현재 값
   const experiences = useExperienceQuery();
-  const markets = useMarketsQuery();
+  const basicMaterials = useBasicMaterialsQuery();
   const products = useAllProductsQuery();
   const candidates = useMemo(
     () =>
       experiences.data &&
-      markets.data &&
+      basicMaterials.data &&
       products.data &&
       buildChangeCandidates({
         experiences: experiences.data,
-        markets: markets.data,
+        basicMaterials: basicMaterials.data,
         products: products.data,
       }),
-    [experiences.data, markets.data, products.data]
+    [experiences.data, basicMaterials.data, products.data]
   );
 
   const form = useForm<ReportFormValues>(initial, (values) => {

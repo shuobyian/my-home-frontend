@@ -19,9 +19,9 @@ describe("useInvalidateCatalog", () => {
     const keys = [
       productKeys.list({ page: 0, size: 10 }),
       productKeys.allList,
-      ["market"],
+      ["basicMaterial"],
       ["result", "list", { page: 0, size: 10 }],
-      ["calculator", { markets: [] }],
+      ["calculator", { basicMaterials: [] }],
       ["catalog", "check"],
       experienceKeys.walnut({ presentLevel: 1 }),
       ["inventory", 1],

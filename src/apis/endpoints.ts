@@ -4,7 +4,7 @@ export const ENDPOINTS = {
   PRODUCT_ALL: "/product/all",
   RESULT: "/result",
   CALCULATOR: "/result/calculator",
-  MARKET: "/market",
+  BASIC_MATERIAL: "/basic-material",
   CATALOG_CHECK: "/catalog/check",
   EXPERIENCE: "/experience",
   WALNUT: "/experience/walnut",
