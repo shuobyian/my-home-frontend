@@ -21,6 +21,34 @@ describe("ResultCards", () => {
     ).not.toBeInTheDocument();
   });
 
+  it("rows가 있으면 (열 수 × 줄 수)개씩 쪽을 나누고, 쪽 이동으로 다음 카드를 보여 준다", () => {
+    // jsdom은 그리드 열을 잴 수 없어 1열로 본다 → 3줄이면 3개씩
+    render(<ResultCards loading={false} contents={results} rows={3} />);
+
+    expect(cardNames()).toEqual(["물품 1", "물품 2", "물품 3"]);
+    // 개수는 쪽과 상관없이 전체를 보인다
+    expect(screen.getByText("13개")).toBeInTheDocument();
+
+    const pager = screen.getByRole("navigation", { name: "페이지 이동" });
+    fireEvent.click(within(pager).getByRole("button", { name: "5 페이지" }));
+
+    expect(cardNames()).toEqual(["물품 13"]);
+    expect(
+      within(pager).getByRole("button", { name: "다음 페이지" })
+    ).toBeDisabled();
+  });
+
+  it("rows가 있어도 한 쪽에 다 들어가면 쪽 이동을 두지 않는다", () => {
+    render(
+      <ResultCards loading={false} contents={results.slice(0, 3)} rows={3} />
+    );
+
+    expect(cardNames()).toHaveLength(3);
+    expect(
+      screen.queryByRole("navigation", { name: "페이지 이동" })
+    ).not.toBeInTheDocument();
+  });
+
   it("상세 창에서 담으면 onAdd로 알리고 창을 닫는다", () => {
     const onAdd = vi.fn();
     render(

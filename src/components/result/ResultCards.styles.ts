@@ -1,4 +1,5 @@
 import { css } from "@emotion/react";
+import { breakpoints } from "@/ui";
 
 // 결과 카드 그리드. 카드 폭은 300px 이상으로, 한 줄에 놓을 장 수는 화면 너비에 맞춘다(좁으면 화면 폭 한 장).
 // 모든 줄을 1fr로 두어 카드 높이를 목록에서 가장 큰 카드에 맞춘다(이름 길이와 상관없이 같은 크기).
@@ -9,6 +10,23 @@ export const styles = {
     font-size: var(--ui-font-size-md);
     line-height: var(--ui-line-height-heading);
   `,
+  // 쪽을 넘기면 목록 처음으로 올린다. 위에 떠 있는 광고·메뉴(768px 이상은 위에 뜬다)에 가리지 않게 여백을 둔다
+  section: css`
+    scroll-margin-top: calc(var(--ui-ad-anchor-top) + var(--ui-space-4));
+
+    @media (min-width: ${breakpoints.tablet}) {
+      scroll-margin-top: calc(
+        var(--ui-ad-anchor-top) + var(--ui-nav-space) + var(--ui-space-2)
+      );
+    }
+  `,
+
+  // 카드 목록 아래 가운데
+  pagination: css`
+    justify-content: center;
+    margin-top: var(--ui-space-5);
+  `,
+
   heading: css`
     display: flex;
     gap: var(--ui-space-2);
