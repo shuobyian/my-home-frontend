@@ -5,8 +5,7 @@ export function getItemImageUrl(name: string) {
   return `${import.meta.env.BASE_URL}images/${encodeURIComponent(name)}.jpg`;
 }
 
-// 물품 아이콘 주소. 물품 사진에서 배경·작업대를 지운 작은 그림이 public/item-icons/<물품명>.png에 있다.
-// 배경을 깔끔하게 지우지 못한 물품은 사진에서 물품 부분만 동그랗게 자른 그림이다.
+// 물품 아이콘 주소. 물품 사진에서 물품 부분만 동그랗게 자른 작은 그림이 public/item-icons/<물품명>.png에 있다.
 // 새로 추가된 물품처럼 그림이 없으면 불러오지 못하므로 쓰는 쪽에서 감춘다.
 export function getItemIconUrl(name: string) {
   return `${import.meta.env.BASE_URL}item-icons/${encodeURIComponent(name)}.png`;
