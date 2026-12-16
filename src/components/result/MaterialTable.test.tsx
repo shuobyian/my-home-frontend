@@ -114,4 +114,21 @@ describe("MaterialTable 실제 시세", () => {
     );
     expect(screen.getByRole("row", { name: /자수정/ })).toHaveTextContent(/-$/);
   });
+
+  it("재료 값 열 제목은 기본 '의뢰 시세'이고, priceTitle로 바꿀 수 있다(시세 조작 모드의 '시세')", () => {
+    const { unmount } = render(<MaterialTable materials={materials} />);
+    expect(
+      screen.getByRole("columnheader", { name: /의뢰 시세/ })
+    ).toBeInTheDocument();
+    unmount();
+
+    render(<MaterialTable materials={materials} priceTitle='시세' />);
+    // 정렬 표시(▲▼)가 제목 뒤에 붙는다
+    expect(
+      screen.getByRole("columnheader", { name: /^시세/ })
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("columnheader", { name: /의뢰 시세/ })
+    ).not.toBeInTheDocument();
+  });
 });

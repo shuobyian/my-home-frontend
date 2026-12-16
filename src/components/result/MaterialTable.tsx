@@ -37,8 +37,9 @@ function withShortage(value: string, lacking: string | null) {
   );
 }
 
-// 보유 재료가 있으면(로그인) 보유 열을 더하고, 개수·뭉·의뢰 시세 옆에 부족(개수 - 보유)한 만큼을 붙인다
+// 보유 재료가 있으면(로그인) 보유 열을 더하고, 개수·뭉·시세 옆에 부족(개수 - 보유)한 만큼을 붙인다
 function materialColumns(
+  priceTitle: string,
   owned?: OwnedCounts,
   actualPrices?: ActualPrices
 ): TableColumn<MaterialCost>[] {
@@ -108,7 +109,7 @@ function materialColumns(
       align: "right",
     },
     {
-      title: "의뢰 시세",
+      title: priceTitle,
       key: "price",
       render: (material) => {
         const lacking = shortagePriceOf(material);
@@ -126,21 +127,24 @@ function materialColumns(
 
 interface MaterialTableProps {
   materials: MaterialCost[];
-  // 로그인한 회원의 보유 재료. 있으면 보유 열과, 개수·뭉·의뢰 시세 옆에 부족(개수 - 보유)한 만큼을 함께 보여 준다
+  // 로그인한 회원의 보유 재료. 있으면 보유 열과, 개수·뭉·시세 옆에 부족(개수 - 보유)한 만큼을 함께 보여 준다
   owned?: OwnedCounts;
   // 재료 이름별 실제 시세. 있으면 개수만큼을 실제 시세로 산 값의 열을 더한다(모르는 재료는 '-')
   actualPrices?: ActualPrices;
+  // 재료 값(material.price) 열의 제목. 기본은 의뢰 게시판 가격인 '의뢰 시세', 시세 조작 모드는 입력한 '시세'
+  priceTitle?: string;
 }
 
 export function MaterialTable({
   materials,
   owned,
   actualPrices,
+  priceTitle = "의뢰 시세",
 }: MaterialTableProps) {
   return (
     <Table
       size='small'
-      columns={materialColumns(owned, actualPrices)}
+      columns={materialColumns(priceTitle, owned, actualPrices)}
       data={materials}
       rowKey={(material) => material.name}
       pagination={{ showSizeChanger: true }}
