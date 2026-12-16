@@ -265,6 +265,144 @@ export const styles = {
     & option {
       color: var(--ui-color-text);
     }
+
+    /* 펼친 목록(팝오버)을 디자인 토큰으로 그린다. 지원하지 않는 브라우저는 OS 기본 목록을 그대로 쓴다. */
+    /* 네이티브 select라 키보드 조작·접근성 동작은 그대로 유지된다. */
+    @supports (appearance: base-select) {
+      &,
+      &::picker(select) {
+        appearance: base-select;
+      }
+
+      display: flex;
+      gap: var(--ui-space-2);
+      align-items: center;
+      padding: 0 var(--ui-control-padding-x);
+      background-image: none;
+
+      /* 화살표: 열리면 위로 돈다 */
+      &::picker-icon {
+        flex: none;
+        width: var(--ui-icon-size-sm);
+        height: var(--ui-icon-size-sm);
+        margin-left: auto;
+        content: "";
+        background: var(--ui-color-text-placeholder);
+        mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E")
+          center / contain no-repeat;
+        transition: rotate var(--ui-motion);
+      }
+
+      &:open::picker-icon {
+        rotate: 180deg;
+      }
+
+      &:open {
+        border-color: var(--ui-color-primary);
+        box-shadow: var(--ui-focus-ring);
+      }
+
+      &::picker(select) {
+        box-sizing: border-box;
+        max-height: min(320px, 50vh);
+        padding: var(--ui-space-1);
+        margin: var(--ui-space-1) 0;
+        overflow-y: auto;
+        color: var(--ui-color-text);
+        background: var(--ui-color-bg-container);
+        border: var(--ui-border-width) solid var(--ui-color-border-secondary);
+        border-radius: var(--ui-radius);
+        box-shadow: var(--ui-shadow-md);
+        opacity: 0;
+        translate: 0 calc(var(--ui-space-1) * -1);
+        transition:
+          opacity var(--ui-duration-fast) var(--ui-ease),
+          translate var(--ui-duration-fast) var(--ui-ease),
+          display var(--ui-duration-fast) allow-discrete,
+          overlay var(--ui-duration-fast) allow-discrete;
+      }
+
+      &:open::picker(select) {
+        opacity: 1;
+        translate: 0 0;
+
+        @starting-style {
+          opacity: 0;
+          translate: 0 calc(var(--ui-space-1) * -1);
+        }
+      }
+
+      & option {
+        display: flex;
+        gap: var(--ui-space-2);
+        align-items: center;
+        min-height: 36px;
+        padding: var(--ui-space-1-5) var(--ui-space-2);
+        line-height: var(--ui-line-height-tight);
+        cursor: pointer;
+        border-radius: var(--ui-radius-sm);
+        transition: background-color var(--ui-duration-fast) var(--ui-ease);
+      }
+
+      & option + option {
+        margin-top: var(--ui-space-0-5);
+      }
+
+      & option:hover,
+      & option:focus-visible {
+        outline: 0;
+        background: var(--ui-color-fill-alter);
+      }
+
+      & option:focus-visible {
+        box-shadow: inset 0 0 0 var(--ui-focus-width)
+          var(--ui-color-primary-border);
+      }
+
+      & option:checked {
+        font-weight: var(--ui-font-weight-medium);
+        color: var(--ui-color-primary);
+        background: var(--ui-color-primary-bg);
+      }
+
+      /* 고른 항목 표시는 오른쪽 끝 체크 */
+      & option::checkmark {
+        order: 1;
+        margin-left: auto;
+        font-weight: var(--ui-font-weight-bold);
+        color: var(--ui-color-primary);
+      }
+
+      /* 안내(placeholder) 항목은 목록에서 빼고 닫힌 칸에만 보인다 */
+      & option[value=""]:disabled {
+        display: none;
+      }
+
+      & option:disabled {
+        color: var(--ui-color-text-disabled);
+        cursor: not-allowed;
+        background: none;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        &::picker-icon,
+        &::picker(select),
+        & option {
+          transition-duration: 0.01ms;
+        }
+      }
+    }
+  `,
+
+  // base-select에서 닫힌 칸의 글자: 한 줄로 두고 넘치면 말줄임
+  selectButton: css`
+    all: unset;
+    display: block;
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   `,
 
   // select 뒤에 둔다
