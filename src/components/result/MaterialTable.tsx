@@ -2,6 +2,7 @@ import { MaterialCost } from "@/types/result";
 import { OwnedCounts, shortage, shortagePrice } from "@/domain/inventory";
 import { mungRemainder, toMung } from "@/domain/result";
 import { formatNumber } from "@/lib/format";
+import { MaterialName } from "@/components/common/MaterialName";
 import { ShortageText } from "@/components/common/ShortageText";
 import { Table, TableColumn } from "@/ui";
 
@@ -55,7 +56,7 @@ function materialColumns(owned?: OwnedCounts): TableColumn<MaterialCost>[] {
     {
       title: "재료",
       key: "name",
-      render: ({ name }) => noWrap(name),
+      render: ({ name }) => <MaterialName name={name} />,
     },
     {
       title: "개수",

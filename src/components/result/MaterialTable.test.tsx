@@ -19,6 +19,16 @@ const cellsOf = (name: string) =>
     .find((cells) => cells[0] === name);
 
 describe("MaterialTable", () => {
+  it("재료 이름 왼쪽에 재료 그림을 보여 준다", () => {
+    render(<MaterialTable materials={materials} />);
+
+    // 이름이 옆에 있어 alt를 비운 그림이라 presentation 역할로 찾는다
+    const sources = screen
+      .getAllByRole("presentation")
+      .map((img) => img.getAttribute("src"));
+    expect(sources).toContain(`/materials/${encodeURIComponent("원목")}.png`);
+  });
+
   it("보유 재료가 없으면(로그아웃) 보유 열과 부족 표시 없이 보여 준다", () => {
     render(<MaterialTable materials={materials} />);
 

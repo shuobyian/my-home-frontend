@@ -22,6 +22,7 @@ import {
   useForm,
 } from "@/ui";
 import { MaterialGroups } from "@/components/common/MaterialGroups";
+import { MaterialImage } from "@/components/common/MaterialName";
 
 interface EditorRow {
   // 표의 행 key: id:<id>
@@ -189,11 +190,18 @@ export function MarketEditor({
                   required
                   error={errors[`rows.${index}.name`]}
                 >
-                  <Input
-                    value={row.name}
-                    onChange={(name) => setRow(row.key, { name })}
-                    placeholder='재료 이름'
-                  />
+                  {/* 입력한 이름의 재료 그림을 입력 칸 왼쪽에 보여 준다 */}
+                  <div
+                    style={{ display: "flex", alignItems: "center", gap: 8 }}
+                  >
+                    <MaterialImage name={row.name} />
+                    <Input
+                      style={{ flex: 1, minWidth: 0 }}
+                      value={row.name}
+                      onChange={(name) => setRow(row.key, { name })}
+                      placeholder='재료 이름'
+                    />
+                  </div>
                 </Field>
                 <Field
                   label={cardLabel(row, "시세")}

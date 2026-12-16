@@ -1,6 +1,7 @@
 import { SearchBar } from "@/components/common/SearchBar";
 import { InventoryBulkModal } from "@/components/inventory/InventoryBulkModal";
 import { MaterialGroups } from "@/components/common/MaterialGroups";
+import { MaterialName } from "@/components/common/MaterialName";
 import { styles } from "@/components/inventory/InventoryForm.styles";
 import { MUNG_UNIT } from "@/domain/result";
 import { InventoryItem, InventoryUpdateItem } from "@/types/inventory";
@@ -110,7 +111,9 @@ export function InventoryForm({
             getKey={({ id }) => id}
             renderItem={(market) => (
               <>
-                <Text strong>{market.name}</Text>
+                <MaterialName name={market.name}>
+                  <Text strong>{market.name}</Text>
+                </MaterialName>
                 <Field label={`${market.name} 보유 개수`} hideLabel>
                   <div css={styles.stepper}>
                     <Button

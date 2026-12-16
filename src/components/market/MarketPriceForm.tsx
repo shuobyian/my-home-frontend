@@ -7,6 +7,7 @@ import {
 import { Market } from "@/types/market";
 import { Button, Empty, Field, NumberInput, Stack, Text, useForm } from "@/ui";
 import { MaterialGroups } from "@/components/common/MaterialGroups";
+import { MaterialName } from "@/components/common/MaterialName";
 
 // 비운 시세 칸은 null로 둔다
 type MarketRow = Omit<Market, "price"> & { price: number | null };
@@ -136,7 +137,9 @@ export function MarketPriceForm({
           getKey={({ id }) => id}
           renderItem={(market) => (
             <>
-              <Text strong>{market.name}</Text>
+              <MaterialName name={market.name}>
+                <Text strong>{market.name}</Text>
+              </MaterialName>
               <Field label={`${market.name} 시세`} hideLabel>
                 <NumberInput
                   min={0}
