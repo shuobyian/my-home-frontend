@@ -2,6 +2,12 @@ import { ReactNode, useId } from "react";
 import { CloseButton, Overlay } from "./Overlay";
 import { styles } from "./Overlay.styles";
 
+// 닫힐 때 열릴 때의 반대로 살짝 내려가며 작아진다
+const MODAL_EXIT: Keyframe[] = [
+  { opacity: 1, transform: "none" },
+  { opacity: 0, transform: "translateY(8px) scale(0.96)" },
+];
+
 interface ModalProps {
   open: boolean;
   title: ReactNode;
@@ -34,6 +40,7 @@ export function Modal({
       width={width}
       maskCss={styles.modalMask}
       panelCss={styles.modal}
+      panelExit={MODAL_EXIT}
     >
       <div css={styles.modalHeader}>
         <h2 id={titleId} css={styles.title}>
