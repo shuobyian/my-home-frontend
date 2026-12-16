@@ -14,14 +14,17 @@ COLS, ROWS, CELL = 14, 10, 100
 
 
 def main():
-    names = sorted(unicodedata.normalize("NFC", f[:-4]) for f in os.listdir(ICONS) if f.endswith(".png"))
+    names = sorted(
+        {unicodedata.normalize("NFC", os.path.splitext(f)[0]) for f in os.listdir(ICONS) if f.endswith((".webp", ".png"))}
+    )
     per = COLS * ROWS
     for p in range(0, len(names), per):
         sheet = Image.new("RGB", (COLS * CELL, ROWS * CELL), (232, 226, 240))
         d = ImageDraw.Draw(sheet)
         for k, name in enumerate(names[p:p + per]):
             x, y = (k % COLS) * CELL, (k // COLS) * CELL
-            icon = Image.open(os.path.join(ICONS, name + ".png"))
+            path = os.path.join(ICONS, name + ".webp")
+            icon = Image.open(path if os.path.exists(path) else os.path.join(ICONS, name + ".png"))
             sheet.paste(icon, (x + 2, y + 2), icon)
             d.text((x + 2, y), str(p + k), fill=(80, 60, 120))
         sheet.save(os.path.join(HERE, f"sheet-{p // per}.png"))

@@ -23,7 +23,10 @@ def main():
         sys.exit("물품명을 하나 이상 주세요")
     sheet = Image.new("RGB", (TILE * len(names), TILE), "white")
     for i, name in enumerate(names):
-        im = Image.open(os.path.join(SRC, name + ".jpg")).convert("RGB").resize((800, 800))
+        path = os.path.join(SRC, name + ".webp")
+        if not os.path.exists(path):
+            path = os.path.join(SRC, name + ".jpg")
+        im = Image.open(path).convert("RGB").resize((800, 800))
         d = ImageDraw.Draw(im)
         for v in range(0, 800, 50):
             strong = v % 100 == 0

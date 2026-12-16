@@ -1,7 +1,7 @@
 # 물품 아이콘 만들기
 
-상세 창 **필요 재료** 태그 왼쪽의 작은 물품 그림(`public/item-icons/<물품명>.png`)을 만드는 스크립트입니다.
-물품 사진(`public/images/<물품명>.jpg`)에서 물품 부분을 정사각형으로 잘라 96px 원형 그림으로 저장합니다.
+상세 창 **필요 재료** 태그 왼쪽의 작은 물품 그림(`public/item-icons/<물품명>.webp`)을 만드는 스크립트입니다.
+물품 사진(`public/images/<물품명>.webp`)에서 물품 부분을 정사각형으로 잘라 96px 원형 WebP 그림으로 저장합니다.
 
 ## 준비
 
@@ -22,7 +22,7 @@ python3 -m pip install Pillow
 
 ## 새 물품 사진을 추가했을 때
 
-1. 사진을 `public/images/<물품명>.jpg`로 넣습니다.
+1. 사진을 `public/images/<물품명>.webp`로 넣습니다(JPG도 읽지만, 앱은 `.webp` 주소를 씁니다).
 2. 격자를 그려 물품 위치를 읽습니다.
    ```bash
    python3 scripts/item-icons/grid.py "물품명"

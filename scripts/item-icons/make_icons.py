@@ -1,6 +1,6 @@
-"""물품 아이콘(public/item-icons/<물품명>.png)을 만든다.
+"""물품 아이콘(public/item-icons/<물품명>.webp)을 만든다.
 
-물품 사진(public/images/<물품명>.jpg)을 800px로 늘린 뒤, positions.json에 적힌
+물품 사진(public/images/<물품명>.webp, 예전 .jpg도 읽음)을 800px로 늘린 뒤, positions.json에 적힌
 물품 가운데(cx, cy)와 크기(size)로 정사각형을 잘라 96px 원형 그림으로 저장한다.
 positions.json에 없는 물품(새로 추가된 사진)은 기본 위치로 자르고 이름을 알려 준다.
 
@@ -46,15 +46,17 @@ def main():
     os.makedirs(OUT, exist_ok=True)
     missing = []
     for f in sorted(os.listdir(SRC)):
-        if not f.endswith(".jpg"):
+        name, ext = os.path.splitext(f)
+        if ext not in (".webp", ".jpg"):
             continue
-        name = nfc(f[:-4])
+        name = nfc(name)
         if only and name not in only:
             continue
         if name not in positions:
             missing.append(name)
         cx, cy, size = positions.get(name, DEFAULT)
-        make_icon(os.path.join(SRC, f), cx, cy, size).save(os.path.join(OUT, name + ".png"), optimize=True)
+        # 화면에서 20px로 줄여 보여 주므로 손실 압축(quality 85)으로 용량을 줄인다
+        make_icon(os.path.join(SRC, f), cx, cy, size).save(os.path.join(OUT, name + ".webp"), quality=85, method=6)
     if missing:
         print("positions.json에 없어 기본 위치로 자른 물품(grid.py로 위치를 정해 넣으세요):")
         for n in missing:
