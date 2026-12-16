@@ -1,24 +1,49 @@
-import { ReactNode } from "react";
+import { ReactNode, useState } from "react";
 import { getMaterialImageUrl } from "@/lib/image";
+import { PictureIcon } from "@/ui";
+
+const SIZE = 28;
 
 // 기초 재료의 작은 그림. 이름이 바로 옆에 있어 alt는 비운다.
-// 그림이 없는 재료는 자리만 남기고 감춰 이름 줄이 맞도록 한다.
-// 이름이 바뀌어(예: 이름 입력 칸) 그림을 다시 불러오면 다시 보이게 한다
+// 그림이 없는 재료는 같은 크기의 기본 그림(PictureIcon)을 보여 이름 줄이 맞도록 한다.
+// 이름이 바뀌면(예: 이름 입력 칸) 새 이름의 그림을 다시 불러온다
 export function MaterialImage({ name }: { name: string }) {
+  const src = getMaterialImageUrl(name);
+  // 실패한 주소를 기억해, 다른 이름으로 바뀌면 다시 불러온다(ItemImage와 같은 방식)
+  const [failedSrc, setFailedSrc] = useState<string>();
+
+  if (failedSrc === src) {
+    return (
+      <span
+        aria-hidden='true'
+        data-testid='material-image-fallback'
+        style={{
+          flex: "none",
+          display: "inline-flex",
+          alignItems: "center",
+          justifyContent: "center",
+          width: SIZE,
+          height: SIZE,
+          fontSize: 16,
+          color: "var(--ui-color-primary)",
+          background: "var(--ui-color-primary-bg)",
+          borderRadius: "var(--ui-radius-sm)",
+        }}
+      >
+        <PictureIcon />
+      </span>
+    );
+  }
+
   return (
     <img
-      src={getMaterialImageUrl(name)}
+      src={src}
       alt=''
-      width={28}
-      height={28}
+      width={SIZE}
+      height={SIZE}
       loading='lazy'
       style={{ flex: "none" }}
-      onLoad={(event) => {
-        event.currentTarget.style.visibility = "visible";
-      }}
-      onError={(event) => {
-        event.currentTarget.style.visibility = "hidden";
-      }}
+      onError={() => setFailedSrc(src)}
     />
   );
 }
