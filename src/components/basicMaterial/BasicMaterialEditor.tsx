@@ -163,9 +163,7 @@ export function BasicMaterialEditor({
             시세 불러오기
           </Button>
           {/* 카드마다 단위 상자를 붙이면 어수선해서 한 번만 적는다 */}
-          <Text tone='secondary'>
-            단위: 의뢰 게시판 가격은 골드, 실제 시세는 원
-          </Text>
+          <Text tone='secondary'>단위: 골드</Text>
         </Stack>
         <Button
           variant='primary'
