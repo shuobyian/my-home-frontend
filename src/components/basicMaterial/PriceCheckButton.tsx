@@ -1,3 +1,4 @@
+import { css } from "@emotion/react";
 import { MaterialName } from "@/components/common/MaterialName";
 import { groupMaterials } from "@/domain/materialGroup";
 import { formatGold } from "@/lib/format";
@@ -7,6 +8,36 @@ import { Button, Modal, Table, TableColumn, Text, TrendingUpIcon } from "@/ui";
 
 type PriceRow = BasicMaterial & { groupLabel: string };
 
+// 재료가 많아 창이 화면보다 길어지지 않도록, 창은 화면 안에 두고 표만 그 안에서 세로로 스크롤한다.
+// 열 제목은 스크롤해도 맨 위에 남긴다
+const scrollBox = css`
+  margin-top: var(--ui-space-3);
+
+  & div:has(> table) {
+    max-height: max(240px, calc(100dvh - 260px));
+    overflow: auto;
+  }
+
+  & thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+
+  /* 모바일에서는 시세만 보이도록 맨 뒤의 분류 열을 감추고, 남은 세 열이 가로 스크롤 없이 들어가도록 칸 여백을 줄인다 */
+  @media (max-width: 767px) {
+    & th:last-child,
+    & td:last-child {
+      display: none;
+    }
+
+    & table > thead > tr > th,
+    & table > tbody > tr > td {
+      padding-inline: 6px;
+    }
+  }
+`;
+
 const noWrap = (text: string) => (
   <span style={{ whiteSpace: "nowrap" }}>{text}</span>
 );
@@ -15,14 +46,8 @@ const columns: TableColumn<PriceRow>[] = [
   {
     title: "재료",
     key: "name",
-    render: ({ name }) => (
-      <MaterialName name={name}>{noWrap(name)}</MaterialName>
-    ),
-  },
-  {
-    title: "분류",
-    key: "group",
-    render: ({ groupLabel }) => noWrap(groupLabel),
+    // 좁은 화면에서 시세 열이 밀려나지 않도록 긴 이름은 낱말 단위로 줄을 바꾼다
+    render: ({ name }) => <MaterialName name={name} />,
   },
   {
     title: "의뢰 시세",
@@ -39,6 +64,11 @@ const columns: TableColumn<PriceRow>[] = [
       noWrap(actualPrice == null ? "-" : formatGold(actualPrice)),
     align: "right",
     sorter: (a, b) => (a.actualPrice ?? -1) - (b.actualPrice ?? -1),
+  },
+  {
+    title: "분류",
+    key: "group",
+    render: ({ groupLabel }) => noWrap(groupLabel),
   },
 ];
 
@@ -74,13 +104,15 @@ export function PriceCheckButton({ basicMaterials }: PriceCheckButtonProps) {
         <Text tone='secondary'>
           개당 가격입니다. 실제 시세는 유저 거래 참고용입니다.
         </Text>
-        <Table
-          size='small'
-          columns={columns}
-          data={rows}
-          rowKey={({ id }) => id}
-          pagination={false}
-        />
+        <div css={scrollBox}>
+          <Table
+            size='small'
+            columns={columns}
+            data={rows}
+            rowKey={({ id }) => id}
+            pagination={false}
+          />
+        </div>
       </Modal>
     </>
   );

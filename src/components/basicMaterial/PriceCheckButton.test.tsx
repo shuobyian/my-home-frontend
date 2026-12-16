@@ -47,15 +47,15 @@ describe("PriceCheckButton", () => {
     ]);
     expect(cellsOf(dialog, "밀")).toEqual([
       "밀",
-      "작물",
       "16골드",
       "1,000골드",
+      "작물",
     ]);
     expect(cellsOf(dialog, "자수정")).toEqual([
       "자수정",
-      "보석",
       "8,604골드",
       "-",
+      "보석",
     ]);
   });
 });
