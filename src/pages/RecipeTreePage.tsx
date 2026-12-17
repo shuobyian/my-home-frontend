@@ -75,7 +75,7 @@ export function RecipeTreePage() {
               </Text>
             </li>
             <li>
-              맵은 드래그로 옮기고, Ctrl+휠·핀치·<Text strong>+</Text>{" "}
+              맵은 드래그나 휠로 옮기고, Ctrl+휠·핀치·<Text strong>+</Text>{" "}
               <Text strong>−</Text> 버튼으로 확대·축소합니다.{" "}
               <Text strong>처음 위치</Text>를 누르면 처음 자리로 돌아갑니다.
             </li>
