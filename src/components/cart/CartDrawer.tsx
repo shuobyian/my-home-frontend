@@ -32,52 +32,7 @@ export function CartDrawer({ scope, open, onClose }: CartDrawerProps) {
           전체 삭제
         </Button>
       }
-    >
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          justifyContent: "space-between",
-          height: "100%",
-          gap: "var(--ui-space-4)",
-          overflow: "auto",
-        }}
-      >
-        <CartEntryList
-          entries={entries}
-          emptyText='담긴 물품이 없습니다.'
-          renderDescription={({ key, source, item, count }) => (
-            <Stack vertical>
-              <Text tone='secondary'>
-                {CART_SOURCE_LABEL[source]} · 재료비{" "}
-                {formatGold(item.totalPrice)}
-              </Text>
-              <Stack justify='space-between' wrap>
-                <Stack>
-                  <Button onClick={() => decrement(key)}>-</Button>
-                  <NumberInput
-                    aria-label={`${item.name} 수량`}
-                    style={{ width: "calc(var(--ui-control-height) * 2)" }}
-                    align='center'
-                    value={count}
-                    min={1}
-                    precision={0}
-                    onChange={(value) => {
-                      if (value !== null) setCount(key, value);
-                    }}
-                  />
-                  <Button onClick={() => increment(key)}>+</Button>
-                </Stack>
-                <Button
-                  danger
-                  icon={<DeleteIcon />}
-                  aria-label={`${item.name} 삭제`}
-                  onClick={() => remove(key)}
-                />
-              </Stack>
-            </Stack>
-          )}
-        />
+      footer={
         <Button
           variant='primary'
           disabled={entries.length === 0}
@@ -90,7 +45,42 @@ export function CartDrawer({ scope, open, onClose }: CartDrawerProps) {
         >
           합산
         </Button>
-      </div>
+      }
+    >
+      <CartEntryList
+        entries={entries}
+        emptyText='담긴 물품이 없습니다.'
+        renderDescription={({ key, source, item, count }) => (
+          <Stack vertical>
+            <Text tone='secondary'>
+              {CART_SOURCE_LABEL[source]} · 재료비 {formatGold(item.totalPrice)}
+            </Text>
+            <Stack justify='space-between' wrap>
+              <Stack>
+                <Button onClick={() => decrement(key)}>-</Button>
+                <NumberInput
+                  aria-label={`${item.name} 수량`}
+                  style={{ width: "calc(var(--ui-control-height) * 2)" }}
+                  align='center'
+                  value={count}
+                  min={1}
+                  precision={0}
+                  onChange={(value) => {
+                    if (value !== null) setCount(key, value);
+                  }}
+                />
+                <Button onClick={() => increment(key)}>+</Button>
+              </Stack>
+              <Button
+                danger
+                icon={<DeleteIcon />}
+                aria-label={`${item.name} 삭제`}
+                onClick={() => remove(key)}
+              />
+            </Stack>
+          </Stack>
+        )}
+      />
     </Drawer>
   );
 }

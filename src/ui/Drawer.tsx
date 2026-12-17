@@ -15,6 +15,8 @@ interface DrawerProps {
   children?: ReactNode;
   // 머리 오른쪽에 놓는 동작(예: 전체 삭제 버튼)
   extra?: ReactNode;
+  // 아래에 고정되는 영역(예: 합산 버튼). 본문이 길어 스크롤해도 늘 보인다
+  footer?: ReactNode;
   width?: number;
 }
 
@@ -25,6 +27,7 @@ export function Drawer({
   onClose,
   children,
   extra,
+  footer,
   width = 378,
 }: DrawerProps) {
   const titleId = useId();
@@ -46,6 +49,7 @@ export function Drawer({
         {extra}
       </div>
       <div css={styles.drawerBody}>{children}</div>
+      {footer && <div css={styles.drawerFooter}>{footer}</div>}
     </Overlay>
   );
 }

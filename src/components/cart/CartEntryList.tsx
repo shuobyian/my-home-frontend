@@ -29,7 +29,7 @@ export function CartEntryList({
         <li
           key={entry.key}
           style={{
-            padding: "var(--ui-space-3) 0",
+            padding: "var(--ui-space-5) 0",
             borderBottom:
               index < entries.length - 1
                 ? "1px solid var(--ui-color-border-secondary)"
