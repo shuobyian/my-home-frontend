@@ -5,6 +5,7 @@ import {
   FlagIcon,
   HistoryIcon,
   HomeIcon,
+  ListTreeIcon,
   SlidersIcon,
   SpreadsheetIcon,
   TrendingUpIcon,
@@ -28,6 +29,7 @@ export const USER_MENU: readonly MenuItem[] = [
   { label: "홈", to: ROUTES.HOME, icon: <HomeIcon />, end: true },
   { label: "호두작", to: ROUTES.WALNUT, icon: <WalnutIcon /> },
   { label: "시세 조작 모드", to: ROUTES.FREE, icon: <SlidersIcon /> },
+  { label: "레시피 트리", to: ROUTES.RECIPE_TREE, icon: <ListTreeIcon /> },
 ];
 
 // 닉네임 인증을 받은 회원에게만 보이는 메뉴(누구나 쓰는 메뉴 바로 아래).

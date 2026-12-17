@@ -228,3 +228,9 @@ export const UserCheckIcon = () => (
     <path d='m16 11 2 2 4-4' />
   </Icon>
 );
+
+export const ListTreeIcon = () => (
+  <Icon>
+    <path d='M21 12h-8M21 6H8M21 18h-8M3 6v4a2 2 0 0 0 2 2h3M3 10v6a2 2 0 0 0 2 2h3' />
+  </Icon>
+);

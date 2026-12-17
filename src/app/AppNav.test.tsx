@@ -83,7 +83,7 @@ describe("AppNav 메뉴 구분", () => {
     renderNav();
 
     const nav = screen.getByRole("navigation", { name: "주 메뉴" });
-    for (const name of ["홈", "호두작", "시세 조작 모드"]) {
+    for (const name of ["홈", "호두작", "시세 조작 모드", "레시피 트리"]) {
       expect(within(nav).getByRole("link", { name })).toBeInTheDocument();
     }
     expect(
