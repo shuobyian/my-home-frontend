@@ -15,6 +15,7 @@ import {
   Text,
 } from "@/ui";
 import {
+  MouseEvent,
   PointerEvent,
   useEffect,
   useLayoutEffect,
@@ -53,6 +54,7 @@ const MIN_SCALE = 0.3;
 const MAX_SCALE = 2;
 // 이만큼(px) 움직여야 드래그로 본다. 그보다 적으면 칸 클릭이다
 const DRAG_THRESHOLD = 4;
+const DOUBLE_CLICK_WAIT = 250;
 
 const clampScale = (scale: number) =>
   Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale));
@@ -231,6 +233,7 @@ export function RecipeTree({
                 node={node}
                 index={index}
                 onHover={hoverThumb}
+                root
               />
             ))}
           </div>
@@ -254,12 +257,40 @@ interface BranchProps {
   node: RecipeNode;
   index: ReadonlyMap<string, Product>;
   onHover: (target?: HoverTarget) => void;
+  // 맨 위 칸. 더블클릭하면 아래를 끝까지 모두 펼친다
+  root?: boolean;
+  // 처음 그릴 때 이 칸과 그 아래를 모두 펼친다(맨 위 칸 더블클릭)
+  expandAll?: boolean;
 }
 
-function Branch({ node, index, onHover }: BranchProps) {
+function Branch({ node, index, onHover, root, expandAll }: BranchProps) {
   // 연 칸의 자식만 그린다. 전체를 미리 펼치면 깊은 레시피에서 칸 수가 크게 늘어난다
-  const [open, setOpen] = useState(false);
+  const [open, setOpen] = useState(!!expandAll);
+  // 자식도 모두 펼친 채로 그릴지. 한 번 클릭으로 접었다 열면 평소처럼 한 단계만 펼친다
+  const [expandChildren, setExpandChildren] = useState(!!expandAll);
+  // 더블클릭할 때마다 자식을 새로 그려, 이미 열려 있던 자식도 끝까지 펼친다
+  const [expandRun, setExpandRun] = useState(0);
+  const clickTimerRef = useRef<number>(undefined);
   const expandable = node.kind === "product";
+
+  const toggle = () => {
+    setOpen((o) => !o);
+    setExpandChildren(false);
+  };
+  // 맨 위 칸은 열리면 펼친 자식들의 가운데로 옮겨져, 두 번째 클릭이 다른 곳에 떨어진다.
+  // 그래서 한 번 클릭은 더블클릭인지 볼 동안 기다렸다가 연다(키보드 클릭은 바로)
+  const handleClick = (e: MouseEvent) => {
+    window.clearTimeout(clickTimerRef.current);
+    if (!root || e.detail === 0) return toggle();
+    if (e.detail === 1) {
+      clickTimerRef.current = window.setTimeout(toggle, DOUBLE_CLICK_WAIT);
+      return;
+    }
+    // 더블클릭: 아래를 끝까지 펼친다. 이미 열린 자식도 새로 그려 펼친다(순환 칸은 펼칠 수 없다)
+    setOpen(true);
+    setExpandChildren(true);
+    setExpandRun((n) => n + 1);
+  };
 
   return (
     <div css={styles.branch}>
@@ -278,7 +309,7 @@ function Branch({ node, index, onHover }: BranchProps) {
             type='button'
             css={styles.toggle}
             aria-expanded={open}
-            onClick={() => setOpen((o) => !o)}
+            onClick={handleClick}
           >
             <Label node={node} />
             <span css={[styles.chevron, open && styles.chevronOpen]}>
@@ -292,8 +323,13 @@ function Branch({ node, index, onHover }: BranchProps) {
       {open && (
         <div css={styles.children}>
           {childNodes(node, index).map((child) => (
-            <div key={child.name} css={styles.child}>
-              <Branch node={child} index={index} onHover={onHover} />
+            <div key={`${child.name}:${expandRun}`} css={styles.child}>
+              <Branch
+                node={child}
+                index={index}
+                onHover={onHover}
+                expandAll={expandChildren}
+              />
             </div>
           ))}
         </div>
