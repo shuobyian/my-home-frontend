@@ -194,4 +194,15 @@ export const styles = {
     height: var(--ui-badge-size);
     object-fit: contain;
   `,
+
+  // 그림이 없을 때의 기본 그림. icon 뒤에 둔다(필요 재료 태그의 기본 그림과 같은 모양)
+  fallback: css`
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: var(--ui-font-size-sm);
+    color: var(--ui-color-primary);
+    background: var(--ui-color-primary-bg);
+    border-radius: var(--ui-radius-sm);
+  `,
 };

@@ -8,6 +8,7 @@ import {
   ChevronRightIcon,
   MinusIcon,
   Modal,
+  PictureIcon,
   PlusIcon,
   Text,
 } from "@/ui";
@@ -220,7 +221,8 @@ function Branch({ node, index, onPreview }: BranchProps) {
   );
 }
 
-// 칸 왼쪽의 작은 그림. 물품 그림은 누르면 크게 본다(기초 재료는 그림만)
+// 칸 왼쪽의 작은 그림. 물품 그림은 누르면 크게 본다(기초 재료는 그림만).
+// 그림이 없으면 기초 재료 표와 같은 기본 그림(PictureIcon)을 같은 크기로 보여 준다
 function Thumb({
   node,
   onPreview,
@@ -229,10 +231,12 @@ function Thumb({
   onPreview: (node: RecipeNode) => void;
 }) {
   const [failed, setFailed] = useState(false);
-  // 그림이 없는 물품·재료도 있어, 자리만 둔다
-  if (failed) return <span css={styles.icon} />;
   const basic = node.kind === "basic";
-  const img = (
+  const img = failed ? (
+    <span aria-hidden='true' css={[styles.icon, styles.fallback]}>
+      <PictureIcon />
+    </span>
+  ) : (
     <img
       src={basic ? getMaterialImageUrl(node.name) : getItemIconUrl(node.name)}
       alt=''
@@ -245,6 +249,7 @@ function Thumb({
     />
   );
   if (basic) return img;
+  // 아이콘이 없어도 물품 사진은 있을 수 있어 기본 그림도 누를 수 있다
   return (
     <button
       type='button'
