@@ -144,8 +144,17 @@ export const styles = {
   drawerBody: css`
     flex: 1;
     min-height: 0;
-    padding: var(--ui-space-5);
+    padding: var(--ui-space-2) var(--ui-space-5);
     overflow: auto;
+  `,
+
+  // 서랍 아래에 고정된 영역. 본문 스크롤과 선으로 나눈다
+  drawerFooter: css`
+    display: flex;
+    flex: none;
+    flex-direction: column;
+    padding: var(--ui-space-4) var(--ui-space-5);
+    border-top: var(--ui-border-width) solid var(--ui-color-border-secondary);
   `,
 
   // 화면 아래에 붙어 올라오는 시트. 내용이 길면 화면 높이의 85%에서 멈추고 안에서 스크롤한다
