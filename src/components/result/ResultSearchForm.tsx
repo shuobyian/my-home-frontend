@@ -4,9 +4,12 @@ import { CATEGORY_OPTIONS, TOOL_OPTIONS } from "@/domain/labels";
 import { ResultSearchState, SERIES_OPTIONS } from "@/domain/resultSearch";
 import { styles } from "./ResultSearchForm.styles";
 import { useState } from "react";
-import { Field, Select } from "@/ui";
+import { breakpoints, Field, Select, useMediaQuery } from "@/ui";
 
 const ALL = "ALL";
+// 이보다 좁은 화면은 라벨을 숨기고 여백을 줄여 필터 높이를 낮춘다.
+// 고르는 칸은 "시리즈-전체"처럼 값에 이름이 드러나고, 숨긴 라벨은 스크린 리더가 읽는다
+const COMPACT_QUERY = `(max-width: ${parseInt(breakpoints.tablet) - 1}px)`;
 
 interface ResultSearchFormProps {
   // 현재 검색 조건. 뒤로 가기 등으로 바뀌면 입력창도 맞춘다.
@@ -25,12 +28,13 @@ export function ResultSearchForm({
   // 주소는 이름의 앞뒤 공백을 지우므로, 공백만 다르면 입력한 글자를 그대로 보인다(입력 중 친 공백이 사라지지 않게)
   const [typed, setTyped] = useState(filter.name);
   const name = typed.trim() === filter.name ? typed : filter.name;
+  const compact = useMediaQuery(COMPACT_QUERY);
 
   return (
-    <Panel>
+    <Panel style={compact ? { padding: "var(--ui-space-3)" } : undefined}>
       <div role='search' css={styles.search}>
         <div css={styles.name}>
-          <Field label='물품명'>
+          <Field label='물품명' hideLabel={compact}>
             <DebounceInput
               aria-label='물품명'
               placeholder='물품명 입력'
@@ -44,7 +48,7 @@ export function ResultSearchForm({
             />
           </Field>
         </div>
-        <Field label='시리즈'>
+        <Field label='시리즈' hideLabel={compact}>
           <Select
             aria-label='시리즈'
             value={filter.series ?? ALL}
@@ -54,7 +58,7 @@ export function ResultSearchForm({
             options={[{ value: ALL, label: "시리즈-전체" }, ...SERIES_OPTIONS]}
           />
         </Field>
-        <Field label='도구'>
+        <Field label='도구' hideLabel={compact}>
           <Select
             aria-label='도구'
             value={filter.tool ?? ALL}
@@ -64,7 +68,7 @@ export function ResultSearchForm({
             options={[{ value: ALL, label: "도구-전체" }, ...TOOL_OPTIONS]}
           />
         </Field>
-        <Field label='카테고리'>
+        <Field label='카테고리' hideLabel={compact}>
           <Select
             aria-label='카테고리'
             value={filter.category ?? ALL}

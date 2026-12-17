@@ -8,10 +8,11 @@ export const styles = {
       auto-fit,
       minmax(min(100%, var(--ui-filter-min-width)), 1fr)
     );
-    gap: var(--ui-space-4);
+    gap: var(--ui-space-2);
     align-items: end;
 
     @media (min-width: ${breakpoints.tablet}) {
+      gap: var(--ui-space-4);
       grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
     }
   `,
