@@ -122,16 +122,52 @@ export const styles = {
   `,
 
   product: css`
-    cursor: pointer;
-
     &:hover {
       border-color: var(--ui-color-primary-border);
     }
+  `,
+
+  // 물품 칸의 이름 부분(누르면 펼친다)
+  toggle: css`
+    display: inline-flex;
+    gap: var(--ui-space-2);
+    align-items: center;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    background: none;
+    border: 0;
+    border-radius: var(--ui-radius-sm);
 
     &:focus-visible {
       outline: none;
       box-shadow: var(--ui-focus-ring);
     }
+  `,
+
+  // 그림 버튼(누르면 크게 본다)
+  thumb: css`
+    display: inline-flex;
+    flex: none;
+    padding: 0;
+    cursor: zoom-in;
+    background: none;
+    border: 0;
+    border-radius: var(--ui-radius-sm);
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--ui-focus-ring);
+    }
+  `,
+
+  preview: css`
+    display: block;
+    width: 160px;
+    max-width: 100%;
+    height: auto;
+    margin: 0 auto;
   `,
 
   productOpen: css`
