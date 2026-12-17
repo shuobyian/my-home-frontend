@@ -104,13 +104,19 @@ export function RecipeTree({
   const [hover, setHover] = useState<HoverTarget>();
   // 그림에서 팝오버로 마우스를 옮기는 동안 닫히지 않도록 조금 늦게 닫는다
   const hideTimerRef = useRef<number>(undefined);
-  // 더블클릭으로 다 펼친 맨 위 칸을 맵 왼쪽 가운데로 옮긴다(펼치면 칸이 자식들 가운데로 옮겨져 화면 밖에 날 수 있다)
+  // 열거나 닫은 칸을 맵 세로 가운데로 옮긴다. 펼치면 칸이 자식들 가운데로 옮겨지고,
+  // 닫으면 맵이 줄어 빈 곳만 보일 수 있어서다. 가로는 화면 밖으로 나간 경우에만 당긴다
   const focusNode = useCallback((el: HTMLElement) => {
     const viewport = viewportRef.current;
     if (!viewport) return;
     const vp = viewport.getBoundingClientRect();
     const node = el.getBoundingClientRect();
-    const dx = vp.left + EDGE - node.left;
+    const dx =
+      node.left < vp.left + EDGE
+        ? vp.left + EDGE - node.left
+        : node.right > vp.right - EDGE
+          ? Math.max(vp.right - EDGE - node.right, vp.left + EDGE - node.left)
+          : 0;
     const dy = vp.top + vp.height / 2 - (node.top + node.height / 2);
     setView((v) =>
       clampView(
@@ -251,7 +257,8 @@ export function RecipeTree({
                 node={node}
                 index={index}
                 onHover={hoverThumb}
-                onExpandAll={focusNode}
+                onFocusNode={focusNode}
+                root
               />
             ))}
           </div>
@@ -275,14 +282,22 @@ interface BranchProps {
   node: RecipeNode;
   index: ReadonlyMap<string, Product>;
   onHover: (target?: HoverTarget) => void;
-  // 맨 위 칸에만 준다. 더블클릭하면 아래를 끝까지 펼친 뒤 그 칸을 넘겨 맵이 비추게 한다
-  onExpandAll?: (node: HTMLElement) => void;
+  // 열거나 닫은 뒤 이 칸을 넘겨 맵이 비추게 한다
+  onFocusNode: (node: HTMLElement) => void;
+  // 맨 위 칸. 더블클릭하면 아래를 끝까지 펼친다
+  root?: boolean;
   // 처음 그릴 때 이 칸과 그 아래를 모두 펼친다(맨 위 칸 더블클릭)
   expandAll?: boolean;
 }
 
-function Branch({ node, index, onHover, onExpandAll, expandAll }: BranchProps) {
-  const root = !!onExpandAll;
+function Branch({
+  node,
+  index,
+  onHover,
+  onFocusNode,
+  root,
+  expandAll,
+}: BranchProps) {
   const nodeRef = useRef<HTMLDivElement>(null);
   // 연 칸의 자식만 그린다. 전체를 미리 펼치면 깊은 레시피에서 칸 수가 크게 늘어난다
   const [open, setOpen] = useState(!!expandAll);
@@ -290,17 +305,20 @@ function Branch({ node, index, onHover, onExpandAll, expandAll }: BranchProps) {
   const [expandChildren, setExpandChildren] = useState(!!expandAll);
   // 더블클릭할 때마다 자식을 새로 그려, 이미 열려 있던 자식도 끝까지 펼친다
   const [expandRun, setExpandRun] = useState(0);
+  // 누를 때마다 늘려, 다시 그려진 뒤 이 칸으로 맵을 옮긴다
+  const [focusRun, setFocusRun] = useState(0);
   const clickTimerRef = useRef<number>(undefined);
   const expandable = node.kind === "product";
 
-  // 펼친 칸이 그려진 뒤(크기가 정해진 뒤) 위치를 잰다
+  // 열고 닫은 칸이 그려진 뒤(크기가 정해진 뒤) 위치를 잰다
   useLayoutEffect(() => {
-    if (expandRun > 0 && nodeRef.current) onExpandAll?.(nodeRef.current);
-  }, [expandRun, onExpandAll]);
+    if (focusRun > 0 && nodeRef.current) onFocusNode(nodeRef.current);
+  }, [focusRun, onFocusNode]);
 
   const toggle = () => {
     setOpen((o) => !o);
     setExpandChildren(false);
+    setFocusRun((n) => n + 1);
   };
   // 맨 위 칸은 열리면 펼친 자식들의 가운데로 옮겨져, 두 번째 클릭이 다른 곳에 떨어진다.
   // 그래서 한 번 클릭은 더블클릭인지 볼 동안 기다렸다가 연다(키보드 클릭은 바로)
@@ -315,6 +333,7 @@ function Branch({ node, index, onHover, onExpandAll, expandAll }: BranchProps) {
     setOpen(true);
     setExpandChildren(true);
     setExpandRun((n) => n + 1);
+    setFocusRun((n) => n + 1);
   };
 
   return (
@@ -354,6 +373,7 @@ function Branch({ node, index, onHover, onExpandAll, expandAll }: BranchProps) {
                 node={child}
                 index={index}
                 onHover={onHover}
+                onFocusNode={onFocusNode}
                 expandAll={expandChildren}
               />
             </div>
