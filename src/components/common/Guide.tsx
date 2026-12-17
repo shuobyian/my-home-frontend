@@ -1,6 +1,7 @@
 import { styles } from "@/components/common/Guide.styles";
-import { ReactNode } from "react";
-import { InfoIcon, Title } from "@/ui";
+import { readJSON, STORAGE_KEY, writeJSON } from "@/lib/storage";
+import { ReactNode, useId, useState } from "react";
+import { ChevronRightIcon, InfoIcon, Title } from "@/ui";
 
 interface GuideProps {
   title: ReactNode;
@@ -10,21 +11,71 @@ interface GuideProps {
   steps?: ReactNode;
   // 단계 아래에 둘 화면별 내용
   children?: ReactNode;
+  // 주면 768px 미만에서 내용을 접을 수 있고, 접은 상태를 이 이름으로 기억한다(다음 방문에도 접힘).
+  // 768px 이상은 늘 펼친다. 주 버튼(action)은 접어도 보인다
+  collapseId?: string;
 }
 
+const collapsedIds = (): string[] => {
+  const saved = readJSON(STORAGE_KEY.GUIDE_COLLAPSED);
+  return Array.isArray(saved)
+    ? saved.filter((id): id is string => typeof id === "string")
+    : [];
+};
+
 // 화면 위쪽의 사용 안내 카드
-export function Guide({ title, action, steps, children }: GuideProps) {
+export function Guide({
+  title,
+  action,
+  steps,
+  children,
+  collapseId,
+}: GuideProps) {
+  const bodyId = useId();
+  const hasBody = Boolean(steps || children);
+  const collapsible = collapseId !== undefined && hasBody;
+  const [collapsed, setCollapsed] = useState(
+    () => collapsible && collapsedIds().includes(collapseId)
+  );
+
+  const toggle = () => {
+    if (collapseId === undefined) return;
+    const next = !collapsed;
+    setCollapsed(next);
+    const others = collapsedIds().filter((id) => id !== collapseId);
+    writeJSON(
+      STORAGE_KEY.GUIDE_COLLAPSED,
+      next ? [...others, collapseId] : others
+    );
+  };
+
   return (
     <section css={styles.guide}>
-      <span css={styles.icon}>
-        <InfoIcon />
-      </span>
-      <Title level={2} css={styles.title}>
-        {title}
-      </Title>
+      <div css={styles.header}>
+        <span css={styles.icon}>
+          <InfoIcon />
+        </span>
+        <Title level={2} css={styles.title}>
+          {title}
+        </Title>
+        {collapsible && (
+          <button
+            type='button'
+            css={styles.toggle}
+            aria-label={collapsed ? "안내 펼치기" : "안내 접기"}
+            aria-expanded={!collapsed}
+            aria-controls={bodyId}
+            onClick={toggle}
+          >
+            <span css={[styles.chevron, !collapsed && styles.chevronOpen]}>
+              <ChevronRightIcon />
+            </span>
+          </button>
+        )}
+      </div>
       {action && <div css={styles.action}>{action}</div>}
-      {(steps || children) && (
-        <div css={styles.body}>
+      {hasBody && (
+        <div id={bodyId} css={[styles.body, collapsed && styles.bodyCollapsed]}>
           {steps && <ol css={styles.steps}>{steps}</ol>}
           {children}
         </div>

@@ -7,6 +7,7 @@ import { tokenDeclarations } from "./tokens";
 //   bg-layout을 바꾸면 index.html의 첫 화면 색도 바꾼다.
 // - a: 기본 파란 밑줄 대신 주 색으로
 // - :focus-visible: 키보드 포커스 표시. 미지원 브라우저는 기본 외곽선이 그대로 보인다(이 규칙만 따로 둔다)
+// - html: 스크롤바 자리를 늘 비워 두어 스크롤바가 생기고 사라져도 화면이 밀리지 않게 한다
 // - .ui-sr-only: 화면에서는 숨기고 스크린 리더에는 읽힌다
 export const globalStyles = css`
   :root {
@@ -17,6 +18,11 @@ export const globalStyles = css`
   *::before,
   *::after {
     box-sizing: border-box;
+  }
+
+  /* 스크롤바 자리를 늘 비워 둔다. 내용 길이나 대화상자의 스크롤 잠금으로 스크롤바가 생기고 사라져도 화면이 좌우로 밀리지 않는다 */
+  html {
+    scrollbar-gutter: stable;
   }
 
   body {

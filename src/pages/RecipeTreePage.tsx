@@ -53,6 +53,7 @@ export function RecipeTreePage() {
     <Stack vertical gap='var(--ui-page-gap)'>
       <Guide
         title='물품에서 하위 물품, 기초 재료로 이어지는 레시피를 볼 수 있습니다.'
+        collapseId='recipe-tree'
         steps={
           <>
             <li>
@@ -68,10 +69,13 @@ export function RecipeTreePage() {
             </li>
             <li>
               물품 그림에 마우스를 올리면 홈 상세와 같은 사진·필요 재료·기초
-              재료 표가 옆에 뜹니다.
+              재료 표가 옆에 뜹니다.{" "}
+              <Text tone='secondary'>
+                모바일에서는 그림을 누르면 화면 아래에서 올라옵니다.
+              </Text>
             </li>
             <li>
-              맵은 드래그나 휠로 옮기고, Ctrl+휠·핀치·<Text strong>+</Text>{" "}
+              맵은 드래그로 옮기고, Ctrl+휠·핀치·<Text strong>+</Text>{" "}
               <Text strong>−</Text> 버튼으로 확대·축소합니다.{" "}
               <Text strong>처음 위치</Text>를 누르면 처음 자리로 돌아갑니다.
             </li>
