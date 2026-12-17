@@ -151,7 +151,7 @@ export const styles = {
     display: inline-flex;
     flex: none;
     padding: 0;
-    cursor: zoom-in;
+    cursor: pointer;
     background: none;
     border: 0;
     border-radius: var(--ui-radius-sm);
@@ -193,6 +193,21 @@ export const styles = {
     width: var(--ui-badge-size);
     height: var(--ui-badge-size);
     object-fit: contain;
+  `,
+
+  // 물품 사진 팝오버. 위치·폭은 RecipeTree가 정한다. 올린 그림의 hover를 빼앗지 않게 포인터를 통과시킨다
+  popover: css`
+    position: fixed;
+    z-index: var(--ui-z-overlay);
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-2);
+    padding: var(--ui-space-3);
+    pointer-events: none;
+    background: var(--ui-color-bg-container);
+    border: 1px solid var(--ui-color-border-secondary);
+    border-radius: var(--ui-radius-lg);
+    box-shadow: var(--ui-shadow-lg);
   `,
 
   // 그림이 없을 때의 기본 그림. icon 뒤에 둔다(필요 재료 태그의 기본 그림과 같은 모양)

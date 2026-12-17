@@ -7,17 +7,23 @@ import {
   Button,
   ChevronRightIcon,
   MinusIcon,
-  Modal,
   PictureIcon,
   PlusIcon,
   Text,
 } from "@/ui";
 import { PointerEvent, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { styles } from "./RecipeTree.styles";
 
 interface RecipeTreeProps {
   roots: readonly RecipeNode[];
   index: ReadonlyMap<string, Product>;
+}
+
+// 그림에 올린 물품과 그 그림의 화면 위치
+interface HoverTarget {
+  name: string;
+  rect: DOMRect;
 }
 
 interface View {
@@ -50,13 +56,8 @@ export function RecipeTree({ roots, index }: RecipeTreeProps) {
   const dragRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   // 드래그를 끝낸 직후의 클릭은 칸을 펼치지 않는다
   const suppressClickRef = useRef(false);
-  // 크게 볼 칸. 닫는 동안에도 내용이 남도록 열림 여부를 따로 둔다
-  const [preview, setPreview] = useState<RecipeNode>();
-  const [previewOpen, setPreviewOpen] = useState(false);
-  const openPreview = (node: RecipeNode) => {
-    setPreview(node);
-    setPreviewOpen(true);
-  };
+  // 사진을 띄울 물품. 맵이 움직이면 그림 위치가 바뀌므로 닫는다
+  const [hover, setHover] = useState<HoverTarget>();
 
   // React의 onWheel은 passive라 페이지 스크롤을 막을 수 없어 직접 붙인다
   useEffect(() => {
@@ -64,6 +65,7 @@ export function RecipeTree({ roots, index }: RecipeTreeProps) {
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
       e.preventDefault();
+      setHover(undefined);
       if (e.ctrlKey) {
         const rect = el.getBoundingClientRect();
         const factor = Math.exp(-e.deltaY * 0.01);
@@ -81,6 +83,7 @@ export function RecipeTree({ roots, index }: RecipeTreeProps) {
   const zoomCenter = (factor: number) => {
     const el = viewportRef.current;
     if (!el) return;
+    setHover(undefined);
     setView((v) => zoomAt(v, factor, el.clientWidth / 2, el.clientHeight / 2));
   };
 
@@ -99,6 +102,7 @@ export function RecipeTree({ roots, index }: RecipeTreeProps) {
       if (Math.hypot(dx, dy) < DRAG_THRESHOLD) return;
       d.moved = true;
       e.currentTarget.setPointerCapture(e.pointerId);
+      setHover(undefined);
     }
     d.x = e.clientX;
     d.y = e.clientY;
@@ -150,21 +154,13 @@ export function RecipeTree({ roots, index }: RecipeTreeProps) {
                 key={node.name}
                 node={node}
                 index={index}
-                onPreview={openPreview}
+                onHover={setHover}
               />
             ))}
           </div>
         </div>
       </div>
-      {/* 맵 창 밖에 두어, 모달 안에서 끌어도 맵이 움직이지 않게 한다 */}
-      <Modal
-        open={previewOpen}
-        title={preview?.name}
-        width={360}
-        onClose={() => setPreviewOpen(false)}
-      >
-        {preview && <ItemImage name={preview.name} variant='detail' />}
-      </Modal>
+      {hover && <ImagePopover {...hover} />}
     </>
   );
 }
@@ -172,10 +168,10 @@ export function RecipeTree({ roots, index }: RecipeTreeProps) {
 interface BranchProps {
   node: RecipeNode;
   index: ReadonlyMap<string, Product>;
-  onPreview: (node: RecipeNode) => void;
+  onHover: (target?: HoverTarget) => void;
 }
 
-function Branch({ node, index, onPreview }: BranchProps) {
+function Branch({ node, index, onHover }: BranchProps) {
   // 연 칸의 자식만 그린다. 전체를 미리 펼치면 깊은 레시피에서 칸 수가 크게 늘어난다
   const [open, setOpen] = useState(false);
   const expandable = node.kind === "product";
@@ -191,7 +187,7 @@ function Branch({ node, index, onPreview }: BranchProps) {
           (node.kind === "missing" || node.kind === "cycle") && styles.problem,
         ]}
       >
-        <Thumb node={node} onPreview={onPreview} />
+        <Thumb node={node} onHover={onHover} />
         {expandable ? (
           <button
             type='button'
@@ -212,7 +208,7 @@ function Branch({ node, index, onPreview }: BranchProps) {
         <div css={styles.children}>
           {childNodes(node, index).map((child) => (
             <div key={child.name} css={styles.child}>
-              <Branch node={child} index={index} onPreview={onPreview} />
+              <Branch node={child} index={index} onHover={onHover} />
             </div>
           ))}
         </div>
@@ -221,14 +217,14 @@ function Branch({ node, index, onPreview }: BranchProps) {
   );
 }
 
-// 칸 왼쪽의 작은 그림. 물품 그림은 누르면 크게 본다(기초 재료는 그림만).
+// 칸 왼쪽의 작은 그림. 물품 그림에 올리거나 포커스하면 사진을 옆에 띄운다(기초 재료는 그림만).
 // 그림이 없으면 기초 재료 표와 같은 기본 그림(PictureIcon)을 같은 크기로 보여 준다
 function Thumb({
   node,
-  onPreview,
+  onHover,
 }: {
   node: RecipeNode;
-  onPreview: (node: RecipeNode) => void;
+  onHover: (target?: HoverTarget) => void;
 }) {
   const [failed, setFailed] = useState(false);
   const basic = node.kind === "basic";
@@ -249,13 +245,20 @@ function Thumb({
     />
   );
   if (basic) return img;
-  // 아이콘이 없어도 물품 사진은 있을 수 있어 기본 그림도 누를 수 있다
+  // 아이콘이 없어도 물품 사진은 있을 수 있어 기본 그림에도 띄운다.
+  // 키보드·터치로도 보도록 포커스할 수 있는 버튼으로 둔다
+  const show = (el: HTMLElement) =>
+    onHover({ name: node.name, rect: el.getBoundingClientRect() });
+  const hide = () => onHover(undefined);
   return (
     <button
       type='button'
       css={styles.thumb}
-      aria-label={`${node.name} 그림 크게 보기`}
-      onClick={() => onPreview(node)}
+      aria-label={`${node.name} 사진 보기`}
+      onPointerEnter={(e) => show(e.currentTarget)}
+      onPointerLeave={hide}
+      onFocus={(e) => show(e.currentTarget)}
+      onBlur={hide}
     >
       {img}
     </button>
@@ -280,5 +283,35 @@ function Label({ node }: { node: RecipeNode }) {
       )}
       {note && <Text tone='danger'>{note}</Text>}
     </>
+  );
+}
+
+// 사진 팝오버 크기(사진 300px + 안쪽 여백). 높이는 화면 밖으로 넘지 않게 맞출 때만 쓰는 어림값이다
+const POPOVER_WIDTH = 324;
+const POPOVER_HEIGHT = 360;
+const POPOVER_GAP = 8;
+
+// 그림 오른쪽에 사진을 띄우고, 오른쪽에 자리가 없으면 왼쪽에 띄운다.
+// 맵 내용은 transform이 걸려 있어 position: fixed가 화면 기준이 되도록 body에 그린다
+function ImagePopover({ name, rect }: HoverTarget) {
+  const fitsRight =
+    rect.right + POPOVER_GAP + POPOVER_WIDTH <= window.innerWidth;
+  const left = fitsRight
+    ? rect.right + POPOVER_GAP
+    : Math.max(POPOVER_GAP, rect.left - POPOVER_GAP - POPOVER_WIDTH);
+  const top = Math.min(
+    Math.max(POPOVER_GAP, rect.top + rect.height / 2 - POPOVER_HEIGHT / 2),
+    window.innerHeight - POPOVER_HEIGHT - POPOVER_GAP
+  );
+  return createPortal(
+    <div
+      role='tooltip'
+      css={styles.popover}
+      style={{ left, top, width: POPOVER_WIDTH }}
+    >
+      <Text strong>{name}</Text>
+      <ItemImage name={name} variant='detail' />
+    </div>,
+    document.body
   );
 }
