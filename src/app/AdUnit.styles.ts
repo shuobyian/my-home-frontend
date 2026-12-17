@@ -4,6 +4,14 @@ import { css } from "@emotion/react";
 export const SIDE_AD_WIDTH = "160px";
 const SIDE_AD_HEIGHT = "600px";
 
+// AdSense가 보낼 광고가 없다고 응답하면 <ins>에 data-ad-status="unfilled"를 붙인다.
+// 그때는 광고 칸(여백 포함)을 통째로 숨겨 빈 자리를 남기지 않는다
+const hideWhenUnfilled = `
+  &:has(> ins[data-ad-status="unfilled"]) {
+    display: none;
+  }
+`;
+
 export const styles = {
   // 본문과 footer 사이의 배너. 광고가 가로 폭을 넘지 않게 하고 위로 띄운다
   // 광고 iframe에 어떤 z-index가 붙어도 떠 있는 메뉴(z-index 10)를 넘지 못하도록
@@ -16,6 +24,8 @@ export const styles = {
     margin-top: var(--ui-space-5);
     overflow: hidden;
     text-align: center;
+
+    ${hideWhenUnfilled}
   `,
 
   bannerIns: css`
@@ -34,6 +44,8 @@ export const styles = {
     align-self: flex-start;
     width: ${SIDE_AD_WIDTH};
     margin: var(--ui-space-5) 0 0 var(--ui-space-5);
+
+    ${hideWhenUnfilled}
   `,
 
   sideIns: css`
