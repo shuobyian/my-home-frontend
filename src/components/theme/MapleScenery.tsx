@@ -1,5 +1,5 @@
 import { getMaterialImageUrl } from "@/lib/image";
-import { styles } from "./Scenery.styles";
+import { styles } from "./MapleScenery.styles";
 import { Terrain } from "./Terrain";
 
 function Cloud() {
@@ -93,9 +93,9 @@ function Ladder({ x, y, height }: { x: number; y: number; height: number }) {
 
 const FENCE = [214, 228, 242, 256];
 
-// 화면 맨 위 배경: 하늘, 흘러가는 구름, 언덕, 발판 위의 집과 별 열매 나무. 모두 장식이라 스크린 리더에서는 숨긴다.
+// 메이플스토리 테마의 화면 맨 위 배경: 하늘, 흘러가는 구름, 언덕, 발판 위의 집과 별 열매 나무. 모두 장식이라 스크린 리더에서는 숨긴다.
 // 별 열매는 게임 재료 그림을 그대로 쓴다.
-export function Scenery() {
+export function MapleScenery() {
   return (
     <div css={styles.scenery} aria-hidden='true'>
       <div css={styles.cloudLeft}>

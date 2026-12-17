@@ -35,7 +35,7 @@ export const styles = {
     height: 88px;
     font-size: var(--ui-space-7);
     line-height: 1;
-    color: var(--ui-palette-plum-500);
+    color: var(--ui-color-primary-line);
     background: var(--ui-color-primary-bg);
     border: var(--ui-border-width) dashed var(--ui-color-primary-border);
     border-radius: var(--ui-radius-full);

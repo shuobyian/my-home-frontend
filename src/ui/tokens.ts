@@ -1,5 +1,5 @@
 // 기본 값 → 의미 → 컴포넌트 순으로 연결한다. 화면에서는 의미·컴포넌트 토큰을 쓴다.
-// CSS 변수로 내보내므로 중첩된 영역에서 같은 토큰을 덮어쓸 수 있다.
+// 색·글꼴처럼 테마마다 다른 의미 토큰은 themes에, 모든 테마가 함께 쓰는 값은 나머지에 둔다.
 export const primitiveTokens = {
   "--ui-palette-white": "#ffffff",
   "--ui-palette-plum-50": "#f9f2ff",
@@ -43,6 +43,35 @@ export const primitiveTokens = {
   "--ui-palette-wood-700": "#7d4a26",
   "--ui-palette-wood-900": "#4e2b14",
   "--ui-palette-slate-500": "#736a96",
+  // 놀러와 마이홈 테마: 나무 틀(cocoa), 숲(forest), 벽지(powder), 리본·딸기(rose), 종이(paper)
+  "--ui-palette-cocoa-50": "#fbf3e7",
+  "--ui-palette-cocoa-100": "#f3e6d4",
+  "--ui-palette-cocoa-200": "#e6d1b6",
+  "--ui-palette-cocoa-300": "#cdae8c",
+  "--ui-palette-cocoa-400": "#a98a70",
+  "--ui-palette-cocoa-500": "#87624d",
+  "--ui-palette-cocoa-600": "#6c4a39",
+  "--ui-palette-cocoa-700": "#593a2c",
+  "--ui-palette-cocoa-900": "#3d261c",
+  "--ui-palette-forest-50": "#f0f6e6",
+  "--ui-palette-forest-200": "#c8dcae",
+  "--ui-palette-forest-400": "#7ba860",
+  "--ui-palette-forest-600": "#4a7a45",
+  "--ui-palette-forest-700": "#396638",
+  "--ui-palette-forest-800": "#2c522f",
+  "--ui-palette-forest-900": "#213f25",
+  "--ui-palette-powder-100": "#e2eef1",
+  "--ui-palette-powder-400": "#86b3c6",
+  "--ui-palette-powder-600": "#44809b",
+  "--ui-palette-rose-50": "#fff2ef",
+  "--ui-palette-rose-200": "#ffd3d3",
+  "--ui-palette-rose-300": "#ffb7bc",
+  "--ui-palette-rose-400": "#fba2ab",
+  "--ui-palette-rose-600": "#cf5f76",
+  "--ui-palette-rose-900": "#65202f",
+  "--ui-palette-lavender-500": "#8a6cb0",
+  "--ui-palette-honey-600": "#b9781f",
+  "--ui-palette-paper": "#fffdf7",
   "--ui-palette-green-50": "#edf7ef",
   "--ui-palette-green-700": "#28713d",
   "--ui-palette-amber-50": "#fff7e5",
@@ -71,8 +100,6 @@ export const primitiveTokens = {
 
   "--ui-font-family":
     '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Helvetica Neue", Arial, sans-serif',
-  // 제목·버튼·메뉴에 쓰는 둥근 글꼴(메이플스토리 서체, index.html의 @font-face). 표와 본문은 읽기 쉬운 시스템 글꼴을 쓴다
-  "--ui-font-family-display": "Maplestory, var(--ui-font-family)",
   "--ui-font-family-code":
     'source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace',
   "--ui-font-size-xs": "11px",
@@ -99,8 +126,6 @@ export const primitiveTokens = {
   "--ui-border-width": "2px",
   // 표의 칸 선처럼 촘촘히 반복되는 선
   "--ui-line-width": "1px",
-  // 누를 수 있는 것(버튼 등)의 아래 두께. 누르면 이만큼 내려앉는다
-  "--ui-lip": "4px",
   "--ui-focus-width": "2px",
   "--ui-opacity-busy": "0.65",
   "--ui-duration-fast": "140ms",
@@ -111,24 +136,8 @@ export const primitiveTokens = {
   "--ui-ease-pop": "cubic-bezier(0.34, 1.56, 0.64, 1)",
 } as const;
 
+// 모든 테마가 함께 쓰는 의미 토큰(상태 색, 움직임, 쌓이는 순서)
 export const semanticTokens = {
-  "--ui-color-primary": "var(--ui-palette-plum-700)",
-  "--ui-color-primary-hover": "var(--ui-palette-plum-600)",
-  "--ui-color-primary-active": "var(--ui-palette-plum-800)",
-  "--ui-color-primary-bg": "var(--ui-palette-plum-50)",
-  "--ui-color-primary-border": "var(--ui-palette-plum-200)",
-  "--ui-color-primary-edge": "var(--ui-palette-plum-900)",
-  // 담기처럼 가장 자주 누르는 동작과 금액
-  "--ui-color-accent": "var(--ui-palette-sun-400)",
-  "--ui-color-accent-hover": "var(--ui-palette-sun-500)",
-  "--ui-color-accent-bg": "var(--ui-palette-sun-50)",
-  "--ui-color-accent-soft": "var(--ui-palette-sun-200)",
-  "--ui-color-accent-edge": "var(--ui-palette-sun-600)",
-  "--ui-color-accent-text": "var(--ui-palette-sun-900)",
-  "--ui-color-text": "var(--ui-palette-neutral-900)",
-  "--ui-color-text-secondary": "var(--ui-palette-neutral-600)",
-  "--ui-color-text-placeholder": "var(--ui-palette-neutral-500)",
-  "--ui-color-text-disabled": "var(--ui-palette-neutral-400)",
   "--ui-color-text-inverse": "var(--ui-palette-white)",
   "--ui-color-success": "var(--ui-palette-green-700)",
   "--ui-color-success-bg": "var(--ui-palette-green-50)",
@@ -143,13 +152,74 @@ export const semanticTokens = {
   "--ui-color-info": "var(--ui-palette-blue-700)",
   "--ui-color-info-bg": "var(--ui-palette-blue-50)",
   "--ui-color-info-border": "var(--ui-palette-blue-200)",
+  "--ui-motion": "var(--ui-duration-normal) var(--ui-ease)",
+  "--ui-z-nav": "10",
+  "--ui-z-nav-admin": "11",
+  "--ui-z-overlay": "1000",
+  "--ui-z-toast": "1100",
+} as const;
+
+const mapleTheme = {
+  // 제목·버튼·메뉴에 쓰는 글꼴(index.html의 @font-face). 표와 본문은 어느 테마나 읽기 쉬운 시스템 글꼴을 쓴다
+  "--ui-font-family-display": "Maplestory, var(--ui-font-family)",
+  // 누를 수 있는 것(버튼 등)의 아래 두께. 누르면 이만큼 내려앉는다
+  "--ui-lip": "4px",
+  // 버튼 위쪽의 윤기(안쪽 그림자)
+  "--ui-button-gloss": "inset 0 2px 0 rgba(255, 255, 255, 0.4)",
+  // 헤더와 본문 사이. 배경 그림(components/theme)이 보이는 자리다
+  "--ui-header-gap-compact": "var(--ui-space-5)",
+  "--ui-header-gap": "var(--ui-space-7)",
+
+  "--ui-color-primary": "var(--ui-palette-plum-700)",
+  "--ui-color-primary-hover": "var(--ui-palette-plum-600)",
+  "--ui-color-primary-active": "var(--ui-palette-plum-800)",
+  "--ui-color-primary-bg": "var(--ui-palette-plum-50)",
+  "--ui-color-primary-border": "var(--ui-palette-plum-200)",
+  "--ui-color-primary-edge": "var(--ui-palette-plum-900)",
+  // 마우스를 올린 테두리·스크롤바·빈 상태 그림처럼 글자가 아닌 주 색
+  "--ui-color-primary-line": "var(--ui-palette-plum-500)",
+  // 담기처럼 가장 자주 누르는 동작과 금액
+  "--ui-color-accent": "var(--ui-palette-sun-400)",
+  "--ui-color-accent-hover": "var(--ui-palette-sun-500)",
+  "--ui-color-accent-bg": "var(--ui-palette-sun-50)",
+  "--ui-color-accent-soft": "var(--ui-palette-sun-200)",
+  "--ui-color-accent-edge": "var(--ui-palette-sun-600)",
+  "--ui-color-accent-text": "var(--ui-palette-sun-900)",
+  "--ui-color-text": "var(--ui-palette-neutral-900)",
+  "--ui-color-text-secondary": "var(--ui-palette-neutral-600)",
+  "--ui-color-text-placeholder": "var(--ui-palette-neutral-500)",
+  "--ui-color-text-disabled": "var(--ui-palette-neutral-400)",
   "--ui-color-bg-container": "var(--ui-palette-white)",
   "--ui-color-bg-layout": "var(--ui-palette-leaf-50)",
+  // 바탕색 위에 깔리는 무늬(background-image)
+  "--ui-wallpaper": "none",
   "--ui-color-bg-disabled": "var(--ui-palette-neutral-100)",
   "--ui-color-bg-hover": "var(--ui-palette-plum-50)",
   "--ui-color-fill-alter": "var(--ui-palette-neutral-25)",
   "--ui-color-border": "var(--ui-palette-neutral-300)",
   "--ui-color-border-secondary": "var(--ui-palette-neutral-200)",
+  // 안내 카드·알림의 틀, 메뉴 막대의 틀
+  "--ui-color-frame": "var(--ui-palette-plum-200)",
+  "--ui-color-nav-frame": "var(--ui-palette-neutral-200)",
+  // 창(Modal·Drawer·BottomSheet) 이름표
+  "--ui-color-plate": "var(--ui-palette-plum-700)",
+  "--ui-color-plate-edge": "var(--ui-palette-plum-800)",
+  // 헤더의 사이트 이름: 글자, 윗줄(게임 이름), 둘레 테
+  "--ui-color-logo": "var(--ui-palette-plum-700)",
+  "--ui-color-logo-game": "var(--ui-palette-neutral-900)",
+  "--ui-color-logo-line": "var(--ui-palette-white)",
+  // 담을 때 떠오르는 '+1': 글자, 안쪽 테, 바깥 테
+  "--ui-color-pop": "var(--ui-palette-coral-500)",
+  "--ui-color-pop-line": "var(--ui-palette-white)",
+  "--ui-color-pop-edge": "var(--ui-palette-coral-700)",
+  // 메뉴 아이콘 칸의 바탕색(흰 아이콘을 올린다)
+  "--ui-color-menu-home": "var(--ui-palette-coral-500)",
+  "--ui-color-menu-walnut": "var(--ui-palette-wood-500)",
+  "--ui-color-menu-free": "var(--ui-palette-sun-600)",
+  "--ui-color-menu-tree": "var(--ui-palette-leaf-600)",
+  "--ui-color-menu-inventory": "var(--ui-palette-sky-600)",
+  "--ui-color-menu-report": "var(--ui-palette-pink-500)",
+  "--ui-color-menu-admin": "var(--ui-palette-slate-500)",
   "--ui-color-mask": "rgba(47, 24, 74, 0.5)",
   "--ui-focus-ring": "0 0 0 4px rgba(160, 106, 217, 0.28)",
   // 풀밭에 놓인 판처럼 아래 두께(번짐 없는 그림자)와 부드러운 그림자를 함께 둔다
@@ -159,14 +229,91 @@ export const semanticTokens = {
     "0 4px 0 rgba(58, 84, 52, 0.2), 0 10px 24px rgba(58, 84, 52, 0.16)",
   "--ui-shadow-lg":
     "0 6px 0 rgba(47, 24, 74, 0.24), 0 24px 56px rgba(47, 24, 74, 0.3)",
-  "--ui-shadow": "var(--ui-shadow-lg)",
   "--ui-shadow-segmented": "0 2px 0 rgba(47, 24, 74, 0.16)",
-  "--ui-motion": "var(--ui-duration-normal) var(--ui-ease)",
-  "--ui-z-nav": "10",
-  "--ui-z-nav-admin": "11",
-  "--ui-z-overlay": "1000",
-  "--ui-z-toast": "1100",
 } as const;
+
+// 테마마다 값을 정하는 토큰. 한 테마에 더하면 모든 테마에 더해야 한다(빠지면 타입 오류)
+export type ThemeTokenName = keyof typeof mapleTheme;
+
+// 하늘색 벽지: 흰 꽃이 어긋나게 놓인 무늬. 글자가 바로 위에 놓이므로 옅게 둔다
+const WALLPAPER = `url("data:image/svg+xml,${encodeURIComponent(
+  "<svg xmlns='http://www.w3.org/2000/svg' width='72' height='72'><g fill='#fff' fill-opacity='.6'><g><circle cx='18' cy='13.5' r='3.6'/><circle cx='22.3' cy='16.6' r='3.6'/><circle cx='20.6' cy='21.6' r='3.6'/><circle cx='15.4' cy='21.6' r='3.6'/><circle cx='13.7' cy='16.6' r='3.6'/></g><g transform='translate(36 36)'><circle cx='18' cy='13.5' r='3.6'/><circle cx='22.3' cy='16.6' r='3.6'/><circle cx='20.6' cy='21.6' r='3.6'/><circle cx='15.4' cy='21.6' r='3.6'/><circle cx='13.7' cy='16.6' r='3.6'/></g></g><g fill='#f6dfa6' fill-opacity='.75'><circle cx='18' cy='18' r='2.4'/><circle cx='54' cy='54' r='2.4'/></g></svg>"
+)}")`;
+
+const myHomeTheme: Record<ThemeTokenName, string> = {
+  "--ui-font-family-display": "Cafe24Ssurround, var(--ui-font-family)",
+  "--ui-lip": "3px",
+  // 종이 위에 덧댄 천처럼 안쪽에 밝은 테를 두른다
+  "--ui-button-gloss": "inset 0 0 0 2px rgba(255, 255, 255, 0.38)",
+  "--ui-header-gap-compact": "96px",
+  "--ui-header-gap": "120px",
+
+  "--ui-color-primary": "var(--ui-palette-forest-700)",
+  "--ui-color-primary-hover": "var(--ui-palette-forest-600)",
+  "--ui-color-primary-active": "var(--ui-palette-forest-800)",
+  "--ui-color-primary-bg": "var(--ui-palette-forest-50)",
+  "--ui-color-primary-border": "var(--ui-palette-forest-200)",
+  "--ui-color-primary-edge": "var(--ui-palette-forest-900)",
+  "--ui-color-primary-line": "var(--ui-palette-forest-400)",
+  "--ui-color-accent": "var(--ui-palette-rose-300)",
+  "--ui-color-accent-hover": "var(--ui-palette-rose-400)",
+  "--ui-color-accent-bg": "var(--ui-palette-rose-50)",
+  "--ui-color-accent-soft": "var(--ui-palette-rose-200)",
+  "--ui-color-accent-edge": "var(--ui-palette-rose-600)",
+  "--ui-color-accent-text": "var(--ui-palette-rose-900)",
+  "--ui-color-text": "var(--ui-palette-cocoa-900)",
+  "--ui-color-text-secondary": "var(--ui-palette-cocoa-600)",
+  "--ui-color-text-placeholder": "var(--ui-palette-cocoa-500)",
+  "--ui-color-text-disabled": "var(--ui-palette-cocoa-400)",
+  "--ui-color-bg-container": "var(--ui-palette-paper)",
+  "--ui-color-bg-layout": "var(--ui-palette-powder-100)",
+  "--ui-wallpaper": WALLPAPER,
+  "--ui-color-bg-disabled": "var(--ui-palette-cocoa-100)",
+  "--ui-color-bg-hover": "var(--ui-palette-cocoa-50)",
+  "--ui-color-fill-alter": "var(--ui-palette-cocoa-50)",
+  "--ui-color-border": "var(--ui-palette-cocoa-300)",
+  "--ui-color-border-secondary": "var(--ui-palette-cocoa-200)",
+  "--ui-color-frame": "var(--ui-palette-cocoa-600)",
+  "--ui-color-nav-frame": "var(--ui-palette-cocoa-600)",
+  "--ui-color-plate": "var(--ui-palette-cocoa-600)",
+  "--ui-color-plate-edge": "var(--ui-palette-cocoa-700)",
+  "--ui-color-logo": "var(--ui-palette-wood-100)",
+  "--ui-color-logo-game": "var(--ui-palette-sun-200)",
+  "--ui-color-logo-line": "var(--ui-palette-cocoa-700)",
+  "--ui-color-pop": "var(--ui-palette-wood-100)",
+  "--ui-color-pop-line": "var(--ui-palette-cocoa-600)",
+  "--ui-color-pop-edge": "var(--ui-palette-cocoa-700)",
+  "--ui-color-menu-home": "var(--ui-palette-rose-600)",
+  "--ui-color-menu-walnut": "var(--ui-palette-cocoa-500)",
+  "--ui-color-menu-free": "var(--ui-palette-honey-600)",
+  "--ui-color-menu-tree": "var(--ui-palette-forest-600)",
+  "--ui-color-menu-inventory": "var(--ui-palette-powder-600)",
+  "--ui-color-menu-report": "var(--ui-palette-lavender-500)",
+  "--ui-color-menu-admin": "var(--ui-palette-cocoa-600)",
+  "--ui-color-mask": "rgba(45, 27, 20, 0.55)",
+  "--ui-focus-ring": "0 0 0 4px rgba(123, 168, 96, 0.32)",
+  "--ui-shadow-sm":
+    "0 2px 0 rgba(89, 58, 44, 0.14), 0 6px 14px rgba(89, 58, 44, 0.08)",
+  "--ui-shadow-md":
+    "0 3px 0 rgba(89, 58, 44, 0.22), 0 10px 24px rgba(89, 58, 44, 0.16)",
+  "--ui-shadow-lg":
+    "0 5px 0 rgba(61, 38, 28, 0.3), 0 24px 56px rgba(61, 38, 28, 0.32)",
+  "--ui-shadow-segmented": "0 2px 0 rgba(89, 58, 44, 0.18)",
+};
+
+// 이름은 서버가 주는 값(types/enums.ts SiteThemeType)과 같고, <html data-theme>에 그대로 쓴다
+export const themes = {
+  MYHOME: myHomeTheme,
+  MAPLESTORY: mapleTheme,
+} satisfies Record<string, Record<ThemeTokenName, string>>;
+export type ThemeName = keyof typeof themes;
+export const DEFAULT_THEME: ThemeName = "MYHOME";
+
+// 브라우저 주소창 색(meta theme-color). 배경 그림 맨 위의 하늘색과 맞춘다
+export const BROWSER_COLORS: Record<ThemeName, string> = {
+  MYHOME: "#b5dcec",
+  MAPLESTORY: "#69c7f4",
+};
 
 export const componentTokens = {
   "--ui-control-height": "40px",
@@ -200,6 +347,7 @@ export const designTokens = {
   ...primitiveTokens,
   ...semanticTokens,
   ...componentTokens,
+  ...themes[DEFAULT_THEME],
 } as const;
 
 export type DesignTokenName = keyof typeof designTokens;
@@ -211,6 +359,16 @@ export const breakpoints = {
   wide: "1280px",
 } as const;
 
-export const tokenDeclarations = Object.entries(designTokens)
-  .map(([name, value]) => `${name}: ${value};`)
-  .join("\n");
+const declare = (tokens: Readonly<Record<string, string>>) =>
+  Object.entries(tokens)
+    .map(([name, value]) => `${name}: ${value};`)
+    .join("\n");
+
+// :root에 모든 토큰(기본 테마 포함)을 두고, data-theme가 붙은 곳에서 그 테마의 값으로 덮어쓴다.
+// <html>뿐 아니라 화면의 일부에도 붙일 수 있다(관리자 테마 설정의 미리보기, ThemeScope)
+export const tokenRules = [
+  `:root { ${declare(designTokens)} }`,
+  ...Object.entries(themes).map(
+    ([name, tokens]) => `[data-theme="${name}"] { ${declare(tokens)} }`
+  ),
+].join("\n");

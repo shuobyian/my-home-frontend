@@ -95,7 +95,7 @@ export const styles = {
 
     &:hover,
     &:focus-within {
-      border-color: var(--ui-palette-plum-500);
+      border-color: var(--ui-color-primary-line);
       box-shadow: var(--ui-shadow-md);
     }
 

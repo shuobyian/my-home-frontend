@@ -25,7 +25,7 @@ export const styles = {
     border: var(--ui-border-width) solid var(--edge);
     border-radius: var(--ui-radius);
     box-shadow:
-      inset 0 2px 0 rgba(255, 255, 255, 0.4),
+      var(--ui-button-gloss),
       0 var(--ui-lip) 0 var(--edge);
     transition:
       color var(--ui-motion),
@@ -45,7 +45,7 @@ export const styles = {
 
     &:active:not(:disabled):not([aria-busy="true"]) {
       box-shadow:
-        inset 0 2px 0 rgba(255, 255, 255, 0.4),
+        var(--ui-button-gloss),
         0 1px 0 var(--edge);
       transform: translateY(calc(var(--ui-lip) - 1px));
     }
@@ -66,7 +66,7 @@ export const styles = {
 
   default: css`
     &:hover:not(:disabled) {
-      --edge: var(--ui-palette-plum-500);
+      --edge: var(--ui-color-primary-line);
       color: var(--ui-color-primary);
       background: var(--ui-color-bg-hover);
     }

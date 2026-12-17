@@ -7,12 +7,15 @@ import {
   SetStateAction,
   use,
   useEffect,
+  useLayoutEffect,
   useState,
 } from "react";
 import { Button } from "./Button";
 import { ErrorIcon, InfoIcon, SuccessIcon, WarningIcon } from "./icons";
 import { Modal } from "./Modal";
 import { globalStyles } from "./global.styles";
+import { ThemeContext } from "./theme";
+import { BROWSER_COLORS, DEFAULT_THEME, ThemeName } from "./tokens";
 import { styles } from "./UIProvider.styles";
 
 interface ToastOptions {
@@ -112,38 +115,56 @@ function createUI(
   return { api, timers };
 }
 
-// 앱 최상단에 둔다. 토큰·전역 스타일을 넣고, 알림(토스트)과 확인·안내 대화상자를 띄운다.
-export function UIProvider({ children }: { children: ReactNode }) {
+interface UIProviderProps {
+  theme?: ThemeName;
+  children: ReactNode;
+}
+
+// 앱 최상단에 둔다. 토큰·전역 스타일과 테마를 넣고, 알림(토스트)과 확인·안내 대화상자를 띄운다.
+export function UIProvider({
+  theme = DEFAULT_THEME,
+  children,
+}: UIProviderProps) {
   const [toasts, setToasts] = useState<Toast[]>([]);
   const [dialogs, setDialogs] = useState<Dialog[]>([]);
   const [{ api, timers }] = useState(() => createUI(setToasts, setDialogs));
 
   useEffect(() => () => timers.forEach(clearTimeout), [timers]);
 
+  // 첫 화면은 index.html의 스크립트가 같은 값을 먼저 넣어 둔다
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    document
+      .querySelector('meta[name="theme-color"]')
+      ?.setAttribute("content", BROWSER_COLORS[theme]);
+  }, [theme]);
+
   return (
-    <UIContext value={api}>
-      <Global styles={globalStyles} />
-      {children}
-      {/* status 역할의 기본값(aria-atomic=true)을 꺼서 새 알림만 읽히게 한다 */}
-      <div
-        css={styles.toasts}
-        role='status'
-        aria-live='polite'
-        aria-atomic='false'
-      >
-        {toasts.map(({ id, type, content }) => (
-          <div key={id} css={styles.toast}>
-            <span css={[styles.icon, styles[type]]}>
-              {type === "success" ? <SuccessIcon /> : <ErrorIcon />}
-            </span>
-            <span>{content}</span>
-          </div>
+    <ThemeContext value={theme}>
+      <UIContext value={api}>
+        <Global styles={globalStyles} />
+        {children}
+        {/* status 역할의 기본값(aria-atomic=true)을 꺼서 새 알림만 읽히게 한다 */}
+        <div
+          css={styles.toasts}
+          role='status'
+          aria-live='polite'
+          aria-atomic='false'
+        >
+          {toasts.map(({ id, type, content }) => (
+            <div key={id} css={styles.toast}>
+              <span css={[styles.icon, styles[type]]}>
+                {type === "success" ? <SuccessIcon /> : <ErrorIcon />}
+              </span>
+              <span>{content}</span>
+            </div>
+          ))}
+        </div>
+        {dialogs.map(({ id, node }) => (
+          <Fragment key={id}>{node}</Fragment>
         ))}
-      </div>
-      {dialogs.map(({ id, node }) => (
-        <Fragment key={id}>{node}</Fragment>
-      ))}
-    </UIContext>
+      </UIContext>
+    </ThemeContext>
   );
 }
 

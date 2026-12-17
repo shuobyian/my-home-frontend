@@ -2,7 +2,7 @@ import { styles } from "@/components/common/Guide.styles";
 import { readJSON, STORAGE_KEY, writeJSON } from "@/lib/storage";
 import { ReactNode, useId, useState } from "react";
 import { getItemIconUrl } from "@/lib/image";
-import { ChevronRightIcon, Title } from "@/ui";
+import { ChevronRightIcon, Title, useTheme } from "@/ui";
 
 // 안내를 말하는 NPC의 이름표와 그림(public/item-icons의 물품 아이콘)
 const NPCS = {
@@ -44,6 +44,7 @@ export function Guide({
   collapseId,
 }: GuideProps) {
   const bodyId = useId();
+  const maple = useTheme() === "MAPLESTORY";
   const hasBody = Boolean(steps || children);
   const collapsible = collapseId !== undefined && hasBody;
   const [collapsed, setCollapsed] = useState(
@@ -72,7 +73,14 @@ export function Guide({
             height={64}
             css={styles.portrait}
           />
-          <span css={styles.npcName}>{NPCS[npc].name}</span>
+          <span
+            css={[
+              styles.npcName,
+              maple ? styles.npcNameTag : styles.npcNameOutlined,
+            ]}
+          >
+            {NPCS[npc].name}
+          </span>
         </span>
         <Title level={2} css={styles.title}>
           {title}

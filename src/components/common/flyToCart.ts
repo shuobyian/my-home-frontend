@@ -8,7 +8,7 @@ const DURATION_MS = 700;
 const MAX_WAIT_MS = 400;
 const SIZE = 64;
 
-// 게임의 타격 숫자처럼 둘레에 흰 테와 짙은 테를 두른다
+// 게임의 숫자처럼 둘레에 테를 두 겹 두른다
 const NUMBER_OUTLINE = [2, 4]
   .flatMap((size, i) =>
     [
@@ -22,7 +22,7 @@ const NUMBER_OUTLINE = [2, 4]
       [-0.7, -0.7],
     ].map(
       ([x, y]) =>
-        `${x * size}px ${y * size}px 0 ${i === 0 ? "#fff" : "var(--ui-palette-coral-700)"}`
+        `${x * size}px ${y * size}px 0 ${i === 0 ? "var(--ui-color-pop-line)" : "var(--ui-color-pop-edge)"}`
     )
   )
   .join(", ");
@@ -46,7 +46,7 @@ function popNumber({ x, y }: { x: number; y: number }) {
     fontFamily: "var(--ui-font-family-display)",
     fontSize: "var(--ui-font-size-4xl)",
     lineHeight: "1",
-    color: "var(--ui-palette-coral-500)",
+    color: "var(--ui-color-pop)",
     textShadow: NUMBER_OUTLINE,
   });
   document.body.append(number);

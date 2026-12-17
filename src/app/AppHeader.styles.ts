@@ -9,7 +9,7 @@ const popIn = keyframes`
   }
 `;
 
-// 하늘 위에서도 읽히도록 글자 둘레에 흰 테두리를 두르고 아래에 두께를 준다(게임 제목 글자)
+// 하늘 위에서도 읽히도록 글자 둘레에 테를 두르고 아래에 두께를 준다(게임 제목 글자)
 const OUTLINE = [
   "3px 0",
   "-3px 0",
@@ -20,8 +20,8 @@ const OUTLINE = [
   "2px -2px",
   "-2px -2px",
 ]
-  .map((offset) => `${offset} 0 var(--ui-color-bg-container)`)
-  .concat("0 6px 0 rgba(47, 24, 74, 0.2)")
+  .map((offset) => `${offset} 0 var(--ui-color-logo-line)`)
+  .concat("0 6px 0 rgba(40, 20, 30, 0.22)")
   .join(", ");
 
 export const styles = {
@@ -30,7 +30,7 @@ export const styles = {
     flex-wrap: wrap;
     gap: var(--ui-space-3);
     align-items: center;
-    padding: var(--ui-space-5) 0;
+    padding: var(--ui-space-5) 0 var(--ui-header-gap-compact);
 
     /* 계정 메뉴(768px 미만)는 오른쪽 끝에 선다 */
     & > nav {
@@ -39,15 +39,19 @@ export const styles = {
 
     @media (min-width: ${breakpoints.tablet}) {
       gap: var(--ui-space-5);
-      padding: var(--ui-space-5) 0 var(--ui-space-7);
+      padding: var(--ui-space-5) 0 var(--ui-header-gap);
     }
   `,
   homeLink: css`
     display: inline-flex;
     gap: var(--ui-space-3);
     align-items: center;
-    color: var(--ui-color-primary);
+    color: var(--ui-color-logo);
     border-radius: var(--ui-radius);
+
+    &:hover {
+      color: var(--ui-color-logo);
+    }
 
     &:hover img {
       transform: rotate(-6deg) scale(1.08);
@@ -74,7 +78,7 @@ export const styles = {
     font-family: var(--ui-font-family-display);
     font-size: var(--ui-font-size-md);
     line-height: var(--ui-line-height-tight);
-    color: var(--ui-color-text);
+    color: var(--ui-color-logo-game);
     text-shadow: ${OUTLINE};
   `,
   title: css`

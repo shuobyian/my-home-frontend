@@ -28,7 +28,7 @@ const visuallyHidden = css`
 // 막대 겉모양(메뉴 막대, 관리자 메뉴 버튼). 아래에 두께가 있는 흰 판이다
 const surface = css`
   background: var(--ui-color-bg-container);
-  border: var(--ui-border-width) solid var(--ui-color-border-secondary);
+  border: var(--ui-border-width) solid var(--ui-color-nav-frame);
   box-shadow: var(--ui-shadow-md);
 `;
 
@@ -181,7 +181,7 @@ export const styles = {
     font-size: var(--ui-font-size-lg);
     color: var(--ui-color-text-inverse);
     border-radius: 11px;
-    box-shadow: inset 0 -3px 0 rgba(47, 24, 74, 0.22);
+    box-shadow: inset 0 -3px 0 rgba(40, 20, 30, 0.22);
   `,
 
   // 1024px 이상에서만 보이는 이름. 긴 닉네임은 말줄임한다

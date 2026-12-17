@@ -20,6 +20,19 @@ const hop = keyframes`
   }
 `;
 
+const NAME_OUTLINE = [
+  "2px 0",
+  "-2px 0",
+  "0 2px",
+  "0 -2px",
+  "1.5px 1.5px",
+  "-1.5px 1.5px",
+  "1.5px -1.5px",
+  "-1.5px -1.5px",
+]
+  .map((offset) => `${offset} 0 var(--ui-color-logo-line)`)
+  .join(", ");
+
 export const styles = {
   // 동물 NPC가 말하는 게임 대화창. 첫 줄은 머리(아이콘·제목, 768px 이상은 오른쪽에 버튼까지), 그 아래로 내용이 온다.
   // 한글이 낱말 중간에서 끊기지 않도록 띄어쓰기에서 줄을 바꾼다
@@ -32,7 +45,7 @@ export const styles = {
     word-break: keep-all;
     overflow-wrap: anywhere;
     background: var(--ui-color-bg-container);
-    border: 3px solid var(--ui-color-primary-border);
+    border: 3px solid var(--ui-color-frame);
     border-radius: var(--ui-radius-xl);
     box-shadow: var(--ui-shadow-md);
 
@@ -143,18 +156,25 @@ export const styles = {
     }
   `,
 
-  // 게임에서 NPC 발밑에 뜨는 검은 이름표
+  // NPC 발밑의 이름. 메이플스토리는 검은 이름표, 놀러와 마이홈은 바탕 없이 테를 두른 글자다
   npcName: css`
     position: absolute;
     bottom: 0;
-    padding: 0 var(--ui-space-1-5);
     font-family: var(--ui-font-family-display);
     font-size: var(--ui-font-size-sm);
     line-height: 18px;
-    color: var(--ui-color-accent);
     white-space: nowrap;
+  `,
+  npcNameTag: css`
+    padding: 0 var(--ui-space-1-5);
+    color: var(--ui-color-accent);
     background: rgba(28, 18, 42, 0.86);
     border-radius: 5px;
+  `,
+  npcNameOutlined: css`
+    font-size: var(--ui-font-size);
+    color: var(--ui-color-logo);
+    text-shadow: ${NAME_OUTLINE};
   `,
 
   title: css`

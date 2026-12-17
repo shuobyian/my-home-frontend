@@ -6,22 +6,37 @@ import { ADMIN_NAV_SPACE, NAV_BAR_SPACE } from "./AppNav.styles";
 // 높이는 위 메뉴 막대 아래에 160×600 광고가 다 들어갈 만큼이다
 export const SIDE_AD_QUERY = "(min-width: 1440px) and (min-height: 760px)";
 
-// 화면 맨 아래 흙 지형의 높이. 본문 아래 여백과 같아 footer의 표지판이 지형 위에 선다.
-// 768px 미만은 아래에 떠 있는 메뉴 막대와 아이폰 하단 안전 영역을 지형이 받친다
+// 화면 맨 아래 바닥 그림의 높이. 본문 아래 여백과 같아 footer의 제작자 표시가 바닥 바로 위에 온다.
+// 768px 미만은 아래에 떠 있는 메뉴 막대와 아이폰 하단 안전 영역을 바닥이 받친다
 const GROUND_COMPACT = `calc(env(safe-area-inset-bottom) + ${NAV_BAR_SPACE} + var(--ui-ad-anchor-bottom))`;
 const GROUND = "calc(var(--ui-space-9) + var(--ui-ad-anchor-bottom))";
 
 export const styles = {
+  // 내용이 짧아도 화면 높이를 채워, 화면(로그인 등)이 남은 높이 안에서 가운데 정렬하고 바닥 그림이 맨 아래에 온다.
+  // AdSense가 광고를 감싼 요소마다 min-height: 0 !important를 직접 써 넣으므로, 건드릴 수 없는 가상 요소가
+  // 같은 칸에서 높이를 잡고 layout이 그만큼 늘어나게 한다(dvh를 모르는 브라우저는 vh)
+  viewport: css`
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+
+    &::before {
+      grid-area: 1 / 1;
+      width: 0;
+      height: 100vh;
+      height: 100dvh;
+      content: "";
+    }
+  `,
+
   // 768px 이상은 메뉴(위 가운데에 떠 있는 막대) 아래에 본문이 온다. 미만은 메뉴가 화면 아래에 떠 있다.
-  // 화면 높이를 채워 화면(로그인 등)이 남은 높이 안에서 가운데 정렬할 수 있게 한다(dvh를 모르는 브라우저는 vh)
   // 배경 풍경(Scenery)을 본문 뒤에 깔 수 있게 쌓는 영역을 따로 만든다
   layout: css`
     position: relative;
     z-index: 0;
     display: flex;
     flex-direction: column;
-    min-height: 100vh;
-    min-height: 100dvh;
+    grid-area: 1 / 1;
+    background-image: var(--ui-wallpaper);
   `,
 
   // 왼쪽 세로 광고와 본문을 나란히 두는 줄. 화면 높이의 남은 부분을 채워 footer가 맨 아래에 붙는다
@@ -92,7 +107,7 @@ export const styles = {
     }
   `,
 
-  // 화면 맨 아래의 흙 지형(장식). 본문 뒤에 깔린다
+  // 화면 맨 아래의 바닥(장식, components/theme/Ground). 본문 뒤에 깔린다
   ground: css`
     position: absolute;
     bottom: 0;
@@ -115,17 +130,21 @@ export const styles = {
     padding: var(--ui-space-7) 0 18px;
   `,
 
-  // 지형에 박힌 나무 표지판. 기둥 두 개는 판 아래로 내려와 지형에 닿는다
+  // 제작자 표시. 테마에 따라 표지판(signpost)이나 벽에 건 액자(plaque)가 된다
   sign: css`
     position: relative;
     display: flex;
     flex-direction: column;
     padding: var(--ui-space-2) var(--ui-space-5);
     font-size: var(--ui-font-size-sm);
-    color: var(--ui-palette-wood-100);
     text-align: center;
     word-break: keep-all;
     text-wrap: balance;
+  `,
+
+  // 메이플스토리: 지형에 박힌 나무 표지판. 기둥 두 개는 판 아래로 내려와 지형에 닿는다
+  signpost: css`
+    color: var(--ui-palette-wood-100);
     background: var(--ui-palette-wood-700);
     border: 3px solid var(--ui-palette-wood-900);
     border-radius: var(--ui-radius-sm);
@@ -151,6 +170,42 @@ export const styles = {
 
     &::after {
       right: 18%;
+    }
+  `,
+
+  // 놀러와 마이홈: 못에 끈으로 걸어 둔 액자
+  plaque: css`
+    padding: var(--ui-space-2) var(--ui-space-6);
+    margin-bottom: var(--ui-space-3);
+    background: var(--ui-color-bg-container);
+    border: 5px solid var(--ui-color-frame);
+    border-radius: var(--ui-radius-sm);
+    box-shadow:
+      inset 0 0 0 2px var(--ui-color-border-secondary),
+      var(--ui-shadow-sm);
+
+    &::before {
+      position: absolute;
+      bottom: calc(100% - 9px);
+      left: calc(50% - 13px);
+      z-index: -1;
+      width: 26px;
+      height: 26px;
+      content: "";
+      border: solid var(--ui-color-border);
+      border-width: 3px 0 0 3px;
+      transform: rotate(45deg);
+    }
+
+    &::after {
+      position: absolute;
+      bottom: calc(100% + 17px);
+      left: calc(50% - 5px);
+      width: 10px;
+      height: 10px;
+      content: "";
+      background: var(--ui-color-frame);
+      border-radius: 50%;
     }
   `,
 

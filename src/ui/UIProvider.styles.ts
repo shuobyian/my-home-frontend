@@ -33,7 +33,7 @@ export const styles = {
     font-size: var(--ui-font-size-md);
     line-height: var(--ui-line-height-heading);
     background: var(--ui-color-bg-container);
-    border: var(--ui-border-width) solid var(--ui-color-primary-border);
+    border: var(--ui-border-width) solid var(--ui-color-frame);
     border-radius: var(--ui-radius-xl);
     box-shadow: var(--ui-shadow-md);
     pointer-events: auto;

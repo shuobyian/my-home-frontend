@@ -23,6 +23,15 @@ const flip = keyframes`
   }
 `;
 
+const simmer = keyframes`
+  0%, 100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-2px) rotate(4deg);
+  }
+`;
+
 export const styles = {
   spinner: css`
     display: inline-block;
@@ -49,6 +58,56 @@ export const styles = {
   coinFace: css`
     display: inline-flex;
     animation: ${flip} 1.4s linear infinite;
+  `,
+
+  // 머리 위에 뜨는 제작 말풍선. 꼬리가 아래를 가리킨다
+  bubble: css`
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    margin-bottom: 10px;
+    background: var(--ui-color-bg-container);
+    border-radius: 50%;
+    box-shadow: var(--ui-shadow-md);
+
+    &::after {
+      position: absolute;
+      top: calc(100% - 4px);
+      left: calc(50% - 9px);
+      content: "";
+      border: solid transparent;
+      border-width: 13px 9px 0;
+      border-top-color: var(--ui-color-bg-container);
+    }
+  `,
+
+  ring: css`
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke-width: 6px;
+    transform: rotate(-90deg);
+  `,
+
+  ringTrack: css`
+    stroke: var(--ui-color-bg-disabled);
+  `,
+
+  ringFill: css`
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1s linear;
+  `,
+
+  pot: css`
+    display: inline-flex;
+    font-size: var(--ui-font-size-4xl);
+    transform-origin: 50% 90%;
+    animation: ${simmer} 0.9s ease-in-out infinite;
   `,
 
   standalone: css`

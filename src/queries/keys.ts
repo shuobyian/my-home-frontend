@@ -78,3 +78,7 @@ export const logKeys = {
   all: ["log"] as const,
   list: (params: ActivityLogSearchParams) => [...logKeys.all, params] as const,
 };
+
+export const siteSettingKeys = {
+  all: ["siteSetting"] as const,
+};

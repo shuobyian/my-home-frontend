@@ -26,7 +26,7 @@ const slideUp = keyframes`
   }
 `;
 
-// 창 이름표. 흰 틀 안쪽에 둥근 보라 판을 끼운 게임 창 모양이다(Modal·Drawer·BottomSheet 공통)
+// 창 이름표. 흰 틀 안쪽에 둥근 판을 끼운 게임 창 모양이다(Modal·Drawer·BottomSheet 공통)
 const titlePlate = css`
   display: flex;
   gap: var(--ui-space-3);
@@ -35,9 +35,9 @@ const titlePlate = css`
   padding: var(--ui-space-2) var(--ui-space-2) var(--ui-space-2)
     var(--ui-space-4);
   color: var(--ui-color-text-inverse);
-  background: var(--ui-color-primary);
+  background: var(--ui-color-plate);
   border-radius: var(--ui-radius-lg);
-  box-shadow: inset 0 -3px 0 var(--ui-color-primary-active);
+  box-shadow: inset 0 -3px 0 var(--ui-color-plate-edge);
 `;
 
 export const styles = {
@@ -93,7 +93,7 @@ export const styles = {
       transform: rotate(90deg) scale(1.08);
     }
 
-    /* 보라 이름표 위에서도 보이도록 외곽선을 노랑으로 그린다 */
+    /* 짙은 이름표 위에서도 보이도록 외곽선을 강조색으로 그린다 */
     &:focus-visible {
       outline-color: var(--ui-color-accent);
     }
