@@ -59,7 +59,7 @@ export function RecipeTreePage() {
               물품 칸을 누르면 하위 물품과 기초 재료가 한 단계씩 펼쳐지고, 다시
               누르면 접힙니다.{" "}
               <Text tone='secondary'>
-                열거나 닫으면 맵이 누른 물품으로 옮겨집니다.
+                열거나 닫아도 누른 물품은 제자리에 있습니다.
               </Text>
             </li>
             <li>
