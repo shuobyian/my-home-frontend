@@ -78,7 +78,7 @@ export const styles = {
 
   expLabel: css`
     font-family: var(--ui-font-family-display);
-    color: var(--ui-palette-leaf-600);
+    color: var(--ui-color-success);
   `,
 
   gauge: css`
