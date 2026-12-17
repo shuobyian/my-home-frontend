@@ -1,8 +1,10 @@
 import { ItemImage } from "@/components/common/ItemImage";
+import { MaterialTable } from "@/components/result/MaterialTable";
 import { childNodes, RecipeNode } from "@/domain/recipeTree";
 import { formatNumber } from "@/lib/format";
 import { getItemIconUrl, getMaterialImageUrl } from "@/lib/image";
 import { Product } from "@/types/product";
+import { MaterialCost } from "@/types/result";
 import {
   Button,
   ChevronRightIcon,
@@ -11,13 +13,21 @@ import {
   PlusIcon,
   Text,
 } from "@/ui";
-import { PointerEvent, useEffect, useRef, useState } from "react";
+import {
+  PointerEvent,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+} from "react";
 import { createPortal } from "react-dom";
 import { styles } from "./RecipeTree.styles";
 
 interface RecipeTreeProps {
   roots: readonly RecipeNode[];
   index: ReadonlyMap<string, Product>;
+  // 물품 이름별 기초 재료(서버 계산 결과). 물품 그림 팝오버의 표에 쓴다
+  materialsByName: ReadonlyMap<string, MaterialCost[]>;
 }
 
 // 그림에 올린 물품과 그 그림의 화면 위치
@@ -70,7 +80,7 @@ function clampView(
 
 // 물품 → 하위 물품 → 기초 재료로 오른쪽으로 뻗는 맵.
 // 드래그·휠로 옮기고, Ctrl+휠(트랙패드 핀치)·버튼으로 확대한다. 물품 칸을 누르면 펼친다.
-export function RecipeTree({ roots, index }: RecipeTreeProps) {
+export function RecipeTree({ roots, index, materialsByName }: RecipeTreeProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useState(START);
@@ -79,6 +89,18 @@ export function RecipeTree({ roots, index }: RecipeTreeProps) {
   const suppressClickRef = useRef(false);
   // 사진을 띄울 물품. 맵이 움직이면 그림 위치가 바뀌므로 닫는다
   const [hover, setHover] = useState<HoverTarget>();
+  // 그림에서 팝오버로 마우스를 옮기는 동안 닫히지 않도록 조금 늦게 닫는다
+  const hideTimerRef = useRef<number>(undefined);
+  const hoverThumb = (target?: HoverTarget) => {
+    window.clearTimeout(hideTimerRef.current);
+    if (target) setHover(target);
+    else
+      hideTimerRef.current = window.setTimeout(
+        () => setHover(undefined),
+        HIDE_DELAY
+      );
+  };
+  useEffect(() => () => window.clearTimeout(hideTimerRef.current), []);
 
   // React의 onWheel은 passive라 페이지 스크롤을 막을 수 없어 직접 붙인다
   useEffect(() => {
@@ -198,13 +220,20 @@ export function RecipeTree({ roots, index }: RecipeTreeProps) {
                 key={node.name}
                 node={node}
                 index={index}
-                onHover={setHover}
+                onHover={hoverThumb}
               />
             ))}
           </div>
         </div>
       </div>
-      {hover && <ImagePopover {...hover} />}
+      {hover && (
+        <ProductPopover
+          {...hover}
+          materials={materialsByName.get(hover.name)}
+          onPointerEnter={() => window.clearTimeout(hideTimerRef.current)}
+          onPointerLeave={() => setHover(undefined)}
+        />
+      )}
     </>
   );
 }
@@ -330,31 +359,72 @@ function Label({ node }: { node: RecipeNode }) {
   );
 }
 
-// 사진 팝오버 크기(사진 300px + 안쪽 여백). 높이는 화면 밖으로 넘지 않게 맞출 때만 쓰는 어림값이다
-const POPOVER_WIDTH = 324;
-const POPOVER_HEIGHT = 360;
 const POPOVER_GAP = 8;
+// 그림에서 벗어난 뒤 이 시간(ms) 안에 팝오버에 들어가면 닫지 않는다
+const HIDE_DELAY = 150;
 
-// 그림 오른쪽에 사진을 띄우고, 오른쪽에 자리가 없으면 왼쪽에 띄운다.
+// 그림 오른쪽에 물품 사진과 기초 재료 표를 띄우고, 오른쪽에 자리가 없으면 왼쪽에 띄운다.
+// 위아래는 화면 안으로 맞추고, 화면보다 길면 팝오버 안에서 스크롤한다. 사진을 불러오면 크기가 바뀌어 실제 크기를 재며 다시 놓는다.
 // 맵 내용은 transform이 걸려 있어 position: fixed가 화면 기준이 되도록 body에 그린다
-function ImagePopover({ name, rect }: HoverTarget) {
-  const fitsRight =
-    rect.right + POPOVER_GAP + POPOVER_WIDTH <= window.innerWidth;
-  const left = fitsRight
-    ? rect.right + POPOVER_GAP
-    : Math.max(POPOVER_GAP, rect.left - POPOVER_GAP - POPOVER_WIDTH);
-  const top = Math.min(
-    Math.max(POPOVER_GAP, rect.top + rect.height / 2 - POPOVER_HEIGHT / 2),
-    window.innerHeight - POPOVER_HEIGHT - POPOVER_GAP
-  );
+interface ProductPopoverProps extends HoverTarget {
+  materials?: MaterialCost[];
+  onPointerEnter: () => void;
+  onPointerLeave: () => void;
+}
+
+function ProductPopover({
+  name,
+  rect,
+  materials,
+  onPointerEnter,
+  onPointerLeave,
+}: ProductPopoverProps) {
+  const ref = useRef<HTMLDivElement>(null);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const place = () => {
+      const { width, height } = el.getBoundingClientRect();
+      const fitsRight = rect.right + POPOVER_GAP + width <= window.innerWidth;
+      const left = fitsRight
+        ? rect.right + POPOVER_GAP
+        : Math.max(POPOVER_GAP, rect.left - POPOVER_GAP - width);
+      const top = Math.max(
+        POPOVER_GAP,
+        Math.min(
+          rect.top + rect.height / 2 - height / 2,
+          window.innerHeight - height - POPOVER_GAP
+        )
+      );
+      el.style.left = `${left}px`;
+      el.style.top = `${top}px`;
+    };
+    place();
+    const observer = new ResizeObserver(place);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [rect]);
+
   return createPortal(
     <div
+      ref={ref}
       role='tooltip'
       css={styles.popover}
-      style={{ left, top, width: POPOVER_WIDTH }}
+      onPointerEnter={onPointerEnter}
+      onPointerLeave={onPointerLeave}
     >
       <Text strong>{name}</Text>
-      <ItemImage name={name} variant='detail' />
+      <div css={styles.popoverBody}>
+        <div css={styles.popoverPhoto}>
+          <ItemImage name={name} variant='detail' />
+        </div>
+        {materials ? (
+          <MaterialTable materials={materials} pagination={false} />
+        ) : (
+          <Text tone='secondary'>계산된 기초 재료가 없습니다</Text>
+        )}
+      </div>
     </div>,
     document.body
   );

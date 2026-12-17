@@ -133,6 +133,8 @@ interface MaterialTableProps {
   actualPrices?: ActualPrices;
   // 재료 값(material.price) 열의 제목. 기본은 의뢰 게시판 가격인 '의뢰 시세', 시세 조작 모드는 입력한 '시세'
   priceTitle?: string;
+  // false면 쪽을 나누지 않고 모두 보여 준다(누를 수 없는 팝오버 등)
+  pagination?: false;
 }
 
 export function MaterialTable({
@@ -140,6 +142,7 @@ export function MaterialTable({
   owned,
   actualPrices,
   priceTitle = "의뢰 시세",
+  pagination,
 }: MaterialTableProps) {
   return (
     <Table
@@ -147,7 +150,7 @@ export function MaterialTable({
       columns={materialColumns(priceTitle, owned, actualPrices)}
       data={materials}
       rowKey={(material) => material.name}
-      pagination={{ showSizeChanger: true }}
+      pagination={pagination ?? { showSizeChanger: true }}
     />
   );
 }

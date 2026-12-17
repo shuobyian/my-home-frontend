@@ -4,6 +4,7 @@ import { matchesSearch } from "@/domain/hangul";
 import { TOOL_OPTIONS } from "@/domain/labels";
 import { indexProducts, rootNode } from "@/domain/recipeTree";
 import { useAllProductsQuery } from "@/queries/product";
+import { useResultsQuery } from "@/queries/result";
 import { Tool } from "@/types/enums";
 import { Alert, Empty, Select, Spin, Stack, Text, Title } from "@/ui";
 import { useMemo, useState } from "react";
@@ -17,6 +18,12 @@ export function RecipeTreePage() {
   const [tool, setTool] = useState<Tool>();
 
   const index = useMemo(() => indexProducts(products), [products]);
+  // 물품 그림 팝오버의 기초 재료 표는 서버가 계산한 결과를 쓴다(홈과 같은 캐시)
+  const { data: resultPage } = useResultsQuery({});
+  const materialsByName = useMemo(
+    () => new Map(resultPage?.content.map((r) => [r.name, r.materials])),
+    [resultPage]
+  );
   const roots = useMemo(
     () =>
       products
@@ -54,7 +61,12 @@ export function RecipeTreePage() {
         <Empty />
       ) : (
         // 검색·도구를 바꾸면 펼친 칸과 위치를 처음으로 되돌린다
-        <RecipeTree key={`${tool}:${keyword}`} roots={roots} index={index} />
+        <RecipeTree
+          key={`${tool}:${keyword}`}
+          roots={roots}
+          index={index}
+          materialsByName={materialsByName}
+        />
       )}
     </Stack>
   );
