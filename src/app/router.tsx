@@ -6,6 +6,7 @@ import {
   BasicMaterialManagePage,
   MemberManagePage,
   ProductManagePage,
+  ThemeManagePage,
 } from "@/app/managePages";
 import { RequireAdmin } from "@/app/RequireAdmin";
 import { RequireVerified } from "@/app/RequireVerified";
@@ -68,6 +69,7 @@ export function AppRoutes() {
           <Route path={ROUTES.MANAGE_CHECK} element={<CatalogCheckPage />} />
           <Route path={ROUTES.MANAGE_LOG} element={<ActivityLogPage />} />
           <Route path={ROUTES.MANAGE_MEMBER} element={<MemberManagePage />} />
+          <Route path={ROUTES.MANAGE_THEME} element={<ThemeManagePage />} />
         </Route>
         <Route path='*' element={<NotFoundPage />} />
       </Route>

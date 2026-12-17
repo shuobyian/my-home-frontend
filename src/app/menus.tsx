@@ -6,6 +6,7 @@ import {
   HistoryIcon,
   HomeIcon,
   ListTreeIcon,
+  PaletteIcon,
   SlidersIcon,
   SpreadsheetIcon,
   TrendingUpIcon,
@@ -32,26 +33,26 @@ export const USER_MENU: readonly MenuItem[] = [
     label: "홈",
     to: ROUTES.HOME,
     icon: <HomeIcon />,
-    color: "var(--ui-palette-coral-500)",
+    color: "var(--ui-color-menu-home)",
     end: true,
   },
   {
     label: "호두작",
     to: ROUTES.WALNUT,
     icon: <WalnutIcon />,
-    color: "var(--ui-palette-wood-500)",
+    color: "var(--ui-color-menu-walnut)",
   },
   {
     label: "시세 조작 모드",
     to: ROUTES.FREE,
     icon: <SlidersIcon />,
-    color: "var(--ui-palette-sun-600)",
+    color: "var(--ui-color-menu-free)",
   },
   {
     label: "레시피 트리",
     to: ROUTES.RECIPE_TREE,
     icon: <ListTreeIcon />,
-    color: "var(--ui-palette-leaf-600)",
+    color: "var(--ui-color-menu-tree)",
   },
 ];
 
@@ -62,19 +63,19 @@ export const MEMBER_MENU: readonly MenuItem[] = [
     label: "보유 재료",
     to: ROUTES.INVENTORY,
     icon: <BackpackIcon />,
-    color: "var(--ui-palette-sky-600)",
+    color: "var(--ui-color-menu-inventory)",
   },
   // 회원은 자기 제보만, 관리자는 모든 제보를 본다
   {
     label: "제보 게시판",
     to: ROUTES.REPORT,
     icon: <FlagIcon />,
-    color: "var(--ui-palette-pink-500)",
+    color: "var(--ui-color-menu-report)",
   },
 ];
 
 // 관리자 메뉴는 한 묶음으로 보이도록 모두 같은 색을 쓴다
-const ADMIN_COLOR = "var(--ui-palette-slate-500)";
+const ADMIN_COLOR = "var(--ui-color-menu-admin)";
 
 // 관리자에게만 보이는 메뉴. 화면은 RequireAdmin이 한 번 더 막는다.
 export const ADMIN_MENU: readonly MenuItem[] = [
@@ -113,6 +114,12 @@ export const ADMIN_MENU: readonly MenuItem[] = [
     label: "활동 로그",
     to: ROUTES.MANAGE_LOG,
     icon: <HistoryIcon />,
+    color: ADMIN_COLOR,
+  },
+  {
+    label: "테마 설정",
+    to: ROUTES.MANAGE_THEME,
+    icon: <PaletteIcon />,
     color: ADMIN_COLOR,
   },
 ];
