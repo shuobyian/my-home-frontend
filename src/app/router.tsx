@@ -19,6 +19,7 @@ import { HomePage } from "@/pages/HomePage";
 import { InventoryPage } from "@/pages/InventoryPage";
 import { NotFoundPage } from "@/pages/NotFoundPage";
 import { ProfilePage } from "@/pages/ProfilePage";
+import { RecipeTreePage } from "@/pages/RecipeTreePage";
 import { ReportDetailPage } from "@/pages/ReportDetailPage";
 import { ReportFormPage } from "@/pages/ReportFormPage";
 import { ReportListPage } from "@/pages/ReportListPage";
@@ -33,6 +34,7 @@ export function AppRoutes() {
         <Route path={ROUTES.WALNUT} element={<WalnutPage />} />
         <Route path={ROUTES.EXPERIENCE} element={<ExperiencePage />} />
         <Route path={ROUTES.FREE} element={<FreePage />} />
+        <Route path={ROUTES.RECIPE_TREE} element={<RecipeTreePage />} />
         <Route path={ROUTES.FREE_RESULT} element={<FreeResultPage />} />
         <Route
           path={ROUTES.CALCULATION}

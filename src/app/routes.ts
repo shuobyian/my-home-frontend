@@ -4,6 +4,7 @@ export const ROUTES = {
   WALNUT: "/walnut",
   EXPERIENCE: "/experience",
   FREE: "/free",
+  RECIPE_TREE: "/recipe-tree",
   FREE_RESULT: "/free/result",
   FREE_CALCULATION: "/free/calculation",
   CALCULATION: "/calculation",

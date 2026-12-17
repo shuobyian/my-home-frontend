@@ -62,6 +62,8 @@ export function MaterialName({ name, children = name }: MaterialNameProps) {
         display: "inline-flex",
         alignItems: "center",
         gap: 8,
+        // 그림이 글자보다 커서 기준선에 놓이면 위로 뜬다. 표의 다른 칸 글자와 같은 높이에 오도록 줄 가운데에 둔다
+        verticalAlign: "middle",
         // 긴 이름(예: 애니멀 포포레스 멤버십 입장권)은 좁은 카드에서 낱말 단위로 줄을 바꾼다
         wordBreak: "keep-all",
       }}

@@ -1,4 +1,6 @@
+import { matchesSearch } from "@/domain/hangul";
 import { Category, CategoryType, Tool, ToolType } from "@/types/enums";
+import { Product } from "@/types/product";
 
 // 시리즈 필터. value는 물품명에 들어 있는 말이고(서버가 이 말이 들어간 물품을 거른다), label은 화면에 보이는 이름이다
 export const SERIES_OPTIONS = [
@@ -61,4 +63,18 @@ export function toResultSearchParams(
   if (search.tool) params.set("tool", search.tool);
   if (search.category) params.set("category", search.category);
   return params;
+}
+
+// 서버의 결과 검색(GET /result)과 같은 규칙으로 물품을 거른다(레시피 트리처럼 전체 물품을 이미 받은 화면용).
+// 이름은 부분·초성 검색, 시리즈는 이름에 그 말이 들어 있는지, 도구·카테고리는 같은지 본다
+export function matchesResultSearch(
+  { name, tool, category }: Pick<Product, "name" | "tool" | "category">,
+  search: ResultSearchState
+) {
+  return (
+    matchesSearch(name, search.name) &&
+    (!search.series || name.includes(search.series)) &&
+    (!search.tool || tool === search.tool) &&
+    (!search.category || category === search.category)
+  );
 }

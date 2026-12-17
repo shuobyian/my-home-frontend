@@ -1,4 +1,8 @@
-import { parseResultSearch, toResultSearchParams } from "@/domain/resultSearch";
+import {
+  matchesResultSearch,
+  parseResultSearch,
+  toResultSearchParams,
+} from "@/domain/resultSearch";
 
 describe("parseResultSearch", () => {
   it("URL 쿼리를 검색 조건으로 바꾼다", () => {
@@ -73,5 +77,30 @@ describe("시리즈 필터", () => {
     expect(
       parseResultSearch(new URLSearchParams("series=없는시리즈")).series
     ).toBeUndefined();
+  });
+});
+
+describe("matchesResultSearch", () => {
+  const product = {
+    name: "노블레스 테슬 스툴",
+    tool: "WOOD",
+    category: "NORMAL",
+  } as const;
+
+  it.each([
+    [{ name: "" }, true],
+    [{ name: "ㄴㅂ" }, true],
+    [{ name: "의자" }, false],
+    [{ name: "", series: "노블레스" }, true],
+    [{ name: "", series: "앰플" }, false],
+    [{ name: "", tool: "WOOD" }, true],
+    [{ name: "", tool: "LEATHER" }, false],
+    [{ name: "", category: "EVENT" }, false],
+    [
+      { name: "스툴", series: "노블레스", tool: "WOOD", category: "NORMAL" },
+      true,
+    ],
+  ] as const)("%o → %s", (search, expected) => {
+    expect(matchesResultSearch(product, search)).toBe(expected);
   });
 });
