@@ -54,7 +54,7 @@ function materialColumns(
     title: "보유",
     key: "owned",
     render: ({ name }) => noWrap(countText(ownedOf(name))),
-    align: "right",
+    align: "center",
   };
 
   // 실제 시세로 산 값(개수 × 개당 실제 시세). 실제 시세를 모르는 재료는 undefined
@@ -69,7 +69,7 @@ function materialColumns(
       const total = actualTotalOf(material);
       return noWrap(total === undefined ? "-" : goldText(total));
     },
-    align: "right",
+    align: "center",
     sorter: (a, b) => (actualTotalOf(a) ?? -1) - (actualTotalOf(b) ?? -1),
   };
 
@@ -81,6 +81,7 @@ function materialColumns(
       render: ({ name }) => (
         <MaterialName name={name}>{noWrap(name)}</MaterialName>
       ),
+      align: "center",
     },
     {
       title: "개수",
@@ -92,7 +93,7 @@ function materialColumns(
           lacking > 0 ? countText(lacking) : null
         );
       },
-      align: "right",
+      align: "center",
       sorter: (a, b) => a.count - b.count,
     },
     ...(owned ? [ownedColumn] : []),
@@ -106,7 +107,7 @@ function materialColumns(
           toMung(lacking) > 0 ? mungText(lacking) : null
         );
       },
-      align: "right",
+      align: "center",
     },
     {
       title: priceTitle,
@@ -118,7 +119,7 @@ function materialColumns(
           lacking > 0 ? goldText(lacking) : null
         );
       },
-      align: "right",
+      align: "center",
       sorter: (a, b) => a.price - b.price,
     },
     ...(actualPrices ? [actualColumn] : []),
@@ -133,8 +134,6 @@ interface MaterialTableProps {
   actualPrices?: ActualPrices;
   // 재료 값(material.price) 열의 제목. 기본은 의뢰 게시판 가격인 '의뢰 시세', 시세 조작 모드는 입력한 '시세'
   priceTitle?: string;
-  // false면 쪽을 나누지 않고 모두 보여 준다(누를 수 없는 팝오버 등)
-  pagination?: false;
 }
 
 export function MaterialTable({
@@ -142,7 +141,6 @@ export function MaterialTable({
   owned,
   actualPrices,
   priceTitle = "의뢰 시세",
-  pagination,
 }: MaterialTableProps) {
   return (
     <Table
@@ -150,7 +148,7 @@ export function MaterialTable({
       columns={materialColumns(priceTitle, owned, actualPrices)}
       data={materials}
       rowKey={(material) => material.name}
-      pagination={pagination ?? { showSizeChanger: true }}
+      pagination={{ showSizeChanger: true }}
     />
   );
 }

@@ -160,6 +160,14 @@ export const styles = {
     border: 0;
   `,
 
+  // 가운데 정렬 열은 정렬 아이콘만큼 왼쪽에 빈 자리를 두어, 제목이 값과 같은 중심에 오게 한다
+  sorterCentered: css`
+    &::before {
+      width: calc(var(--ui-icon-size-sm) / 2);
+      content: "";
+    }
+  `,
+
   sortIcon: css`
     display: inline-flex;
     flex-direction: column;

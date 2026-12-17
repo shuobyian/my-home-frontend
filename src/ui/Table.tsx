@@ -263,7 +263,10 @@ export function Table<T>({
                     {column.sorter ? (
                       <button
                         type='button'
-                        css={styles.sorter}
+                        css={[
+                          styles.sorter,
+                          column.align === "center" && styles.sorterCentered,
+                        ]}
                         onClick={() => toggleSort(column.key)}
                       >
                         {column.title}
