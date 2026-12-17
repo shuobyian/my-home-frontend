@@ -365,7 +365,7 @@ function Branch({
           <Label node={node} />
         )}
       </div>
-      {open && (
+      {expandable && open && (
         <div css={styles.children}>
           {childNodes(node, index).map((child) => (
             <div key={`${child.name}:${expandRun}`} css={styles.child}>
