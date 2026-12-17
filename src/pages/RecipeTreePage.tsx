@@ -25,7 +25,8 @@ export function RecipeTreePage() {
     <Stack vertical gap='var(--ui-space-3)'>
       <Title level={5}>물품 레시피 트리</Title>
       <Text tone='secondary'>
-        물품을 눌러 하위 물품과 기초 재료를 펼칩니다. 개수는 바로 위 물품 1개를,
+        물품 칸을 눌러 하위 물품과 기초 재료를 펼칩니다. 맵은 드래그나 휠로
+        옮기고, Ctrl+휠·핀치·버튼으로 확대합니다. 개수는 바로 위 물품 1개를,
         괄호 안 총 개수는 맨 위 물품 1개를 만드는 데 드는 양입니다.
       </Text>
       <Stack wrap gap='var(--ui-space-2)'>
@@ -47,7 +48,8 @@ export function RecipeTreePage() {
       ) : roots.length === 0 ? (
         <Empty />
       ) : (
-        <RecipeTree roots={roots} index={index} />
+        // 검색·보기를 바꾸면 펼친 칸과 위치를 처음으로 되돌린다
+        <RecipeTree key={`${showAll}:${keyword}`} roots={roots} index={index} />
       )}
     </Stack>
   );

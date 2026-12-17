@@ -1,40 +1,163 @@
 import { css } from "@emotion/react";
 
+// 가지 선 길이(부모 칸 → 세로 줄기 → 자식 칸)
+const STUB = "var(--ui-space-4)";
+const LINE = "1px solid var(--ui-color-border)";
+
 export const styles = {
-  list: css`
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  `,
+  // 드래그로 옮기는 맵 창. 안의 내용은 transform으로 움직인다
+  viewport: css`
+    position: relative;
+    height: max(400px, calc(100dvh - 280px));
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+    background-color: var(--ui-color-bg-container);
+    background-image: radial-gradient(
+      var(--ui-color-border-secondary) 1px,
+      transparent 1px
+    );
+    background-size: 20px 20px;
+    border: 1px solid var(--ui-color-border-secondary);
+    border-radius: var(--ui-radius-lg);
 
-  // 하위 칸은 왼쪽 선으로 깊이를 보여 준다
-  children: css`
-    margin: 0 0 0 var(--ui-space-3);
-    padding: 0 0 0 var(--ui-space-3);
-    list-style: none;
-    border-left: 1px solid var(--ui-color-border-secondary);
-  `,
-
-  summary: css`
-    cursor: pointer;
-    border-radius: var(--ui-radius-sm);
-
-    &:hover {
-      background: var(--ui-color-bg-hover);
+    &:active {
+      cursor: grabbing;
     }
   `,
 
-  // 펼칠 수 없는 칸은 summary의 펼침 표시만큼 들여 맞춘다
-  leaf: css`
-    padding-left: 1.1em;
+  content: css`
+    position: absolute;
+    top: 0;
+    left: 0;
+    transform-origin: 0 0;
   `,
 
-  row: css`
+  controls: css`
+    position: absolute;
+    top: var(--ui-space-2);
+    right: var(--ui-space-2);
+    z-index: 1;
+    display: flex;
+    gap: var(--ui-space-1);
+  `,
+
+  // 최상위 물품은 세로로 늘어놓는다
+  roots: css`
+    display: flex;
+    flex-direction: column;
+    gap: var(--ui-space-2);
+    align-items: flex-start;
+  `,
+
+  // 칸과 그 자식들(오른쪽)
+  branch: css`
+    display: flex;
+    align-items: center;
+  `,
+
+  // 부모 칸에서 세로 줄기까지 가로선
+  children: css`
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding-left: ${STUB};
+
+    &::before {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: ${STUB};
+      content: "";
+      border-top: ${LINE};
+    }
+  `,
+
+  // 세로 줄기(첫 자식은 가운데부터, 마지막 자식은 가운데까지)와 자식 칸으로 가는 가로선
+  child: css`
+    position: relative;
+    padding: var(--ui-space-1) 0 var(--ui-space-1) ${STUB};
+
+    &::before {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 0;
+      content: "";
+      border-left: ${LINE};
+    }
+
+    &:first-of-type::before {
+      top: 50%;
+    }
+
+    &:last-of-type::before {
+      bottom: 50%;
+    }
+
+    &::after {
+      position: absolute;
+      top: 50%;
+      left: 0;
+      width: ${STUB};
+      content: "";
+      border-top: ${LINE};
+    }
+  `,
+
+  node: css`
     display: inline-flex;
+    flex: none;
     gap: var(--ui-space-2);
     align-items: center;
-    min-height: var(--ui-control-height);
-    vertical-align: middle;
+    padding: var(--ui-space-1) var(--ui-space-3);
+    font: inherit;
+    color: var(--ui-color-text);
+    white-space: nowrap;
+    background: var(--ui-color-bg-container);
+    border: 1px solid var(--ui-color-border);
+    border-radius: var(--ui-radius-lg);
+    box-shadow: var(--ui-shadow-sm);
+  `,
+
+  product: css`
+    cursor: pointer;
+
+    &:hover {
+      border-color: var(--ui-color-primary-border);
+    }
+
+    &:focus-visible {
+      outline: none;
+      box-shadow: var(--ui-focus-ring);
+    }
+  `,
+
+  productOpen: css`
+    background: var(--ui-color-primary-bg);
+    border-color: var(--ui-color-primary-border);
+  `,
+
+  basic: css`
+    background: var(--ui-color-fill-alter);
+    box-shadow: none;
+  `,
+
+  problem: css`
+    background: var(--ui-color-error-bg);
+    border-color: var(--ui-color-error-border);
+    box-shadow: none;
+  `,
+
+  chevron: css`
+    display: inline-flex;
+    color: var(--ui-color-text-secondary);
+    transition: transform var(--ui-duration-fast) var(--ui-ease);
+  `,
+
+  chevronOpen: css`
+    transform: rotate(90deg);
   `,
 
   icon: css`
