@@ -3,6 +3,8 @@ import { SearchBar } from "@/components/common/SearchBar";
 import { matchesSearch } from "@/domain/hangul";
 import { TOOL_OPTIONS } from "@/domain/labels";
 import { indexProducts, rootNode } from "@/domain/recipeTree";
+import { useActualPrices } from "@/pages/useActualPrices";
+import { useOwnedCounts } from "@/pages/useOwnedCounts";
 import { useAllProductsQuery } from "@/queries/product";
 import { useResultsQuery } from "@/queries/result";
 import { Tool } from "@/types/enums";
@@ -18,12 +20,14 @@ export function RecipeTreePage() {
   const [tool, setTool] = useState<Tool>();
 
   const index = useMemo(() => indexProducts(products), [products]);
-  // 물품 그림 팝오버의 기초 재료 표는 서버가 계산한 결과를 쓴다(홈과 같은 캐시)
+  // 물품 그림 팝오버는 홈 상세와 같은 결과·보유 재료·실제 시세를 쓴다(같은 캐시)
   const { data: resultPage } = useResultsQuery({});
-  const materialsByName = useMemo(
-    () => new Map(resultPage?.content.map((r) => [r.name, r.materials])),
+  const resultsByName = useMemo(
+    () => new Map(resultPage?.content.map((r) => [r.name, r])),
     [resultPage]
   );
+  const owned = useOwnedCounts();
+  const actualPrices = useActualPrices();
   const roots = useMemo(
     () =>
       products
@@ -65,7 +69,9 @@ export function RecipeTreePage() {
           key={`${tool}:${keyword}`}
           roots={roots}
           index={index}
-          materialsByName={materialsByName}
+          resultsByName={resultsByName}
+          owned={owned}
+          actualPrices={actualPrices}
         />
       )}
     </Stack>

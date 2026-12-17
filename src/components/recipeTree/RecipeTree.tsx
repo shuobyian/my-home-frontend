@@ -1,10 +1,11 @@
-import { ItemImage } from "@/components/common/ItemImage";
-import { MaterialTable } from "@/components/result/MaterialTable";
+import { ResultDetail } from "@/components/result/ResultDetail";
+import { ActualPrices } from "@/domain/basicMaterial";
+import { OwnedCounts } from "@/domain/inventory";
 import { childNodes, RecipeNode } from "@/domain/recipeTree";
 import { formatNumber } from "@/lib/format";
 import { getItemIconUrl, getMaterialImageUrl } from "@/lib/image";
 import { Product } from "@/types/product";
-import { MaterialCost } from "@/types/result";
+import { Result } from "@/types/result";
 import {
   Button,
   ChevronRightIcon,
@@ -26,8 +27,11 @@ import { styles } from "./RecipeTree.styles";
 interface RecipeTreeProps {
   roots: readonly RecipeNode[];
   index: ReadonlyMap<string, Product>;
-  // 물품 이름별 기초 재료(서버 계산 결과). 물품 그림 팝오버의 표에 쓴다
-  materialsByName: ReadonlyMap<string, MaterialCost[]>;
+  // 물품 이름별 서버 계산 결과. 물품 그림 팝오버에 홈 상세와 같은 내용(ResultDetail)으로 보여 준다
+  resultsByName: ReadonlyMap<string, Result>;
+  // 홈 상세와 같이 보유 재료(부족 표시)와 실제 시세 열을 더한다
+  owned?: OwnedCounts;
+  actualPrices?: ActualPrices;
 }
 
 // 그림에 올린 물품과 그 그림의 화면 위치
@@ -80,7 +84,13 @@ function clampView(
 
 // 물품 → 하위 물품 → 기초 재료로 오른쪽으로 뻗는 맵.
 // 드래그·휠로 옮기고, Ctrl+휠(트랙패드 핀치)·버튼으로 확대한다. 물품 칸을 누르면 펼친다.
-export function RecipeTree({ roots, index, materialsByName }: RecipeTreeProps) {
+export function RecipeTree({
+  roots,
+  index,
+  resultsByName,
+  owned,
+  actualPrices,
+}: RecipeTreeProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const contentRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useState(START);
@@ -229,7 +239,9 @@ export function RecipeTree({ roots, index, materialsByName }: RecipeTreeProps) {
       {hover && (
         <ProductPopover
           {...hover}
-          materials={materialsByName.get(hover.name)}
+          result={resultsByName.get(hover.name)}
+          owned={owned}
+          actualPrices={actualPrices}
           onPointerEnter={() => window.clearTimeout(hideTimerRef.current)}
           onPointerLeave={() => setHover(undefined)}
         />
@@ -363,11 +375,13 @@ const POPOVER_GAP = 8;
 // 그림에서 벗어난 뒤 이 시간(ms) 안에 팝오버에 들어가면 닫지 않는다
 const HIDE_DELAY = 150;
 
-// 그림 오른쪽에 물품 사진과 기초 재료 표를 띄우고, 오른쪽에 자리가 없으면 왼쪽에 띄운다.
+// 그림 오른쪽에 홈 상세와 같은 물품 상세(ResultDetail)를 띄우고, 오른쪽에 자리가 없으면 왼쪽에 띄운다.
 // 위아래는 화면 안으로 맞추고, 화면보다 길면 팝오버 안에서 스크롤한다. 사진을 불러오면 크기가 바뀌어 실제 크기를 재며 다시 놓는다.
 // 맵 내용은 transform이 걸려 있어 position: fixed가 화면 기준이 되도록 body에 그린다
 interface ProductPopoverProps extends HoverTarget {
-  materials?: MaterialCost[];
+  result?: Result;
+  owned?: OwnedCounts;
+  actualPrices?: ActualPrices;
   onPointerEnter: () => void;
   onPointerLeave: () => void;
 }
@@ -375,7 +389,9 @@ interface ProductPopoverProps extends HoverTarget {
 function ProductPopover({
   name,
   rect,
-  materials,
+  result,
+  owned,
+  actualPrices,
   onPointerEnter,
   onPointerLeave,
 }: ProductPopoverProps) {
@@ -415,16 +431,15 @@ function ProductPopover({
       onPointerLeave={onPointerLeave}
     >
       <Text strong>{name}</Text>
-      <div css={styles.popoverBody}>
-        <div css={styles.popoverPhoto}>
-          <ItemImage name={name} variant='detail' />
-        </div>
-        {materials ? (
-          <MaterialTable materials={materials} pagination={false} />
-        ) : (
-          <Text tone='secondary'>계산된 기초 재료가 없습니다</Text>
-        )}
-      </div>
+      {result ? (
+        <ResultDetail
+          result={result}
+          owned={owned}
+          actualPrices={actualPrices}
+        />
+      ) : (
+        <Text tone='secondary'>계산된 결과가 없습니다</Text>
+      )}
     </div>,
     document.body
   );

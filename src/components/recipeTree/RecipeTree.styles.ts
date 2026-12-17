@@ -196,12 +196,13 @@ export const styles = {
     object-fit: contain;
   `,
 
-  // 물품 사진·기초 재료 표 팝오버. 위치는 RecipeTree가 정한다. 긴 표를 스크롤하도록 마우스를 올릴 수 있다
+  // 물품 상세 팝오버. 위치는 RecipeTree가 정한다. 긴 표를 스크롤하도록 마우스를 올릴 수 있다
   popover: css`
     position: fixed;
     top: 0;
     left: 0;
-    max-width: calc(100vw - 16px);
+    // 홈 상세처럼 사진·정보와 기초 재료 표를 나란히 둘 폭. 좁은 화면에서는 표가 아래로 내려간다
+    width: min(720px, calc(100vw - 16px));
     max-height: calc(100vh - 16px);
     overflow: auto;
     z-index: var(--ui-z-overlay);
@@ -213,19 +214,6 @@ export const styles = {
     border: 1px solid var(--ui-color-border-secondary);
     border-radius: var(--ui-radius-lg);
     box-shadow: var(--ui-shadow-lg);
-  `,
-
-  // 사진 옆에 표를 두고, 자리가 모자라면 표를 아래로 내린다
-  popoverBody: css`
-    display: flex;
-    flex-wrap: wrap;
-    gap: var(--ui-space-3);
-    align-items: flex-start;
-  `,
-
-  popoverPhoto: css`
-    flex: none;
-    width: 240px;
   `,
 
   // 그림이 없을 때의 기본 그림. icon 뒤에 둔다(필요 재료 태그의 기본 그림과 같은 모양)
