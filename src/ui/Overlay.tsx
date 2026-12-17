@@ -12,20 +12,12 @@ let lockCount = 0;
 // 열린 겹의 패널(나중에 열린 것이 뒤). Esc·Tab은 맨 위 겹만 처리한다.
 const layers: HTMLElement[] = [];
 
+// 스크롤바가 사라져도 화면이 밀리지 않는 것은 전역 scrollbar-gutter: stable이 맡는다
 function lockScroll() {
   const { style } = document.body;
-  if (lockCount++ === 0) {
-    // 스크롤바가 사라지며 화면이 밀리지 않게 그 폭만큼 채운다
-    const scrollbarWidth =
-      window.innerWidth - document.documentElement.clientWidth;
-    style.overflow = "hidden";
-    style.paddingRight = `${scrollbarWidth}px`;
-  }
+  if (lockCount++ === 0) style.overflow = "hidden";
   return () => {
-    if (--lockCount === 0) {
-      style.overflow = "";
-      style.paddingRight = "";
-    }
+    if (--lockCount === 0) style.overflow = "";
   };
 }
 
