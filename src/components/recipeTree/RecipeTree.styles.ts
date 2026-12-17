@@ -43,7 +43,7 @@ export const styles = {
     gap: var(--ui-space-1);
   `,
 
-  // 최상위 물품은 세로로 늘어놓는다
+  // 맨 위 물품(맵 첫 줄)은 세로로 늘어놓는다
   roots: css`
     display: flex;
     flex-direction: column;

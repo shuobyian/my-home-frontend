@@ -1,9 +1,4 @@
-import {
-  childNodes,
-  findRootProducts,
-  indexProducts,
-  rootNode,
-} from "@/domain/recipeTree";
+import { childNodes, indexProducts, rootNode } from "@/domain/recipeTree";
 import { createProduct } from "@/test/fixtures";
 
 // 의자 ← 판자 ×3 ← 원목 ×2, 의자는 없는물품도 쓴다. 고리 ↔ 사슬은 서로를 쓴다
@@ -34,14 +29,6 @@ const products = [
   }),
 ];
 const index = indexProducts(products);
-
-describe("findRootProducts", () => {
-  it("다른 물품의 하위재료로 쓰이지 않는 물품만 고른다(서로 쓰는 물품은 빠진다)", () => {
-    expect(findRootProducts(products).map(({ name }) => name)).toEqual([
-      "의자",
-    ]);
-  });
-});
 
 describe("childNodes", () => {
   it("직속 재료를 종류와 누적 개수로 만든다", () => {

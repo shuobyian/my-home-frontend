@@ -8,24 +8,14 @@ export interface RecipeNode {
   kind: "product" | "basic" | "missing" | "cycle";
   // 부모 물품 1개를 만드는 데 드는 개수
   count: number;
-  // 최상위 물품 1개를 만드는 데 드는 개수(위쪽 개수를 모두 곱한 값)
+  // 맨 위 물품 1개를 만드는 데 드는 개수(위쪽 개수를 모두 곱한 값)
   total: number;
-  // 최상위 물품부터 이 칸까지의 물품 이름
+  // 맨 위 물품부터 이 칸까지의 물품 이름
   path: readonly string[];
 }
 
 export const indexProducts = (products: readonly Product[]) =>
   new Map(products.map((product) => [product.name, product]));
-
-// 다른 물품의 하위재료로 쓰이지 않는 물품(물품 순서 그대로)
-export function findRootProducts(products: readonly Product[]) {
-  const used = new Set(
-    products.flatMap(({ name, materials }) =>
-      materials.filter((m) => !m.basic && m.name !== name).map((m) => m.name)
-    )
-  );
-  return products.filter(({ name }) => !used.has(name));
-}
 
 export const rootNode = (product: Product): RecipeNode => ({
   name: product.name,
