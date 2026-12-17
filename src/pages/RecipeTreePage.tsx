@@ -68,7 +68,10 @@ export function RecipeTreePage() {
             </li>
             <li>
               물품 그림에 마우스를 올리면 홈 상세와 같은 사진·필요 재료·기초
-              재료 표가 옆에 뜹니다.
+              재료 표가 옆에 뜹니다.{" "}
+              <Text tone='secondary'>
+                모바일에서는 그림을 누르면 화면 아래에서 올라옵니다.
+              </Text>
             </li>
             <li>
               맵은 드래그나 휠로 옮기고, Ctrl+휠·핀치·<Text strong>+</Text>{" "}
