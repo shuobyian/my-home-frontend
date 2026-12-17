@@ -4,10 +4,18 @@ import { ReactNode, useId, useState } from "react";
 import { getItemIconUrl } from "@/lib/image";
 import { ChevronRightIcon, Title } from "@/ui";
 
+// 안내를 말하는 NPC의 이름표와 그림(public/item-icons의 물품 아이콘)
+const NPCS = {
+  dog: { name: "강아지", icon: "애니멀 포포레스 강아지" },
+  cat: { name: "고양이", icon: "애니멀 포포레스 고양이" },
+  rabbit: { name: "토끼", icon: "애니멀 포포레스 토끼" },
+  bear: { name: "곰 인형", icon: "봉제 곰 인형" },
+};
+
 interface GuideProps {
   title: ReactNode;
-  // 안내를 말하는 NPC. 그림이 있는 물품 이름(public/item-icons)을 준다
-  npc?: string;
+  // 안내를 말하는 NPC
+  npc?: keyof typeof NPCS;
   // 화면의 주 버튼(장바구니 등). 768px 이상은 제목 오른쪽, 미만은 카드 맨 아래 오른쪽에 둔다
   action?: ReactNode;
   // 차례로 번호를 붙여 보여 줄 사용 방법(<li>들)
@@ -29,7 +37,7 @@ const collapsedIds = (): string[] => {
 // 화면 위쪽의 사용 안내. 동물 NPC가 말하는 대화창 모양이다
 export function Guide({
   title,
-  npc = "애니멀 포포레스 강아지",
+  npc = "dog",
   action,
   steps,
   children,
@@ -56,13 +64,16 @@ export function Guide({
   return (
     <section css={styles.guide}>
       <div css={styles.header}>
-        <img
-          src={getItemIconUrl(npc)}
-          alt=''
-          width={64}
-          height={64}
-          css={styles.npc}
-        />
+        <span css={styles.npc} aria-hidden='true'>
+          <img
+            src={getItemIconUrl(NPCS[npc].icon)}
+            alt=''
+            width={64}
+            height={64}
+            css={styles.portrait}
+          />
+          <span css={styles.npcName}>{NPCS[npc].name}</span>
+        </span>
         <Title level={2} css={styles.title}>
           {title}
         </Title>

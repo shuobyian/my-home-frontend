@@ -93,13 +93,13 @@ export const styles = {
   village: css`
     position: absolute;
     right: max(0px, calc(50% - var(--ui-content-max-width) / 2));
-    bottom: 58px;
+    bottom: 60px;
     width: 190px;
+    overflow: visible;
 
     /* 말풍선과 겹치지 않도록 1024px 이상에서만 키운다 */
     @media (min-width: ${breakpoints.tablet}) {
       right: var(--ui-space-3);
-      bottom: 56px;
       width: 180px;
     }
 
@@ -109,6 +109,14 @@ export const styles = {
         calc(50% - var(--ui-content-max-width) / 2 + var(--ui-space-6))
       );
       width: 330px;
+    }
+  `,
+
+  steps: css`
+    display: none;
+
+    @media (min-width: ${breakpoints.wide}) {
+      display: inline;
     }
   `,
 

@@ -1,5 +1,6 @@
 import { getMaterialImageUrl } from "@/lib/image";
 import { styles } from "./Scenery.styles";
+import { Terrain } from "./Terrain";
 
 function Cloud() {
   return (
@@ -40,9 +41,59 @@ function Tree({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
   );
 }
 
+function Toadstool({
+  x,
+  y,
+  scale = 1,
+}: {
+  x: number;
+  y: number;
+  scale?: number;
+}) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+      <path d='M-7 0c-2-8-1-14 1-20H6c2 6 3 12 1 20z' fill='#fff1d6' />
+      <path d='M1 0c1-8 1-14 0-20h5c2 6 3 12 1 20z' fill='#ead2a8' />
+      <path
+        d='M-22-16c0-16 10-25 22-25s22 9 22 25c0 5-44 5-44 0z'
+        fill='#d9483f'
+      />
+      <path
+        d='M-18-18c0-13 8-20 18-20 4 0 7 1 10 3-12 0-20 7-21 18z'
+        fill='#f0705f'
+      />
+      <circle cx='-8' cy='-26' r='4.5' fill='#fff' />
+      <circle cx='7' cy='-31' r='3.5' fill='#fff' />
+      <circle cx='12' cy='-20' r='4' fill='#fff' />
+    </g>
+  );
+}
+
+// 발판 사이를 잇는 나무 사다리
+function Ladder({ x, y, height }: { x: number; y: number; height: number }) {
+  const rungs = Array.from({ length: Math.floor(height / 11) }, (_, i) => i);
+  return (
+    <g transform={`translate(${x} ${y})`} strokeLinecap='round'>
+      {rungs.map((i) => (
+        <path
+          key={i}
+          d={`M2 ${i * 11 + 7}h16`}
+          stroke='#e0a765'
+          strokeWidth='4'
+        />
+      ))}
+      <path
+        d={`M2 0v${height}M18 0v${height}`}
+        stroke='#8d5a34'
+        strokeWidth='4'
+      />
+    </g>
+  );
+}
+
 const FENCE = [214, 228, 242, 256];
 
-// 화면 맨 위 배경: 하늘, 흘러가는 구름, 언덕 위의 집과 별 열매 나무. 모두 장식이라 스크린 리더에서는 숨긴다.
+// 화면 맨 위 배경: 하늘, 흘러가는 구름, 언덕, 발판 위의 집과 별 열매 나무. 모두 장식이라 스크린 리더에서는 숨긴다.
 // 별 열매는 게임 재료 그림을 그대로 쓴다.
 export function Scenery() {
   return (
@@ -77,7 +128,16 @@ export function Scenery() {
         />
       </svg>
 
-      <svg viewBox='0 0 330 150' css={styles.village} focusable='false'>
+      <svg viewBox='0 0 330 176' css={styles.village} focusable='false'>
+        {/* 왼쪽 아래로 이어지는 낮은 발판. 말풍선 옆에 자리가 있는 넓은 화면에서만 보인다 */}
+        <g css={styles.steps}>
+          <Ladder x={-24} y={132} height={44} />
+          <Toadstool x={-118} y={122} />
+          <Toadstool x={-84} y={122} scale={0.62} />
+          <Terrain x={-146} y={120} width={88} height={30} radius={9} />
+          <Terrain x={-246} y={146} width={64} height={28} radius={9} />
+        </g>
+        <Terrain x={8} y={138} width={316} height={34} radius={10} />
         <Tree x={44} y={140} />
         <Tree x={290} y={136} scale={1.15} />
 

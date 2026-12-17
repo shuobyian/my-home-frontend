@@ -118,9 +118,17 @@ export const styles = {
     gap: var(--ui-space-3);
   `,
 
-  // NPC 초상화. 물품 아이콘(동그랗게 자른 그림)에 노란 테를 두른다
+  // NPC 초상화와 그 아래 이름표
   npc: css`
+    position: relative;
+    display: flex;
     flex: none;
+    justify-content: center;
+    padding-bottom: 10px;
+  `,
+
+  // 물품 아이콘(동그랗게 자른 그림)에 노란 테를 두른다
+  portrait: css`
     width: var(--ui-space-8);
     height: var(--ui-space-8);
     background: var(--ui-color-text);
@@ -133,6 +141,20 @@ export const styles = {
       height: var(--ui-space-9);
       border-width: 4px;
     }
+  `,
+
+  // 게임에서 NPC 발밑에 뜨는 검은 이름표
+  npcName: css`
+    position: absolute;
+    bottom: 0;
+    padding: 0 var(--ui-space-1-5);
+    font-family: var(--ui-font-family-display);
+    font-size: var(--ui-font-size-sm);
+    line-height: 18px;
+    color: var(--ui-color-accent);
+    white-space: nowrap;
+    background: rgba(28, 18, 42, 0.86);
+    border-radius: 5px;
   `,
 
   title: css`

@@ -6,6 +6,11 @@ import { ADMIN_NAV_SPACE, NAV_BAR_SPACE } from "./AppNav.styles";
 // 높이는 위 메뉴 막대 아래에 160×600 광고가 다 들어갈 만큼이다
 export const SIDE_AD_QUERY = "(min-width: 1440px) and (min-height: 760px)";
 
+// 화면 맨 아래 흙 지형의 높이. 본문 아래 여백과 같아 footer의 표지판이 지형 위에 선다.
+// 768px 미만은 아래에 떠 있는 메뉴 막대와 아이폰 하단 안전 영역을 지형이 받친다
+const GROUND_COMPACT = `calc(env(safe-area-inset-bottom) + ${NAV_BAR_SPACE} + var(--ui-ad-anchor-bottom))`;
+const GROUND = "calc(var(--ui-space-9) + var(--ui-ad-anchor-bottom))";
+
 export const styles = {
   // 768px 이상은 메뉴(위 가운데에 떠 있는 막대) 아래에 본문이 온다. 미만은 메뉴가 화면 아래에 떠 있다.
   // 화면 높이를 채워 화면(로그인 등)이 남은 높이 안에서 가운데 정렬할 수 있게 한다(dvh를 모르는 브라우저는 vh)
@@ -37,15 +42,11 @@ export const styles = {
     width: 100%;
     max-width: var(--ui-content-max-width);
     margin: 0 auto;
-    padding: 0 var(--ui-page-gutter)
-      calc(
-        env(safe-area-inset-bottom) + ${NAV_BAR_SPACE} +
-          var(--ui-ad-anchor-bottom)
-      );
+    padding: 0 var(--ui-page-gutter) ${GROUND_COMPACT};
 
     @media (min-width: ${breakpoints.tablet}) {
       --ui-page-gutter: var(--ui-space-5);
-      padding-bottom: calc(var(--ui-space-5) + var(--ui-ad-anchor-bottom));
+      padding-bottom: ${GROUND};
     }
 
     @media (min-width: ${breakpoints.wide}) {
@@ -91,11 +92,70 @@ export const styles = {
     }
   `,
 
+  // 화면 맨 아래의 흙 지형(장식). 본문 뒤에 깔린다
+  ground: css`
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    z-index: -1;
+    width: 100%;
+    height: ${GROUND_COMPACT};
+    pointer-events: none;
+
+    @media (min-width: ${breakpoints.tablet}) {
+      height: ${GROUND};
+    }
+  `,
+
   // 제작자 표시. 본문이 짧아도 맨 아래에 붙는다
   footer: css`
+    display: flex;
+    justify-content: center;
     margin-top: auto;
-    padding: var(--ui-space-6) 0 var(--ui-space-3);
+    padding: var(--ui-space-7) 0 18px;
+  `,
+
+  // 지형에 박힌 나무 표지판. 기둥 두 개는 판 아래로 내려와 지형에 닿는다
+  sign: css`
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: var(--ui-space-2) var(--ui-space-5);
     font-size: var(--ui-font-size-sm);
+    color: var(--ui-palette-wood-100);
     text-align: center;
+    word-break: keep-all;
+    text-wrap: balance;
+    background: var(--ui-palette-wood-700);
+    border: 3px solid var(--ui-palette-wood-900);
+    border-radius: var(--ui-radius-sm);
+    box-shadow:
+      inset 0 3px 0 var(--ui-palette-wood-500),
+      var(--ui-shadow-sm);
+
+    &::before,
+    &::after {
+      position: absolute;
+      top: calc(100% + 3px);
+      width: 12px;
+      height: 20px;
+      content: "";
+      background: var(--ui-palette-wood-700);
+      border: solid var(--ui-palette-wood-900);
+      border-width: 0 3px;
+    }
+
+    &::before {
+      left: 18%;
+    }
+
+    &::after {
+      right: 18%;
+    }
+  `,
+
+  maker: css`
+    font-family: var(--ui-font-family-display);
+    font-size: var(--ui-font-size-md);
   `,
 };

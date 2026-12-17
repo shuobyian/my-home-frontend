@@ -69,6 +69,37 @@ export const styles = {
     color: var(--ui-color-text-secondary);
   `,
 
+  // 게임 화면 아래의 경험치 막대처럼: 이름, 막대, 지난 시간
+  exp: css`
+    display: flex;
+    gap: var(--ui-space-1-5);
+    align-items: center;
+  `,
+
+  expLabel: css`
+    font-family: var(--ui-font-family-display);
+    color: var(--ui-palette-leaf-600);
+  `,
+
+  gauge: css`
+    flex: 1;
+    min-width: 60px;
+    height: 10px;
+    overflow: hidden;
+    background: var(--ui-color-text);
+    border: 2px solid var(--ui-color-text);
+    border-radius: var(--ui-radius-full);
+  `,
+
+  gaugeFill: css`
+    display: block;
+    height: 100%;
+    background: linear-gradient(#f3ff8a, #a9e02c 45%, #7cc11a);
+    border-radius: inherit;
+    transform-origin: 0 50%;
+    transition: transform 1s linear;
+  `,
+
   // 숫자 폭을 고정해 매초 바뀔 때 글자가 흔들리지 않게 한다
   elapsed: css`
     color: var(--ui-color-text);

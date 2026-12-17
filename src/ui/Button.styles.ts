@@ -24,7 +24,9 @@ export const styles = {
     background: var(--ui-color-bg-container);
     border: var(--ui-border-width) solid var(--edge);
     border-radius: var(--ui-radius);
-    box-shadow: 0 var(--ui-lip) 0 var(--edge);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.4),
+      0 var(--ui-lip) 0 var(--edge);
     transition:
       color var(--ui-motion),
       background-color var(--ui-motion),
@@ -42,7 +44,9 @@ export const styles = {
     }
 
     &:active:not(:disabled):not([aria-busy="true"]) {
-      box-shadow: 0 1px 0 var(--edge);
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.4),
+        0 1px 0 var(--edge);
       transform: translateY(calc(var(--ui-lip) - 1px));
     }
 

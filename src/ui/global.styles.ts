@@ -4,7 +4,7 @@ import { tokenDeclarations } from "./tokens";
 // UIProvider가 <Global>로 한 번 넣는다.
 // - :root: tokens.ts의 디자인 토큰. 컴포넌트와 화면은 값 대신 이 변수를 쓴다.
 //   상태 글자색(success·warning·danger·info)은 흰 배경과 4.5:1 이상 대비가 나는 값이다.
-//   font-synthesis: 둥근 글꼴(Jua)은 굵기가 하나뿐이라 브라우저가 억지로 굵게 그리지 않게 한다.
+//   font-synthesis: 제목 글꼴(메이플스토리)은 굵기가 하나뿐이라 브라우저가 억지로 굵게 그리지 않게 한다.
 //   bg-layout을 바꾸면 index.html의 첫 화면 색도 바꾼다.
 // - a: 기본 파란 밑줄 대신 주 색으로
 // - :focus-visible: 키보드 포커스 표시. 미지원 브라우저는 기본 외곽선이 그대로 보인다(이 규칙만 따로 둔다)

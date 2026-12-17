@@ -38,7 +38,10 @@ export const primitiveTokens = {
   "--ui-palette-coral-500": "#e5536f",
   "--ui-palette-coral-700": "#ad2f4b",
   "--ui-palette-pink-500": "#d9539f",
+  "--ui-palette-wood-100": "#fff3d9",
   "--ui-palette-wood-500": "#a56638",
+  "--ui-palette-wood-700": "#7d4a26",
+  "--ui-palette-wood-900": "#4e2b14",
   "--ui-palette-slate-500": "#736a96",
   "--ui-palette-green-50": "#edf7ef",
   "--ui-palette-green-700": "#28713d",
@@ -68,8 +71,8 @@ export const primitiveTokens = {
 
   "--ui-font-family":
     '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", "Helvetica Neue", Arial, sans-serif',
-  // 제목·버튼·메뉴에 쓰는 둥근 글꼴(index.html이 Google Fonts에서 받는다). 표와 본문은 읽기 쉬운 시스템 글꼴을 쓴다
-  "--ui-font-family-display": "Jua, var(--ui-font-family)",
+  // 제목·버튼·메뉴에 쓰는 둥근 글꼴(메이플스토리 서체, index.html의 @font-face). 표와 본문은 읽기 쉬운 시스템 글꼴을 쓴다
+  "--ui-font-family-display": "Maplestory, var(--ui-font-family)",
   "--ui-font-family-code":
     'source-code-pro, Menlo, Monaco, Consolas, "Courier New", monospace',
   "--ui-font-size-xs": "11px",

@@ -4,6 +4,7 @@ import { AppNav } from "@/app/AppNav";
 import { RouteErrorBoundary } from "@/app/RouteErrorBoundary";
 import { Scenery } from "@/app/Scenery";
 import { ScrollTopButton } from "@/app/ScrollTopButton";
+import { Terrain } from "@/app/Terrain";
 import { useAnchorAdOffset } from "@/app/useAnchorAdOffset";
 import { useSyncMeQuery } from "@/queries/auth";
 import { useCurrentUser } from "@/state/auth";
@@ -57,10 +58,20 @@ export function AppLayout() {
           </main>
           <AdUnit key={pathname} slot={BANNER_SLOT} variant='banner' />
           <footer css={styles.footer}>
-            <Text tone='secondary'>제작자: 설흰</Text>
+            <div css={styles.sign}>
+              <Text css={styles.maker}>제작자: 설흰</Text>
+              {/* 서체 배포처가 권장하는 출처 표기 */}
+              <Text>
+                이 페이지에는 메이플스토리가 제공한 메이플스토리 서체가 적용되어
+                있습니다.
+              </Text>
+            </div>
           </footer>
         </div>
       </div>
+      <svg aria-hidden='true' focusable='false' css={styles.ground}>
+        <Terrain />
+      </svg>
       <ScrollTopButton />
     </div>
   );

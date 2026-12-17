@@ -73,21 +73,46 @@ export const MEMBER_MENU: readonly MenuItem[] = [
   },
 ];
 
+// 관리자 메뉴는 한 묶음으로 보이도록 모두 같은 색을 쓴다
+const ADMIN_COLOR = "var(--ui-palette-slate-500)";
+
 // 관리자에게만 보이는 메뉴. 화면은 RequireAdmin이 한 번 더 막는다.
 export const ADMIN_MENU: readonly MenuItem[] = [
   {
     label: "Raw 엑셀 데이터",
     to: ROUTES.MANAGE,
     icon: <SpreadsheetIcon />,
+    color: ADMIN_COLOR,
     end: true,
   },
-  { label: "물품 리스트", to: ROUTES.MANAGE_PRODUCT, icon: <BoxIcon /> },
+  {
+    label: "물품 리스트",
+    to: ROUTES.MANAGE_PRODUCT,
+    icon: <BoxIcon />,
+    color: ADMIN_COLOR,
+  },
   {
     label: "기초 재료 관리",
     to: ROUTES.MANAGE_BASIC_MATERIAL,
     icon: <TrendingUpIcon />,
+    color: ADMIN_COLOR,
   },
-  { label: "데이터 점검", to: ROUTES.MANAGE_CHECK, icon: <WarningIcon /> },
-  { label: "회원 인증", to: ROUTES.MANAGE_MEMBER, icon: <UserCheckIcon /> },
-  { label: "활동 로그", to: ROUTES.MANAGE_LOG, icon: <HistoryIcon /> },
+  {
+    label: "데이터 점검",
+    to: ROUTES.MANAGE_CHECK,
+    icon: <WarningIcon />,
+    color: ADMIN_COLOR,
+  },
+  {
+    label: "회원 인증",
+    to: ROUTES.MANAGE_MEMBER,
+    icon: <UserCheckIcon />,
+    color: ADMIN_COLOR,
+  },
+  {
+    label: "활동 로그",
+    to: ROUTES.MANAGE_LOG,
+    icon: <HistoryIcon />,
+    color: ADMIN_COLOR,
+  },
 ];

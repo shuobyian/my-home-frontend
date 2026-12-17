@@ -18,10 +18,15 @@ function useElapsedSeconds() {
   return Math.floor((now - start) / 1000);
 }
 
-// 통통 튀며 도는 금화. 첫 조회가 30초 가까이 걸리는 경우가 있어(서버가 쉬다가 깨어나는 시간) 오류로 오해하지 않도록
+// 첫 조회가 보통 끝나는 시간(초). EXP 게이지가 이 시간에 맞춰 찬다
+const EXPECTED_SECONDS = 30;
+
+// 통통 튀며 도는 금화와 EXP 게이지. 첫 조회가 30초 가까이 걸리는 경우가 있어(서버가 쉬다가 깨어나는 시간) 오류로 오해하지 않도록
 // 안내와 지난 시간을 늘 함께 보여 준다. 지난 시간은 매초 바뀌므로 스크린 리더에서는 숨긴다.
 function Indicator() {
   const seconds = useElapsedSeconds();
+  // 실제 진행률이 아니라 지난 시간이므로, 다 찬 것처럼 보이지 않게 끝을 남긴다
+  const progress = Math.min(seconds / EXPECTED_SECONDS, 0.95);
   return (
     <>
       <span css={styles.coin} aria-hidden='true'>
@@ -32,8 +37,15 @@ function Indicator() {
       <span className='ui-sr-only'>불러오는 중</span>
       <span css={styles.note}>
         <span>처음 조회할 때는 30초 정도 걸릴 수 있습니다.</span>
-        <span css={styles.elapsed} aria-hidden='true'>
-          {seconds}초 경과
+        <span css={styles.exp} aria-hidden='true'>
+          <span css={styles.expLabel}>EXP</span>
+          <span css={styles.gauge}>
+            <span
+              css={styles.gaugeFill}
+              style={{ transform: `scaleX(${progress})` }}
+            />
+          </span>
+          <span css={styles.elapsed}>{seconds}초 경과</span>
         </span>
       </span>
     </>
