@@ -13,14 +13,15 @@ export const styles = {
     cursor: grab;
     touch-action: none;
     user-select: none;
-    background-color: var(--ui-color-bg-container);
-    background-image: radial-gradient(
-      var(--ui-color-border-secondary) 1px,
-      transparent 1px
+    // 왼쪽 위의 연한 보라에서 흰색으로 부드럽게 넘어간다
+    background: linear-gradient(
+      150deg,
+      var(--ui-color-primary-bg),
+      var(--ui-color-bg-container) 70%
     );
-    background-size: 20px 20px;
     border: 1px solid var(--ui-color-border-secondary);
-    border-radius: var(--ui-radius-lg);
+    border-radius: var(--ui-radius-xl);
+    box-shadow: var(--ui-shadow-sm);
 
     &:active {
       cursor: grabbing;
