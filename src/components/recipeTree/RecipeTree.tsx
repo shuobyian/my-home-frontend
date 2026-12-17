@@ -32,7 +32,9 @@ interface View {
   scale: number;
 }
 
-const START: View = { x: 16, y: 16, scale: 1 };
+// 맵 내용과 창 가장자리 사이의 여백
+const EDGE = 16;
+const START: View = { x: EDGE, y: EDGE, scale: 1 };
 const MIN_SCALE = 0.3;
 const MAX_SCALE = 2;
 // 이만큼(px) 움직여야 드래그로 본다. 그보다 적으면 칸 클릭이다
@@ -48,10 +50,29 @@ const zoomAt = (view: View, factor: number, px: number, py: number): View => {
   return { scale, x: px - (px - view.x) * k, y: py - (py - view.y) * k };
 };
 
+// 맵이 끝없이 밀려나지 않게 한다. 내용의 왼쪽·위 끝은 창 가장자리(EDGE) 안으로,
+// 오른쪽·아래 끝은 반대쪽 가장자리 밖으로 들어오지 않는다. 내용이 창보다 작으면 왼쪽·위에 붙는다
+function clampView(
+  view: View,
+  viewport: HTMLElement | null,
+  content: HTMLElement | null
+): View {
+  if (!viewport || !content) return view;
+  // offset 크기는 transform의 영향을 받지 않아 배율을 곱한다
+  const bound = (pos: number, viewSize: number, contentSize: number) =>
+    Math.min(EDGE, Math.max(pos, viewSize - contentSize * view.scale - EDGE));
+  return {
+    ...view,
+    x: bound(view.x, viewport.clientWidth, content.offsetWidth),
+    y: bound(view.y, viewport.clientHeight, content.offsetHeight),
+  };
+}
+
 // 물품 → 하위 물품 → 기초 재료로 오른쪽으로 뻗는 맵.
 // 드래그·휠로 옮기고, Ctrl+휠(트랙패드 핀치)·버튼으로 확대한다. 물품 칸을 누르면 펼친다.
 export function RecipeTree({ roots, index }: RecipeTreeProps) {
   const viewportRef = useRef<HTMLDivElement>(null);
+  const contentRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useState(START);
   const dragRef = useRef<{ x: number; y: number; moved: boolean } | null>(null);
   // 드래그를 끝낸 직후의 클릭은 칸을 펼치지 않는다
@@ -70,10 +91,20 @@ export function RecipeTree({ roots, index }: RecipeTreeProps) {
         const rect = el.getBoundingClientRect();
         const factor = Math.exp(-e.deltaY * 0.01);
         setView((v) =>
-          zoomAt(v, factor, e.clientX - rect.left, e.clientY - rect.top)
+          clampView(
+            zoomAt(v, factor, e.clientX - rect.left, e.clientY - rect.top),
+            el,
+            contentRef.current
+          )
         );
       } else {
-        setView((v) => ({ ...v, x: v.x - e.deltaX, y: v.y - e.deltaY }));
+        setView((v) =>
+          clampView(
+            { ...v, x: v.x - e.deltaX, y: v.y - e.deltaY },
+            el,
+            contentRef.current
+          )
+        );
       }
     };
     el.addEventListener("wheel", onWheel, { passive: false });
@@ -84,7 +115,13 @@ export function RecipeTree({ roots, index }: RecipeTreeProps) {
     const el = viewportRef.current;
     if (!el) return;
     setHover(undefined);
-    setView((v) => zoomAt(v, factor, el.clientWidth / 2, el.clientHeight / 2));
+    setView((v) =>
+      clampView(
+        zoomAt(v, factor, el.clientWidth / 2, el.clientHeight / 2),
+        el,
+        contentRef.current
+      )
+    );
   };
 
   const handlePointerDown = (e: PointerEvent<HTMLDivElement>) => {
@@ -106,7 +143,13 @@ export function RecipeTree({ roots, index }: RecipeTreeProps) {
     }
     d.x = e.clientX;
     d.y = e.clientY;
-    setView((v) => ({ ...v, x: v.x + dx, y: v.y + dy }));
+    setView((v) =>
+      clampView(
+        { ...v, x: v.x + dx, y: v.y + dy },
+        viewportRef.current,
+        contentRef.current
+      )
+    );
   };
 
   const handlePointerEnd = () => {
@@ -143,6 +186,7 @@ export function RecipeTree({ roots, index }: RecipeTreeProps) {
           <Button onClick={() => setView(START)}>처음 위치</Button>
         </div>
         <div
+          ref={contentRef}
           css={styles.content}
           style={{
             transform: `translate(${view.x}px, ${view.y}px) scale(${view.scale})`,
