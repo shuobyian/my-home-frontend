@@ -21,6 +21,29 @@ function Icon({ children }: { children: ReactNode }) {
   );
 }
 
+// 금액 옆에 두는 금화. 선 아이콘과 달리 색이 채워져 있다
+export const CoinIcon = () => (
+  <svg
+    viewBox='0 0 24 24'
+    width='1em'
+    height='1em'
+    aria-hidden='true'
+    focusable='false'
+  >
+    <circle cx='12' cy='12' r='11' fill='#c97f08' />
+    <circle cx='12' cy='11.2' r='10.2' fill='#ffc92b' />
+    <circle cx='12' cy='11.2' r='7.6' fill='#f3a916' />
+    <circle cx='12' cy='12' r='7' fill='#ffd75a' />
+    <path
+      d='m12 6.9 1.5 3.1 3.4.5-2.4 2.4.5 3.4-3-1.6-3 1.6.5-3.4-2.4-2.4 3.4-.5z'
+      fill='#fff3bf'
+      stroke='#d08d0d'
+      strokeWidth='.9'
+      strokeLinejoin='round'
+    />
+  </svg>
+);
+
 export const DeleteIcon = () => (
   <Icon>
     <path d='M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6' />

@@ -1,3 +1,4 @@
+import { flyToCart } from "@/components/common/flyToCart";
 import { ItemImage } from "@/components/common/ItemImage";
 import { ResultDetail } from "@/components/result/ResultDetail";
 import { styles } from "@/components/result/ResultCards.styles";
@@ -16,6 +17,7 @@ import { Result } from "@/types/result";
 import {
   Button,
   CartIcon,
+  CoinIcon,
   Empty,
   Modal,
   Pagination,
@@ -90,8 +92,13 @@ export function ResultCards({
           </div>
         ) : (
           <ul aria-label='결과 목록' css={styles.grid} ref={gridRef}>
-            {visible.map((result) => (
-              <li key={result.id} css={styles.card}>
+            {visible.map((result, index) => (
+              <li
+                key={result.id}
+                css={styles.card}
+                // 앞 카드부터 차례로 튀어나온다
+                style={{ animationDelay: `${Math.min(index, 12) * 35}ms` }}
+              >
                 <ItemImage name={result.name} variant='cover' />
                 <div css={styles.body}>
                   <ResultCardBody result={result} owned={owned} />
@@ -105,10 +112,13 @@ export function ResultCards({
                     </Button>
                     {onAdd && (
                       <Button
-                        css={styles.add}
+                        variant='accent'
                         icon={<CartIcon />}
                         aria-label={`${result.name} 담기`}
-                        onClick={() => onAdd(result)}
+                        onClick={(event) => {
+                          flyToCart(result.name, event.currentTarget);
+                          onAdd(result);
+                        }}
                       >
                         담기
                       </Button>
@@ -137,9 +147,10 @@ export function ResultCards({
             detail &&
             onAdd && (
               <Button
-                variant='primary'
+                variant='accent'
                 icon={<CartIcon />}
-                onClick={() => {
+                onClick={(event) => {
+                  flyToCart(detail.name, event.currentTarget);
                   onAdd(detail);
                   setDetail(undefined);
                 }}
@@ -189,8 +200,9 @@ function ResultCardBody({ result, owned }: ResultCardBodyProps) {
       </div>
       <dl css={styles.costs}>
         <dt>필요 금액</dt>
-        <dd>
-          <Text strong>
+        <dd css={styles.price}>
+          <CoinIcon />
+          <Text>
             {formatGold(getTotalCost(result))}
             {isGemCrafting(result) && ` + ${formatCraftingPrice(result)}`}
           </Text>

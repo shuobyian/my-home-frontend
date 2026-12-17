@@ -9,7 +9,10 @@ export const SIDE_AD_QUERY = "(min-width: 1440px) and (min-height: 760px)";
 export const styles = {
   // 768px 이상은 메뉴(위 가운데에 떠 있는 막대) 아래에 본문이 온다. 미만은 메뉴가 화면 아래에 떠 있다.
   // 화면 높이를 채워 화면(로그인 등)이 남은 높이 안에서 가운데 정렬할 수 있게 한다(dvh를 모르는 브라우저는 vh)
+  // 배경 풍경(Scenery)을 본문 뒤에 깔 수 있게 쌓는 영역을 따로 만든다
   layout: css`
+    position: relative;
+    z-index: 0;
     display: flex;
     flex-direction: column;
     min-height: 100vh;

@@ -20,11 +20,11 @@ export const styles = {
       padding: var(--ui-space-4);
       text-align: left;
       overflow-wrap: break-word;
-      border-bottom: var(--ui-border-width) solid
-        var(--ui-color-border-secondary);
+      border-bottom: var(--ui-line-width) solid var(--ui-color-border-secondary);
     }
 
     & > thead > tr > th {
+      font-family: var(--ui-font-family-display);
       font-weight: var(--ui-font-weight-semibold);
       color: var(--ui-color-text-secondary);
       background: var(--ui-color-bg-hover);
@@ -188,26 +188,36 @@ export const styles = {
     min-width: var(--ui-control-height);
     height: var(--ui-control-height);
     padding: 0 var(--ui-space-1-5);
+    font-family: var(--ui-font-family-display);
+    font-size: var(--ui-font-size-md);
     cursor: pointer;
-    background: transparent;
-    border: var(--ui-border-width) solid transparent;
+    background: var(--ui-color-bg-container);
+    border: var(--ui-border-width) solid var(--ui-color-border-secondary);
     border-radius: var(--ui-radius);
-    transition: background-color var(--ui-motion);
+    transition:
+      background-color var(--ui-motion),
+      transform var(--ui-duration-pop) var(--ui-ease-pop);
 
     &:hover:not(:disabled) {
-      background: var(--ui-color-bg-hover);
+      background: var(--ui-color-accent-soft);
+      transform: translateY(-2px);
     }
 
-    &[aria-current="page"] {
-      font-weight: var(--ui-font-weight-semibold);
-      color: var(--ui-color-primary);
-      background: var(--ui-color-bg-container);
-      border-color: var(--ui-color-primary);
+    &:active:not(:disabled) {
+      transform: scale(0.92);
+    }
+
+    &[aria-current="page"],
+    &[aria-current="page"]:hover {
+      color: var(--ui-color-text-inverse);
+      background: var(--ui-color-primary);
+      border-color: var(--ui-color-primary-edge);
     }
 
     &:disabled {
       color: var(--ui-color-text-disabled);
       cursor: not-allowed;
+      background: var(--ui-color-bg-disabled);
     }
   `,
 

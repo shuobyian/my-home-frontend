@@ -3,7 +3,7 @@ import { css, keyframes } from "@emotion/react";
 const toastIn = keyframes`
   from {
     opacity: 0;
-    transform: translateY(calc(-1 * var(--ui-space-2)));
+    transform: translateY(-24px) scale(0.8);
   }
 `;
 
@@ -28,18 +28,22 @@ export const styles = {
     max-width: 100%;
     gap: var(--ui-space-2);
     min-height: var(--ui-control-height);
-    padding: var(--ui-space-3) var(--ui-space-4);
+    padding: var(--ui-space-3) var(--ui-space-5);
+    font-family: var(--ui-font-family-display);
+    font-size: var(--ui-font-size-md);
+    line-height: var(--ui-line-height-heading);
     background: var(--ui-color-bg-container);
-    border: var(--ui-border-width) solid var(--ui-color-border-secondary);
-    border-radius: var(--ui-radius-lg);
+    border: var(--ui-border-width) solid var(--ui-color-primary-border);
+    border-radius: var(--ui-radius-xl);
     box-shadow: var(--ui-shadow-md);
     pointer-events: auto;
-    animation: ${toastIn} var(--ui-motion);
+    animation: ${toastIn} var(--ui-duration-pop) var(--ui-ease-pop);
   `,
 
   icon: css`
     display: inline-flex;
     flex: none;
+    font-size: var(--ui-icon-size);
     vertical-align: -0.125em;
   `,
 

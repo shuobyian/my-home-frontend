@@ -14,13 +14,13 @@ export const styles = {
   section: css`
     padding: var(--ui-space-4);
     background: var(--ui-color-bg-container);
-    border: 1px solid var(--ui-color-border-secondary);
+    border: var(--ui-border-width) solid var(--ui-color-border-secondary);
     border-radius: var(--ui-radius-lg);
   `,
 
   sectionTitle: css`
     margin: 0 0 var(--ui-space-2);
-    font-size: var(--ui-font-size-sm);
+    font-size: var(--ui-font-size-md);
     color: var(--ui-color-text-secondary);
   `,
 

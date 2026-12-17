@@ -1,5 +1,11 @@
-import { css } from "@emotion/react";
+import { css, keyframes } from "@emotion/react";
 import { breakpoints } from "@/ui";
+
+const popIn = keyframes`
+  from {
+    transform: translateY(18px) scale(0.92);
+  }
+`;
 
 // 결과 카드 그리드. 카드 폭은 300px 이상으로, 한 줄에 놓을 장 수는 화면 너비에 맞춘다(좁으면 화면 폭 한 장).
 // 모든 줄을 1fr로 두어 카드 높이를 목록에서 가장 큰 카드에 맞춘다(이름 길이와 상관없이 같은 크기).
@@ -7,7 +13,7 @@ import { breakpoints } from "@/ui";
 export const styles = {
   name: css`
     margin: 0;
-    font-size: var(--ui-font-size-md);
+    font-size: var(--ui-font-size-lg);
     line-height: var(--ui-line-height-heading);
   `,
   // 쪽을 넘기면 목록 처음으로 올린다. 위에 떠 있는 광고·메뉴(768px 이상은 위에 뜬다)에 가리지 않게 여백을 둔다
@@ -35,17 +41,17 @@ export const styles = {
 
     & h2 {
       margin: 0;
-      font-size: var(--ui-font-size-md);
+      font-size: var(--ui-font-size-2xl);
     }
   `,
 
   count: css`
-    padding: var(--ui-space-0-5) var(--ui-space-2);
-    font-size: var(--ui-font-size-sm);
-    font-weight: var(--ui-font-weight-medium);
+    padding: var(--ui-space-0-5) var(--ui-space-3);
+    font-family: var(--ui-font-family-display);
+    font-size: var(--ui-font-size-md);
     font-variant-numeric: tabular-nums;
-    color: var(--ui-color-text-secondary);
-    background: var(--ui-color-bg-disabled);
+    color: var(--ui-color-text);
+    background: var(--ui-color-bg-container);
     border-radius: var(--ui-radius-full);
   `,
 
@@ -62,23 +68,43 @@ export const styles = {
     list-style: none;
   `,
 
-  // 사진이 카드 위쪽을 꽉 채우고, 둥근 모서리 밖은 잘라 낸다
+  // 흰 테를 두른 아이템 카드. 사진은 테 안쪽에 둥글게 들어간다.
+  // 마우스를 올리면 카드가 떠오르고 사진이 커진다
   card: css`
     display: flex;
     flex-direction: column;
-    overflow: hidden;
+    padding: var(--ui-space-2);
     background: var(--ui-color-bg-container);
-    border: 1px solid var(--ui-color-border-secondary);
-    border-radius: var(--ui-radius-lg);
+    border: var(--ui-border-width) solid var(--ui-color-border-secondary);
+    border-radius: var(--ui-radius-xl);
     box-shadow: var(--ui-shadow-sm);
     transition:
       border-color var(--ui-motion),
-      box-shadow var(--ui-motion);
+      box-shadow var(--ui-motion),
+      transform var(--ui-duration-pop) var(--ui-ease-pop);
+    animation: ${popIn} var(--ui-duration-pop) var(--ui-ease-pop) backwards;
+
+    & > span:first-of-type {
+      border-radius: var(--ui-radius-lg);
+    }
+
+    & > span:first-of-type > img {
+      transform-origin: 50% 60%;
+      transition: transform var(--ui-duration-pop) var(--ui-ease-pop);
+    }
 
     &:hover,
     &:focus-within {
-      border-color: var(--ui-color-primary-border);
+      border-color: var(--ui-palette-plum-500);
       box-shadow: var(--ui-shadow-md);
+    }
+
+    &:hover {
+      transform: translateY(-6px);
+    }
+
+    &:hover > span:first-of-type > img {
+      transform: scale(1.12);
     }
   `,
 
@@ -87,8 +113,8 @@ export const styles = {
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: var(--ui-space-4);
-    padding: var(--ui-space-5);
+    gap: var(--ui-space-3);
+    padding: var(--ui-space-3) var(--ui-space-2) var(--ui-space-2);
     overflow-wrap: break-word;
   `,
 
@@ -96,9 +122,11 @@ export const styles = {
     display: grid;
     grid-template-columns: auto 1fr;
     gap: var(--ui-space-1) var(--ui-space-3);
-    padding-top: var(--ui-space-3);
+    align-items: center;
+    padding: var(--ui-space-2) var(--ui-space-3);
     margin: 0;
-    border-top: 1px solid var(--ui-color-border-secondary);
+    background: var(--ui-color-accent-bg);
+    border-radius: var(--ui-radius);
 
     & > dt {
       color: var(--ui-color-text-secondary);
@@ -109,10 +137,21 @@ export const styles = {
       text-align: right;
       font-variant-numeric: tabular-nums;
     }
+  `,
 
-    & > dd:first-of-type {
-      font-size: var(--ui-font-size-lg);
-      line-height: var(--ui-line-height-heading);
+  // 필요 금액: 금화와 숫자
+  price: css`
+    display: flex;
+    gap: var(--ui-space-1-5);
+    align-items: center;
+    justify-content: flex-end;
+    font-family: var(--ui-font-family-display);
+    font-size: var(--ui-font-size-xl);
+    line-height: var(--ui-line-height-heading);
+    color: var(--ui-color-accent-text);
+
+    & > svg {
+      flex: none;
     }
   `,
 
@@ -126,12 +165,5 @@ export const styles = {
     & > button {
       flex: 1;
     }
-  `,
-
-  add: css`
-    font-weight: var(--ui-font-weight-semibold);
-    color: var(--ui-color-primary);
-    background: var(--ui-color-primary-bg);
-    border-color: var(--ui-color-primary-border);
   `,
 };

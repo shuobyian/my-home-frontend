@@ -1,4 +1,5 @@
 import { ReactNode, useEffect, useState } from "react";
+import { CoinIcon } from "./icons";
 import { styles } from "./Spin.styles";
 
 // 글자 크기만 한 회전 표시(버튼 로딩 등에 쓴다). 읽을 내용이 없어 스크린 리더에서는 숨긴다.
@@ -17,13 +18,17 @@ function useElapsedSeconds() {
   return Math.floor((now - start) / 1000);
 }
 
-// 첫 조회가 30초 가까이 걸리는 경우가 있어(서버가 쉬다가 깨어나는 시간) 오류로 오해하지 않도록
+// 통통 튀며 도는 금화. 첫 조회가 30초 가까이 걸리는 경우가 있어(서버가 쉬다가 깨어나는 시간) 오류로 오해하지 않도록
 // 안내와 지난 시간을 늘 함께 보여 준다. 지난 시간은 매초 바뀌므로 스크린 리더에서는 숨긴다.
 function Indicator() {
   const seconds = useElapsedSeconds();
   return (
     <>
-      <Spinner css={styles.large} />
+      <span css={styles.coin} aria-hidden='true'>
+        <span css={styles.coinFace}>
+          <CoinIcon />
+        </span>
+      </span>
       <span className='ui-sr-only'>불러오는 중</span>
       <span css={styles.note}>
         <span>처음 조회할 때는 30초 정도 걸릴 수 있습니다.</span>

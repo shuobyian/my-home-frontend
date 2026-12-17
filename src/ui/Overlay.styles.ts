@@ -10,7 +10,7 @@ const fadeIn = keyframes`
 const zoomIn = keyframes`
   from {
     opacity: 0;
-    transform: translateY(16px) scale(0.94);
+    transform: translateY(24px) scale(0.86);
   }
 `;
 
@@ -24,6 +24,20 @@ const slideUp = keyframes`
   from {
     transform: translateY(100%);
   }
+`;
+
+// 창 이름표. 흰 틀 안쪽에 둥근 보라 판을 끼운 게임 창 모양이다(Modal·Drawer·BottomSheet 공통)
+const titlePlate = css`
+  display: flex;
+  gap: var(--ui-space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--ui-space-2) var(--ui-space-2) var(--ui-space-2)
+    var(--ui-space-4);
+  color: var(--ui-color-text-inverse);
+  background: var(--ui-color-primary);
+  border-radius: var(--ui-radius-lg);
+  box-shadow: inset 0 -3px 0 var(--ui-color-primary-active);
 `;
 
 export const styles = {
@@ -52,7 +66,8 @@ export const styles = {
     flex: 1;
     min-width: 0;
     margin: 0;
-    font-size: var(--ui-font-size-lg);
+    font-family: var(--ui-font-family-display);
+    font-size: var(--ui-font-size-xl);
     font-weight: var(--ui-font-weight-semibold);
     line-height: var(--ui-line-height-heading);
     overflow-wrap: break-word;
@@ -66,24 +81,26 @@ export const styles = {
     width: var(--ui-control-height);
     height: var(--ui-control-height);
     padding: 0;
-    font-size: var(--ui-icon-size-sm);
-    color: var(--ui-color-text-secondary);
+    font-size: var(--ui-icon-size);
+    color: var(--ui-color-text-inverse);
     cursor: pointer;
-    background: transparent;
-    border: 0;
-    border-radius: var(--ui-radius-sm);
-    transition:
-      color var(--ui-motion),
-      background-color var(--ui-motion);
+    background: var(--ui-palette-coral-500);
+    border: 3px solid var(--ui-color-bg-container);
+    border-radius: var(--ui-radius-full);
+    transition: transform var(--ui-duration-pop) var(--ui-ease-pop);
 
     &:hover:not(:disabled) {
-      color: var(--ui-color-text);
-      background: var(--ui-color-bg-hover);
+      transform: rotate(90deg) scale(1.08);
+    }
+
+    /* 보라 이름표 위에서도 보이도록 외곽선을 노랑으로 그린다 */
+    &:focus-visible {
+      outline-color: var(--ui-color-accent);
     }
 
     &:disabled {
-      color: var(--ui-color-text-disabled);
       cursor: not-allowed;
+      background: var(--ui-color-text-disabled);
     }
   `,
 
@@ -102,14 +119,14 @@ export const styles = {
     margin: 0 auto;
     padding: var(--ui-space-5);
     border-radius: var(--ui-radius-xl);
-    animation: ${zoomIn} var(--ui-motion);
+    animation: ${zoomIn} var(--ui-duration-pop) var(--ui-ease-pop);
   `,
 
+  // 창의 안쪽 여백(space-5)을 되돌려 이름표가 틀에 가깝게 놓이게 한다
   modalHeader: css`
-    display: flex;
-    gap: var(--ui-space-2);
-    align-items: center;
-    margin-bottom: var(--ui-space-4);
+    ${titlePlate}
+    margin: calc(var(--ui-space-3) * -1) calc(var(--ui-space-3) * -1)
+      var(--ui-space-5);
   `,
 
   modalFooter: css`
@@ -129,16 +146,14 @@ export const styles = {
     display: flex;
     flex-direction: column;
     max-width: 100vw;
+    border-radius: var(--ui-radius-xl) 0 0 var(--ui-radius-xl);
     animation: ${slideIn} var(--ui-motion);
   `,
 
   drawerHeader: css`
-    display: flex;
+    ${titlePlate}
     flex: none;
-    gap: var(--ui-space-3);
-    align-items: center;
-    padding: var(--ui-space-4) var(--ui-space-5);
-    border-bottom: var(--ui-border-width) solid var(--ui-color-border-secondary);
+    margin: var(--ui-space-3);
   `,
 
   drawerBody: css`
@@ -173,21 +188,17 @@ export const styles = {
   // 시트임을 알리는 위쪽 손잡이 모양(장식)
   sheetHandle: css`
     flex: none;
-    width: 36px;
-    height: 4px;
+    width: 48px;
+    height: 6px;
     margin: var(--ui-space-2) auto 0;
-    background: var(--ui-color-border);
-    border-radius: 2px;
+    background: var(--ui-color-primary-border);
+    border-radius: var(--ui-radius-full);
   `,
 
   sheetHeader: css`
-    display: flex;
+    ${titlePlate}
     flex: none;
-    gap: var(--ui-space-3);
-    align-items: center;
-    justify-content: space-between;
-    padding: var(--ui-space-2) var(--ui-space-5) var(--ui-space-3);
-    border-bottom: var(--ui-border-width) solid var(--ui-color-border-secondary);
+    margin: var(--ui-space-2) var(--ui-space-3) 0;
   `,
 
   sheetBody: css`

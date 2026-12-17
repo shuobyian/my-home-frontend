@@ -24,6 +24,8 @@ import {
 
 interface ItemContentProps {
   icon: ReactNode;
+  // 아이콘 칸의 바탕색(MenuItem.color)
+  color?: string;
   label: string;
   // 이름이 보이는 너비. 기본은 1024px 이상(styles.label)
   labelCss?: SerializedStyles;
@@ -34,6 +36,7 @@ interface ItemContentProps {
 // 아이콘과 이름. 이름은 보이지 않는 너비에서도 스크린 리더에는 읽힌다.
 function ItemContent({
   icon,
+  color,
   label,
   labelCss = styles.label,
   badge,
@@ -41,7 +44,10 @@ function ItemContent({
   const showBadge = badge !== undefined && badge.count > 0;
   return (
     <>
-      <span css={styles.icon}>
+      <span
+        css={[styles.icon, color !== undefined && styles.tile]}
+        style={color === undefined ? undefined : { backgroundColor: color }}
+      >
         {icon}
         {showBadge && (
           <span aria-hidden='true' css={styles.badge}>
@@ -86,6 +92,7 @@ function MenuLink({ item, labelCss, badge, onClick }: MenuLinkProps) {
       >
         <ItemContent
           icon={item.icon}
+          color={item.color}
           label={item.label}
           labelCss={labelCss}
           badge={badge}
@@ -225,7 +232,11 @@ function AccountItems() {
                 })
               }
             >
-              <ItemContent icon={<LoginIcon />} label='로그인' />
+              <ItemContent
+                icon={<LoginIcon />}
+                color='var(--ui-color-primary)'
+                label='로그인'
+              />
             </button>
           </li>
         )

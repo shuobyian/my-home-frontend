@@ -2,7 +2,7 @@ import { css } from "@emotion/react";
 
 // 가지 선 길이(부모 칸 → 세로 줄기 → 자식 칸)
 const STUB = "var(--ui-space-4)";
-const LINE = "1px solid var(--ui-color-border)";
+const LINE = "3px solid var(--ui-color-primary-border)";
 
 export const styles = {
   // 드래그로 옮기는 맵 창. 안의 내용은 transform으로 움직인다
@@ -13,13 +13,12 @@ export const styles = {
     cursor: grab;
     touch-action: none;
     user-select: none;
-    // 왼쪽 위의 연한 보라에서 흰색으로 부드럽게 넘어간다
-    background: linear-gradient(
-      150deg,
-      var(--ui-color-primary-bg),
-      var(--ui-color-bg-container) 70%
-    );
-    border: 1px solid var(--ui-color-border-secondary);
+    background: radial-gradient(
+        var(--ui-color-primary-border) 1.5px,
+        transparent 2px
+      )
+      0 0 / 24px 24px var(--ui-color-bg-container);
+    border: 3px solid var(--ui-color-primary-border);
     border-radius: var(--ui-radius-xl);
     box-shadow: var(--ui-shadow-sm);
 
@@ -117,8 +116,8 @@ export const styles = {
     color: var(--ui-color-text);
     white-space: nowrap;
     background: var(--ui-color-bg-container);
-    border: 1px solid var(--ui-color-border);
-    border-radius: var(--ui-radius-lg);
+    border: var(--ui-border-width) solid var(--ui-color-border);
+    border-radius: var(--ui-radius);
     box-shadow: var(--ui-shadow-sm);
   `,
 
@@ -211,7 +210,7 @@ export const styles = {
     gap: var(--ui-space-2);
     padding: var(--ui-space-3);
     background: var(--ui-color-bg-container);
-    border: 1px solid var(--ui-color-border-secondary);
+    border: 3px solid var(--ui-color-primary-border);
     border-radius: var(--ui-radius-lg);
     box-shadow: var(--ui-shadow-lg);
   `,

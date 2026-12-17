@@ -6,6 +6,23 @@ const spin = keyframes`
   }
 `;
 
+const hop = keyframes`
+  0%, 100% {
+    transform: translateY(0) scale(1.08, 0.9);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  50% {
+    transform: translateY(-16px);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+  }
+`;
+
+const flip = keyframes`
+  to {
+    transform: rotateY(360deg);
+  }
+`;
+
 export const styles = {
   spinner: css`
     display: inline-block;
@@ -19,11 +36,19 @@ export const styles = {
     animation: ${spin} 0.75s linear infinite;
   `,
 
-  // spinner 뒤에 합쳐져야 border-width가 이긴다
-  large: css`
-    font-size: var(--ui-space-6);
-    color: var(--ui-color-primary);
-    border-width: 3px;
+  // 불러오는 동안 튀는 금화. 튀는 움직임(바깥)과 도는 움직임(안쪽)을 나눈다
+  coin: css`
+    display: inline-flex;
+    flex: none;
+    margin-top: var(--ui-space-4);
+    font-size: var(--ui-space-7);
+    transform-origin: bottom;
+    animation: ${hop} 0.7s infinite;
+  `,
+
+  coinFace: css`
+    display: inline-flex;
+    animation: ${flip} 1.4s linear infinite;
   `,
 
   standalone: css`

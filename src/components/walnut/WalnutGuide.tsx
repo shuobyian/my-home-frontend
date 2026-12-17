@@ -53,6 +53,7 @@ function BuffList({ title, buffs }: { title: string; buffs: Buff[] }) {
 export function WalnutGuide({ action }: { action?: ReactNode }) {
   return (
     <Guide
+      npc='봉제 곰 인형'
       title='입력한 정보로 남은 경험치와 필요한 앰플 개수·재료를 계산합니다.'
       action={action}
     >

@@ -3,7 +3,8 @@ import { styles } from "./Button.styles";
 import { Spinner } from "./Spin";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "default";
+  // accent: 담기처럼 화면에서 가장 자주 누르는 동작(노랑)
+  variant?: "primary" | "default" | "accent";
   danger?: boolean;
   icon?: ReactNode;
   // 진행 중 표시. 포커스는 그대로 두고 클릭과 폼 제출만 막는다

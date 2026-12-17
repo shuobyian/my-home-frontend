@@ -2,6 +2,7 @@ import { AdUnit, isAdEnabled } from "@/app/AdUnit";
 import { AppHeader } from "@/app/AppHeader";
 import { AppNav } from "@/app/AppNav";
 import { RouteErrorBoundary } from "@/app/RouteErrorBoundary";
+import { Scenery } from "@/app/Scenery";
 import { ScrollTopButton } from "@/app/ScrollTopButton";
 import { useAnchorAdOffset } from "@/app/useAnchorAdOffset";
 import { useSyncMeQuery } from "@/queries/auth";
@@ -31,6 +32,7 @@ export function AppLayout() {
       <a href='#main-content' css={styles.skipLink}>
         본문으로 건너뛰기
       </a>
+      <Scenery />
       <AppNav />
       <div css={styles.body}>
         {/* 화면을 옮길 때마다 새 광고를 받도록 경로를 key로 준다 */}

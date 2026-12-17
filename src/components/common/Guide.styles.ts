@@ -1,11 +1,27 @@
-import { css } from "@emotion/react";
+import { css, keyframes } from "@emotion/react";
 import { breakpoints } from "@/ui";
 
 // 768px 미만. 접을 수 있는 안내는 이 폭에서만 접는다
 const narrow = `@media (max-width: ${parseInt(breakpoints.tablet) - 1}px)`;
 
+// NPC가 말을 걸듯 가끔 폴짝 뛴다
+const hop = keyframes`
+  0%, 78%, 100% {
+    transform: translateY(0) scale(1);
+  }
+  82% {
+    transform: translateY(0) scale(1.06, 0.92);
+  }
+  89% {
+    transform: translateY(-9px) scale(0.97, 1.04);
+  }
+  96% {
+    transform: translateY(0) scale(1.05, 0.94);
+  }
+`;
+
 export const styles = {
-  // 연한 주 색 바탕의 카드. 첫 줄은 머리(아이콘·제목, 768px 이상은 오른쪽에 버튼까지), 그 아래로 내용이 온다.
+  // 동물 NPC가 말하는 게임 대화창. 첫 줄은 머리(아이콘·제목, 768px 이상은 오른쪽에 버튼까지), 그 아래로 내용이 온다.
   // 한글이 낱말 중간에서 끊기지 않도록 띄어쓰기에서 줄을 바꾼다
   guide: css`
     display: grid;
@@ -15,9 +31,10 @@ export const styles = {
     padding: var(--ui-space-4);
     word-break: keep-all;
     overflow-wrap: anywhere;
-    background: var(--ui-color-primary-bg);
-    border: var(--ui-border-width) solid var(--ui-color-primary-border);
-    border-radius: var(--ui-radius-lg);
+    background: var(--ui-color-bg-container);
+    border: 3px solid var(--ui-color-primary-border);
+    border-radius: var(--ui-radius-xl);
+    box-shadow: var(--ui-shadow-md);
 
     @media (min-width: ${breakpoints.tablet}) {
       grid-template-columns: minmax(0, 1fr) auto;
@@ -50,7 +67,7 @@ export const styles = {
       font-size: var(--ui-icon-size-sm);
       color: var(--ui-color-primary);
       cursor: pointer;
-      background: var(--ui-color-bg-container);
+      background: var(--ui-color-primary-bg);
       border: 0;
       border-radius: 50%;
 
@@ -101,23 +118,31 @@ export const styles = {
     gap: var(--ui-space-3);
   `,
 
-  icon: css`
-    display: inline-flex;
+  // NPC 초상화. 물품 아이콘(동그랗게 자른 그림)에 노란 테를 두른다
+  npc: css`
     flex: none;
-    align-items: center;
-    justify-content: center;
-    width: var(--ui-space-6);
-    height: var(--ui-space-6);
-    font-size: var(--ui-icon-size-sm);
-    color: var(--ui-color-primary);
-    background: var(--ui-color-bg-container);
+    width: var(--ui-space-8);
+    height: var(--ui-space-8);
+    background: var(--ui-color-text);
+    border: 3px solid var(--ui-color-accent);
     border-radius: 50%;
+    animation: ${hop} 4.5s var(--ui-ease) infinite;
+
+    @media (min-width: ${breakpoints.tablet}) {
+      width: var(--ui-space-9);
+      height: var(--ui-space-9);
+      border-width: 4px;
+    }
   `,
 
   title: css`
     min-width: 0;
     margin: 0;
-    font-size: var(--ui-font-size-md);
+    font-size: var(--ui-font-size-lg);
+
+    @media (min-width: ${breakpoints.tablet}) {
+      font-size: var(--ui-font-size-xl);
+    }
   `,
 
   // 글이 번호 오른쪽에서 줄바꿈되도록 왼쪽 공간을 비운다
@@ -141,18 +166,18 @@ export const styles = {
 
     & > li::before {
       position: absolute;
-      top: 1px;
+      top: -1px;
       left: 0;
-      width: var(--ui-badge-size);
-      height: var(--ui-badge-size);
-      font-size: var(--ui-font-size-sm);
-      font-weight: var(--ui-font-weight-semibold);
-      line-height: var(--ui-badge-size);
-      color: var(--ui-color-primary);
+      width: var(--ui-space-5);
+      height: var(--ui-space-5);
+      font-family: var(--ui-font-family-display);
+      font-size: var(--ui-font-size);
+      line-height: var(--ui-space-5);
+      color: var(--ui-color-accent-text);
       text-align: center;
       content: counter(step);
-      background: var(--ui-color-bg-container);
-      border-radius: 50%;
+      background: var(--ui-color-accent);
+      border-radius: var(--ui-radius-sm);
     }
   `,
 };

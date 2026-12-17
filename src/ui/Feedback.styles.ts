@@ -1,4 +1,20 @@
-import { css } from "@emotion/react";
+import { css, keyframes } from "@emotion/react";
+
+// 빈 상태 그림이 고개를 갸웃한다
+const wobble = keyframes`
+  0%, 70%, 100% {
+    transform: rotate(0);
+  }
+  76% {
+    transform: rotate(-8deg);
+  }
+  84% {
+    transform: rotate(7deg);
+  }
+  92% {
+    transform: rotate(-3deg);
+  }
+`;
 
 export const styles = {
   empty: css`
@@ -12,9 +28,18 @@ export const styles = {
   `,
 
   emptyImage: css`
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 88px;
+    height: 88px;
     font-size: var(--ui-space-7);
     line-height: 1;
-    color: var(--ui-color-border);
+    color: var(--ui-palette-plum-500);
+    background: var(--ui-color-primary-bg);
+    border: var(--ui-border-width) dashed var(--ui-color-primary-border);
+    border-radius: var(--ui-radius-full);
+    animation: ${wobble} 3.6s var(--ui-ease) infinite;
   `,
 
   result: css`
@@ -24,10 +49,15 @@ export const styles = {
     align-items: center;
     padding: var(--ui-space-8) var(--ui-space-6);
     text-align: center;
+    background: var(--ui-color-bg-container);
+    border: var(--ui-border-width) solid var(--ui-color-border-secondary);
+    border-radius: var(--ui-radius-xl);
+    box-shadow: var(--ui-shadow-sm);
   `,
 
   resultIcon: css`
     margin-bottom: var(--ui-space-4);
+    font-family: var(--ui-font-family-display);
     font-size: var(--ui-space-9);
     font-weight: var(--ui-font-weight-bold);
     line-height: 1;
@@ -47,6 +77,7 @@ export const styles = {
 
   resultTitle: css`
     margin: 0;
+    font-family: var(--ui-font-family-display);
     font-size: var(--ui-font-size-2xl);
     font-weight: var(--ui-font-weight-semibold);
     line-height: var(--ui-line-height-heading);

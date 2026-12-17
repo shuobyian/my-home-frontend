@@ -67,6 +67,19 @@ const textContrastPairs = [
     surfaces.map((background) => [foreground, background])
   ),
   ["--ui-color-text-placeholder", "--ui-color-bg-container"],
+  // 풀밭 바탕에 바로 놓이는 오류 글자와 링크
+  ["--ui-color-danger", "--ui-color-bg-layout"],
+  ["--ui-color-primary", "--ui-color-bg-layout"],
+  // 노랑(담기 버튼, 현재 메뉴, 금액)
+  ...[
+    "--ui-color-accent",
+    "--ui-color-accent-hover",
+    "--ui-color-accent-soft",
+    "--ui-color-accent-bg",
+  ].map((background) => ["--ui-color-accent-text", background]),
+  ["--ui-color-text-secondary", "--ui-color-accent-bg"],
+  ["--ui-color-danger", "--ui-color-accent-bg"],
+  ["--ui-color-success", "--ui-color-accent-bg"],
   ...[
     ["--ui-color-primary", "--ui-color-primary-bg"],
     ["--ui-color-primary-hover", "--ui-color-primary-bg"],

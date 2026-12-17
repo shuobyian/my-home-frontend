@@ -3,8 +3,8 @@ import { css } from "@emotion/react";
 export const styles = {
   title: css`
     margin: 0 0 0.5em;
+    font-family: var(--ui-font-family-display);
     font-weight: var(--ui-font-weight-semibold);
-    letter-spacing: -0.025em;
     color: var(--ui-color-text);
   `,
 

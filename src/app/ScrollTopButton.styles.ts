@@ -17,7 +17,6 @@ export const styles = {
     height: var(--ui-nav-item-size);
     font-size: var(--ui-icon-size);
     border-radius: 50%;
-    box-shadow: var(--ui-shadow-md);
 
     @media (min-width: ${breakpoints.tablet}) {
       right: var(--ui-space-5);
