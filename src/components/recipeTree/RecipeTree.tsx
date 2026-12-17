@@ -162,16 +162,7 @@ export function RecipeTree({ roots, index }: RecipeTreeProps) {
         width={360}
         onClose={() => setPreviewOpen(false)}
       >
-        {preview &&
-          (preview.kind === "basic" ? (
-            <img
-              src={getMaterialImageUrl(preview.name)}
-              alt={`${preview.name} 그림`}
-              css={styles.preview}
-            />
-          ) : (
-            <ItemImage name={preview.name} variant='detail' />
-          ))}
+        {preview && <ItemImage name={preview.name} variant='detail' />}
       </Modal>
     </>
   );
@@ -229,7 +220,7 @@ function Branch({ node, index, onPreview }: BranchProps) {
   );
 }
 
-// 칸 왼쪽의 작은 그림. 누르면 크게 본다
+// 칸 왼쪽의 작은 그림. 물품 그림은 누르면 크게 본다(기초 재료는 그림만)
 function Thumb({
   node,
   onPreview,
@@ -240,6 +231,20 @@ function Thumb({
   const [failed, setFailed] = useState(false);
   // 그림이 없는 물품·재료도 있어, 자리만 둔다
   if (failed) return <span css={styles.icon} />;
+  const basic = node.kind === "basic";
+  const img = (
+    <img
+      src={basic ? getMaterialImageUrl(node.name) : getItemIconUrl(node.name)}
+      alt=''
+      width={20}
+      height={20}
+      loading='lazy'
+      draggable={false}
+      css={styles.icon}
+      onError={() => setFailed(true)}
+    />
+  );
+  if (basic) return img;
   return (
     <button
       type='button'
@@ -247,20 +252,7 @@ function Thumb({
       aria-label={`${node.name} 그림 크게 보기`}
       onClick={() => onPreview(node)}
     >
-      <img
-        src={
-          node.kind === "basic"
-            ? getMaterialImageUrl(node.name)
-            : getItemIconUrl(node.name)
-        }
-        alt=''
-        width={20}
-        height={20}
-        loading='lazy'
-        draggable={false}
-        css={styles.icon}
-        onError={() => setFailed(true)}
-      />
+      {img}
     </button>
   );
 }

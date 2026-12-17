@@ -162,14 +162,6 @@ export const styles = {
     }
   `,
 
-  preview: css`
-    display: block;
-    width: 160px;
-    max-width: 100%;
-    height: auto;
-    margin: 0 auto;
-  `,
-
   productOpen: css`
     background: var(--ui-color-primary-bg);
     border-color: var(--ui-color-primary-border);
