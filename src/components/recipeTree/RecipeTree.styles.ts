@@ -201,8 +201,8 @@ export const styles = {
     position: fixed;
     top: 0;
     left: 0;
-    // 홈 상세처럼 사진·정보와 기초 재료 표를 나란히 둘 폭. 좁은 화면에서는 표가 아래로 내려간다
-    width: min(720px, calc(100vw - 16px));
+    // 홈 상세 모달과 같은 폭(1040px). 좁은 화면에서는 기초 재료 표가 아래로 내려간다
+    width: min(1040px, calc(100vw - 16px));
     max-height: calc(100vh - 16px);
     overflow: auto;
     z-index: var(--ui-z-overlay);
