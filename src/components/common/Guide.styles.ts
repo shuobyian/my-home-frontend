@@ -5,11 +5,11 @@ import { breakpoints } from "@/ui";
 const narrow = `@media (max-width: ${parseInt(breakpoints.tablet) - 1}px)`;
 
 export const styles = {
-  // 연한 주 색 바탕의 카드. 첫 줄은 아이콘·제목(768px 이상은 버튼까지), 그 아래로 내용이 온다.
+  // 연한 주 색 바탕의 카드. 첫 줄은 머리(아이콘·제목, 768px 이상은 오른쪽에 버튼까지), 그 아래로 내용이 온다.
   // 한글이 낱말 중간에서 끊기지 않도록 띄어쓰기에서 줄을 바꾼다
   guide: css`
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
     gap: var(--ui-space-4) var(--ui-space-3);
     align-items: start;
     padding: var(--ui-space-4);
@@ -20,24 +20,28 @@ export const styles = {
     border-radius: var(--ui-radius-lg);
 
     @media (min-width: ${breakpoints.tablet}) {
-      grid-template-columns: auto minmax(0, 1fr) auto;
+      grid-template-columns: minmax(0, 1fr) auto;
       padding: var(--ui-space-5);
     }
   `,
 
-  // 768px 미만에서 제목 오른쪽에 접기 버튼 자리를 둔다
-  collapsibleGuide: css`
-    ${narrow} {
-      grid-template-columns: auto minmax(0, 1fr) auto;
-    }
+  // 아이콘·제목(·접기 버튼) 줄. 접기 버튼의 누르는 영역을 이 줄 전체로 넓히는 기준이다
+  header: css`
+    position: relative;
+    display: flex;
+    gap: var(--ui-space-3);
+    align-items: center;
+    min-width: 0;
   `,
 
-  // 접기 버튼은 768px 미만에서만 보인다
+  // 접기 버튼은 768px 미만에서만 보인다. 누르는 영역은 카드 위 여백까지 머리 줄 전체다
   toggle: css`
     display: none;
 
     ${narrow} {
       display: inline-flex;
+      flex: none;
+      margin-left: auto;
       align-items: center;
       justify-content: center;
       width: var(--ui-space-6);
@@ -49,6 +53,16 @@ export const styles = {
       background: var(--ui-color-bg-container);
       border: 0;
       border-radius: 50%;
+
+      &::after {
+        position: absolute;
+        top: calc(var(--ui-space-4) * -1);
+        right: calc(var(--ui-space-4) * -1);
+        bottom: calc(var(--ui-space-2) * -1);
+        left: calc(var(--ui-space-4) * -1);
+        content: "";
+        border-radius: var(--ui-radius-lg) var(--ui-radius-lg) 0 0;
+      }
     }
   `,
 
@@ -100,9 +114,8 @@ export const styles = {
     border-radius: 50%;
   `,
 
-  // 제목과 아이콘의 세로 가운데를 맞춘다
   title: css`
-    align-self: center;
+    min-width: 0;
     margin: 0;
     font-size: var(--ui-font-size-md);
   `,

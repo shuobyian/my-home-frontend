@@ -50,27 +50,29 @@ export function Guide({
   };
 
   return (
-    <section css={[styles.guide, collapsible && styles.collapsibleGuide]}>
-      <span css={styles.icon}>
-        <InfoIcon />
-      </span>
-      <Title level={2} css={styles.title}>
-        {title}
-      </Title>
-      {collapsible && (
-        <button
-          type='button'
-          css={styles.toggle}
-          aria-label={collapsed ? "안내 펼치기" : "안내 접기"}
-          aria-expanded={!collapsed}
-          aria-controls={bodyId}
-          onClick={toggle}
-        >
-          <span css={[styles.chevron, !collapsed && styles.chevronOpen]}>
-            <ChevronRightIcon />
-          </span>
-        </button>
-      )}
+    <section css={styles.guide}>
+      <div css={styles.header}>
+        <span css={styles.icon}>
+          <InfoIcon />
+        </span>
+        <Title level={2} css={styles.title}>
+          {title}
+        </Title>
+        {collapsible && (
+          <button
+            type='button'
+            css={styles.toggle}
+            aria-label={collapsed ? "안내 펼치기" : "안내 접기"}
+            aria-expanded={!collapsed}
+            aria-controls={bodyId}
+            onClick={toggle}
+          >
+            <span css={[styles.chevron, !collapsed && styles.chevronOpen]}>
+              <ChevronRightIcon />
+            </span>
+          </button>
+        )}
+      </div>
       {action && <div css={styles.action}>{action}</div>}
       {hasBody && (
         <div id={bodyId} css={[styles.body, collapsed && styles.bodyCollapsed]}>
