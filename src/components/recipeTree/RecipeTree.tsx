@@ -7,12 +7,15 @@ import { getItemIconUrl, getMaterialImageUrl } from "@/lib/image";
 import { Product } from "@/types/product";
 import { Result } from "@/types/result";
 import {
+  BottomSheet,
+  breakpoints,
   Button,
   ChevronRightIcon,
   MinusIcon,
   PictureIcon,
   PlusIcon,
   Text,
+  useMediaQuery,
 } from "@/ui";
 import {
   MouseEvent,
@@ -56,6 +59,8 @@ const MAX_SCALE = 2;
 // 이만큼(px) 움직여야 드래그로 본다. 그보다 적으면 칸 클릭이다
 const DRAG_THRESHOLD = 4;
 const DOUBLE_CLICK_WAIT = 250;
+// 이보다 좁은 화면은 팝오버가 너무 커서, 그림을 누르면 바텀시트로 보여 준다
+const SHEET_QUERY = `(max-width: ${parseInt(breakpoints.tablet) - 1}px)`;
 
 const clampScale = (scale: number) =>
   Math.min(MAX_SCALE, Math.max(MIN_SCALE, scale));
@@ -121,8 +126,14 @@ export function RecipeTree({
     );
   }, []);
 
+  const sheetMode = useMediaQuery(SHEET_QUERY);
+  // 바텀시트로 보고 있는 물품 이름
+  const [sheetName, setSheetName] = useState<string>();
+
   const hoverThumb = (target?: HoverTarget) => {
     window.clearTimeout(hideTimerRef.current);
+    // 좁은 화면은 팝오버 대신 눌러서 바텀시트로 본다(터치 탭도 pointerenter·focus를 일으킨다)
+    if (sheetMode) return;
     if (target) setHover(target);
     else
       hideTimerRef.current = window.setTimeout(
@@ -251,6 +262,7 @@ export function RecipeTree({
                 node={node}
                 index={index}
                 onHover={hoverThumb}
+                onOpen={sheetMode ? setSheetName : undefined}
                 onToggled={keepNodeInPlace}
                 root
               />
@@ -258,7 +270,20 @@ export function RecipeTree({
           </div>
         </div>
       </div>
-      {hover && (
+      <BottomSheet
+        open={sheetName !== undefined}
+        title={sheetName}
+        onClose={() => setSheetName(undefined)}
+      >
+        {sheetName !== undefined && (
+          <ProductDetail
+            result={resultsByName.get(sheetName)}
+            owned={owned}
+            actualPrices={actualPrices}
+          />
+        )}
+      </BottomSheet>
+      {!sheetMode && hover && (
         <ProductPopover
           {...hover}
           result={resultsByName.get(hover.name)}
@@ -276,6 +301,8 @@ interface BranchProps {
   node: RecipeNode;
   index: ReadonlyMap<string, Product>;
   onHover: (target?: HoverTarget) => void;
+  // 좁은 화면에서 물품 그림을 누르면 부른다(바텀시트). 없으면 누르기는 아무 일도 하지 않는다
+  onOpen?: (name: string) => void;
   // 열거나 닫은 뒤 이 칸과 누르기 전 위치를 넘겨, 칸이 제자리에 있게 한다
   onToggled: (node: HTMLElement, before: DOMRect) => void;
   // 맨 위 칸. 더블클릭하면 아래를 끝까지 펼친다
@@ -288,6 +315,7 @@ function Branch({
   node,
   index,
   onHover,
+  onOpen,
   onToggled,
   root,
   expandAll,
@@ -348,7 +376,7 @@ function Branch({
           (node.kind === "missing" || node.kind === "cycle") && styles.problem,
         ]}
       >
-        <Thumb node={node} onHover={onHover} />
+        <Thumb node={node} onHover={onHover} onOpen={onOpen} />
         {expandable ? (
           <button
             type='button'
@@ -373,6 +401,7 @@ function Branch({
                 node={child}
                 index={index}
                 onHover={onHover}
+                onOpen={onOpen}
                 onToggled={onToggled}
                 expandAll={expandChildren}
               />
@@ -389,9 +418,11 @@ function Branch({
 function Thumb({
   node,
   onHover,
+  onOpen,
 }: {
   node: RecipeNode;
   onHover: (target?: HoverTarget) => void;
+  onOpen?: (name: string) => void;
 }) {
   const [failed, setFailed] = useState(false);
   const basic = node.kind === "basic";
@@ -426,6 +457,7 @@ function Thumb({
       onPointerLeave={hide}
       onFocus={(e) => show(e.currentTarget)}
       onBlur={hide}
+      onClick={() => onOpen?.(node.name)}
     >
       {img}
     </button>
@@ -513,16 +545,29 @@ function ProductPopover({
       onPointerLeave={onPointerLeave}
     >
       <Text strong>{name}</Text>
-      {result ? (
-        <ResultDetail
-          result={result}
-          owned={owned}
-          actualPrices={actualPrices}
-        />
-      ) : (
-        <Text tone='secondary'>계산된 결과가 없습니다</Text>
-      )}
+      <ProductDetail
+        result={result}
+        owned={owned}
+        actualPrices={actualPrices}
+      />
     </div>,
     document.body
+  );
+}
+
+// 팝오버·바텀시트 내용. 홈 상세 모달과 같은 ResultDetail이다
+function ProductDetail({
+  result,
+  owned,
+  actualPrices,
+}: {
+  result?: Result;
+  owned?: OwnedCounts;
+  actualPrices?: ActualPrices;
+}) {
+  return result ? (
+    <ResultDetail result={result} owned={owned} actualPrices={actualPrices} />
+  ) : (
+    <Text tone='secondary'>계산된 결과가 없습니다</Text>
   );
 }

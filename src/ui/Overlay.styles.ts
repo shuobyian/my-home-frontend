@@ -20,6 +20,12 @@ const slideIn = keyframes`
   }
 `;
 
+const slideUp = keyframes`
+  from {
+    transform: translateY(100%);
+  }
+`;
+
 export const styles = {
   mask: css`
     position: fixed;
@@ -139,6 +145,47 @@ export const styles = {
     flex: 1;
     min-height: 0;
     padding: var(--ui-space-5);
+    overflow: auto;
+  `,
+
+  // 화면 아래에 붙어 올라오는 시트. 내용이 길면 화면 높이의 85%에서 멈추고 안에서 스크롤한다
+  sheet: css`
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    display: flex;
+    flex-direction: column;
+    max-height: 85vh;
+    border-radius: var(--ui-radius-xl) var(--ui-radius-xl) 0 0;
+    animation: ${slideUp} var(--ui-motion);
+  `,
+
+  // 시트임을 알리는 위쪽 손잡이 모양(장식)
+  sheetHandle: css`
+    flex: none;
+    width: 36px;
+    height: 4px;
+    margin: var(--ui-space-2) auto 0;
+    background: var(--ui-color-border);
+    border-radius: 2px;
+  `,
+
+  sheetHeader: css`
+    display: flex;
+    flex: none;
+    gap: var(--ui-space-3);
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--ui-space-2) var(--ui-space-5) var(--ui-space-3);
+    border-bottom: var(--ui-border-width) solid var(--ui-color-border-secondary);
+  `,
+
+  sheetBody: css`
+    flex: 1;
+    min-height: 0;
+    padding: var(--ui-space-4) var(--ui-space-5)
+      calc(var(--ui-space-5) + env(safe-area-inset-bottom));
     overflow: auto;
   `,
 };

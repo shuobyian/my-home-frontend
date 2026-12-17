@@ -36,7 +36,8 @@ interface OverlayProps {
   labelledBy: string;
   // false면 Esc·바깥 클릭으로 닫히지 않는다
   dismissible?: boolean;
-  width: number;
+  // 없으면 패널 스타일이 폭을 정한다(바텀시트는 화면 폭)
+  width?: number;
   maskCss?: SerializedStyles;
   panelCss: SerializedStyles;
   // 닫힐 때 패널이 사라지는 모양(Web Animations 키프레임). 마스크는 늘 흐려지며 사라진다
@@ -76,7 +77,7 @@ function playExit(mask: HTMLElement, panelExit: Keyframe[] | undefined) {
   window.setTimeout(() => ghost.remove(), EXIT_MS);
 }
 
-// Modal·Drawer의 바탕: 마스크, 포커스 가두기·복원, 스크롤 잠금. 닫히면 언마운트한다.
+// Modal·Drawer·BottomSheet의 바탕: 마스크, 포커스 가두기·복원, 스크롤 잠금. 닫히면 언마운트한다.
 export function Overlay({ open, ...props }: OverlayProps) {
   return open ? createPortal(<Layer {...props} />, document.body) : null;
 }
@@ -206,7 +207,7 @@ function Layer({
         aria-labelledby={labelledBy}
         tabIndex={-1}
         css={[styles.panel, panelCss]}
-        style={{ width }}
+        style={width === undefined ? undefined : { width }}
       >
         {children}
       </div>

@@ -1,12 +1,17 @@
 import { COMPACT_NAV_QUERY, styles } from "@/app/AppNav.styles";
 import { ADMIN_MENU, MEMBER_MENU, MenuItem, USER_MENU } from "@/app/menus";
 import { ROUTES } from "@/app/routes";
-import { useMediaQuery } from "@/app/useMediaQuery";
 import { Avatar } from "@/components/common/Avatar";
 import { isVerified } from "@/domain/auth";
 import { useLogoutMutation, usePendingMemberCountQuery } from "@/queries/auth";
 import { useCurrentUser } from "@/state/auth";
-import { CloseIcon, LoginIcon, LogoutIcon, WrenchIcon } from "@/ui";
+import {
+  CloseIcon,
+  LoginIcon,
+  LogoutIcon,
+  useMediaQuery,
+  WrenchIcon,
+} from "@/ui";
 import type { SerializedStyles } from "@emotion/react";
 import { ReactNode, useEffect, useId, useRef, useState } from "react";
 import {

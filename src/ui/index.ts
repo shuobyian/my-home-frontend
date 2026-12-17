@@ -2,6 +2,7 @@
 // 토큰과 전역 스타일은 UIProvider가 넣는다. 스타일은 css prop(@emotion/react)으로 쓴다.
 export { Button } from "./Button";
 export type { ButtonProps } from "./Button";
+export { BottomSheet } from "./BottomSheet";
 export { Drawer } from "./Drawer";
 export { Alert, Empty, Result } from "./Feedback";
 // useFieldControl은 ui 밖의 네이티브 컨트롤(파일 입력 등)을 Field 라벨·오류와 잇는다
@@ -34,3 +35,4 @@ export type { DesignTokenName } from "./tokens";
 export { UIProvider, useDialogs, useToast } from "./UIProvider";
 export { useForm } from "./useForm";
 export type { FormErrors } from "./useForm";
+export { useMediaQuery } from "./useMediaQuery";
