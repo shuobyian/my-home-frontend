@@ -91,7 +91,7 @@ function clampView(
 }
 
 // 물품 → 하위 물품 → 기초 재료로 오른쪽으로 뻗는 맵.
-// 드래그·휠로 옮기고, Ctrl+휠(트랙패드 핀치)·버튼으로 확대한다. 물품 칸을 누르면 펼친다.
+// 드래그로 옮기고, Ctrl+휠(트랙패드 핀치)·버튼으로 확대한다(그냥 휠은 페이지 스크롤). 물품 칸을 누르면 펼친다.
 export function RecipeTree({
   roots,
   index,
@@ -143,32 +143,25 @@ export function RecipeTree({
   };
   useEffect(() => () => window.clearTimeout(hideTimerRef.current), []);
 
-  // React의 onWheel은 passive라 페이지 스크롤을 막을 수 없어 직접 붙인다
+  // Ctrl+휠(트랙패드 핀치)만 확대에 쓴다. 그냥 휠은 페이지 스크롤로 둔다
+  // (페이지를 내리다 맵 위를 지날 때 맵이 대신 움직이지 않게. 맵은 드래그로 옮긴다).
+  // React의 onWheel은 passive라 확대할 때 페이지 확대를 막을 수 없어 직접 붙인다
   useEffect(() => {
     const el = viewportRef.current;
     if (!el) return;
     const onWheel = (e: WheelEvent) => {
+      if (!e.ctrlKey) return;
       e.preventDefault();
       setHover(undefined);
-      if (e.ctrlKey) {
-        const rect = el.getBoundingClientRect();
-        const factor = Math.exp(-e.deltaY * 0.01);
-        setView((v) =>
-          clampView(
-            zoomAt(v, factor, e.clientX - rect.left, e.clientY - rect.top),
-            el,
-            contentRef.current
-          )
-        );
-      } else {
-        setView((v) =>
-          clampView(
-            { ...v, x: v.x - e.deltaX, y: v.y - e.deltaY },
-            el,
-            contentRef.current
-          )
-        );
-      }
+      const rect = el.getBoundingClientRect();
+      const factor = Math.exp(-e.deltaY * 0.01);
+      setView((v) =>
+        clampView(
+          zoomAt(v, factor, e.clientX - rect.left, e.clientY - rect.top),
+          el,
+          contentRef.current
+        )
+      );
     };
     el.addEventListener("wheel", onWheel, { passive: false });
     return () => el.removeEventListener("wheel", onWheel);
