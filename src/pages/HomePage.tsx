@@ -55,6 +55,7 @@ export function HomePage() {
     <Stack vertical gap='var(--ui-page-gap)'>
       <Guide
         title='물품 이름으로 기초 재료를 찾아볼 수 있습니다.'
+        collapseId='home'
         action={
           <Stack wrap>
             <PriceCheckButton basicMaterials={basicMaterials} />

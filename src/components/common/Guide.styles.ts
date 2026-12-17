@@ -1,6 +1,9 @@
 import { css } from "@emotion/react";
 import { breakpoints } from "@/ui";
 
+// 768px 미만. 접을 수 있는 안내는 이 폭에서만 접는다
+const narrow = `@media (max-width: ${parseInt(breakpoints.tablet) - 1}px)`;
+
 export const styles = {
   // 연한 주 색 바탕의 카드. 첫 줄은 아이콘·제목(768px 이상은 버튼까지), 그 아래로 내용이 온다.
   // 한글이 낱말 중간에서 끊기지 않도록 띄어쓰기에서 줄을 바꾼다
@@ -19,6 +22,49 @@ export const styles = {
     @media (min-width: ${breakpoints.tablet}) {
       grid-template-columns: auto minmax(0, 1fr) auto;
       padding: var(--ui-space-5);
+    }
+  `,
+
+  // 768px 미만에서 제목 오른쪽에 접기 버튼 자리를 둔다
+  collapsibleGuide: css`
+    ${narrow} {
+      grid-template-columns: auto minmax(0, 1fr) auto;
+    }
+  `,
+
+  // 접기 버튼은 768px 미만에서만 보인다
+  toggle: css`
+    display: none;
+
+    ${narrow} {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: var(--ui-space-6);
+      height: var(--ui-space-6);
+      padding: 0;
+      font-size: var(--ui-icon-size-sm);
+      color: var(--ui-color-primary);
+      cursor: pointer;
+      background: var(--ui-color-bg-container);
+      border: 0;
+      border-radius: 50%;
+    }
+  `,
+
+  // 접힘: 아래(펼치기), 펼침: 위(접기)
+  chevron: css`
+    display: inline-flex;
+    transition: transform var(--ui-motion);
+    transform: rotate(90deg);
+  `,
+  chevronOpen: css`
+    transform: rotate(-90deg);
+  `,
+
+  bodyCollapsed: css`
+    ${narrow} {
+      display: none;
     }
   `,
 
