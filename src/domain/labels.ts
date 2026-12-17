@@ -13,6 +13,8 @@ import {
   ReportKindType,
   ReportStatus,
   ReportStatusType,
+  SiteTheme,
+  SiteThemeType,
   Tool,
   ToolType,
   Verification,
@@ -132,3 +134,8 @@ export const CHANGE_TARGET_OPTIONS = toOptions(CHANGE_TARGET_LABEL);
 export const ACTIVITY_ACTION_OPTIONS = toOptions(ACTIVITY_ACTION_LABEL);
 export const VERIFICATION_OPTIONS = toOptions(VERIFICATION_LABEL);
 export const CRAFTING_CURRENCY_OPTIONS = toOptions(CRAFTING_CURRENCY_LABEL);
+
+export const SITE_THEME_LABEL: Record<SiteTheme, string> = {
+  [SiteThemeType.MYHOME]: "놀러와 마이홈",
+  [SiteThemeType.MAPLESTORY]: "메이플스토리",
+};

@@ -17,4 +17,5 @@ export const ENDPOINTS = {
   INVENTORY: "/inventory",
   REPORT: "/report",
   LOG: "/log",
+  SITE_SETTING: "/site-setting",
 } as const;

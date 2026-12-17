@@ -36,6 +36,8 @@ export const styles = {
 
   label: css`
     padding-bottom: var(--ui-space-1-5);
+    font-family: var(--ui-font-family-display);
+    font-size: var(--ui-font-size-md);
     font-weight: var(--ui-font-weight-medium);
   `,
 
@@ -410,13 +412,13 @@ export const styles = {
     color: var(--ui-color-text-placeholder);
   `,
 
-  // Segmented: 회색 바탕에 고른 칸만 흰색
+  // Segmented: 연한 바탕에 고른 칸만 보라로 튀어나온다
   segmented: css`
     display: inline-flex;
     max-width: 100%;
     padding: var(--ui-space-0-5);
     vertical-align: top;
-    background: var(--ui-color-bg-layout);
+    background: var(--ui-color-bg-disabled);
     border-radius: var(--ui-radius);
   `,
 
@@ -434,7 +436,7 @@ export const styles = {
     color: var(--ui-color-text-secondary);
     white-space: nowrap;
     cursor: pointer;
-    border-radius: var(--ui-radius-sm);
+    border-radius: calc(var(--ui-radius) - var(--ui-space-0-5));
     transition:
       color var(--ui-motion),
       background-color var(--ui-motion);
@@ -458,21 +460,25 @@ export const styles = {
     align-items: center;
     min-height: calc(var(--ui-control-height) - var(--ui-space-0-5) * 2);
     padding: 0 var(--ui-control-padding-x);
+    font-family: var(--ui-font-family-display);
     font-weight: var(--ui-font-weight-medium);
     border-radius: inherit;
   `,
 
   selected: css`
-    color: var(--ui-color-text);
-    background: var(--ui-color-bg-container);
-    box-shadow: var(--ui-shadow-segmented);
+    &,
+    &:hover {
+      color: var(--ui-color-text-inverse);
+      background: var(--ui-color-primary);
+      box-shadow: var(--ui-shadow-segmented);
+    }
   `,
 
   segmentDisabled: css`
     &,
     &:hover {
-      color: var(--ui-color-text-disabled);
       cursor: not-allowed;
+      opacity: 0.5;
     }
   `,
 };

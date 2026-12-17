@@ -67,6 +67,7 @@ echo "VITE_API_BASE_URL=https://my-home-backend-jqsu.onrender.com" > .env.develo
 - **시세 리스트**: 재료를 추가하고 이름을 바꿀 수 있습니다. 이름을 바꾸면 그 재료를 쓰는 레시피도 함께 바뀝니다. 쓰는 물품이 없는 시세만 삭제할 수 있습니다.
 - **데이터 점검**(`/manage/check`): 서버 점검(`GET /catalog/check`)의 문제를 보여 줍니다. 시세 없는 재료, 없는 하위 물품, 순환, 결과 없음·낡음 같은 것들입니다. 그 자리에서 시세 추가, 물품 수정, 결과 다시 맞추기를 할 수 있습니다. 물품·시세 리스트 위쪽 배너가 결과에 반영되지 않은 물품 수를 알려 줍니다.
 - **회원 인증**(`/manage/member`): 회원이 낸 닉네임 인증 사진을 보고 승인·반려합니다(`GET /auth/users`, `GET /auth/users/<id>/photo`, `PATCH /auth/users/<id>`). 처음에는 인증 대기 회원만 보이고 상태별로 거를 수 있습니다. '사진 보기'로 사진과 회원 닉네임을 나란히 보고, 반려할 때는 회원에게 보일 사유를 꼭 적습니다. 처리하면 서버가 사진을 지웁니다. 확인하는 사이 회원이 닉네임을 바꿨으면 서버가 거절하므로 목록을 새로 불러옵니다.
+- **테마 설정**(`/manage/theme`): 사이트 전체의 테마(놀러와 마이홈·메이플스토리)를 미리 보고 고릅니다(`GET`·`PUT /site-setting`, 바꾸기는 관리자만). 적용하면 로그인하지 않은 사람을 포함해 모든 방문자에게 보이고, 이미 열어 둔 화면은 그 탭으로 돌아오거나 새로 고칠 때 바뀝니다. 서버에 저장된 값이 없으면 놀러와 마이홈 테마입니다. 서버가 답하기 전에는 이 기기에서 지난번에 본 테마로 그립니다.
 - **활동 로그**(`/manage/log`): 회원가입, 로그인(실패 포함)·로그아웃, 닉네임·비밀번호 변경, 인증 사진 제출, 닉네임 인증 처리, 탈퇴, 제보 작성·수정·삭제·처리 이력을 최근 것부터 보여 줍니다(`GET /log`). 활동 종류와 아이디(일부 일치)로 거르고, 시각·IP·기기(User-Agent)가 함께 보입니다. 로그는 회원이나 제보를 지워도 남습니다.
 - **Raw 엑셀 데이터**: 이 브라우저의 작업 초안(`my-home-product`)이고, 편집할 때마다 저장됩니다.
   - '저장'은 서버 목록과 비교해 서버에 없고 올린 적도 없는 이름만 올립니다.
@@ -129,6 +130,7 @@ Vercel 무료(Hobby) 플랜에 올립니다. 설정은 `vercel.json`에 있습�
 UI 라이브러리 없이 앱에 필요한 컴포넌트만 직접 만들어 씁니다. 현재 토큰과 사용법은 [`claudedocs/design-system.md`](claudedocs/design-system.md), 초기 설계 근거는 [`claudedocs/design-system-plan.md`](claudedocs/design-system-plan.md)에 있습니다.
 
 - 화면 코드는 `import { Button, Table, useToast } from "@/ui"`처럼 배럴에서만 가져옵니다.
+- 테마별 색·글꼴은 `src/ui/tokens.ts`의 `themes`에, 테마별 그림은 `src/components/theme/`에 있습니다.
 - 색·간격·모서리·글자·컨트롤·그림자·모션은 `src/ui/tokens.ts`에서 정의하고 `global.styles.ts`가 CSS 변수로 적용합니다. 화면은 `var(--ui-color-primary)` 같은 의미·컴포넌트 토큰을 쓰며, `Stack`의 `gap`도 CSS 변수를 받습니다.
 - 스타일은 emotion의 css prop으로 씁니다. `<Name>.styles.ts`에 `` css`...` ``로 두고 `css={[styles.a, cond && styles.b]}`처럼 조합합니다. 배열은 클래스 하나로 합쳐져 뒤 항목이 이기지만, 최상위 선언은 앞 항목의 `&:hover`·`@media` 같은 중첩 규칙을 이기지 못합니다. 템플릿 안의 `/* */` 주석은 번들에 그대로 남으므로, 주석은 템플릿 밖에 `//`로 답니다.
 - 앱 최상단의 `UIProvider`가 토스트(`useToast`)와 확인 대화상자(`useDialogs`)를 제공합니다. 이 훅을 쓰는 컴포넌트를 테스트할 때는 `<UIProvider>`로 감쌉니다.

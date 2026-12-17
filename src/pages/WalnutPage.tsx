@@ -1,6 +1,7 @@
 import { getErrorMessage } from "@/apis/errors";
 import { ROUTES } from "@/app/routes";
 import { useAddToCart } from "@/components/cart/useAddToCart";
+import { Panel } from "@/components/common/Panel";
 import { WalnutForm } from "@/components/walnut/WalnutForm";
 import { WalnutGuide } from "@/components/walnut/WalnutGuide";
 import { WalnutResult } from "@/components/walnut/WalnutResult";
@@ -45,11 +46,13 @@ export function WalnutPage() {
           </Button>
         }
       />
-      <WalnutForm
-        initialValues={params}
-        loading={isFetching}
-        onSubmit={submit}
-      />
+      <Panel style={{ maxWidth: 460, padding: "var(--ui-space-5)" }}>
+        <WalnutForm
+          initialValues={params}
+          loading={isFetching}
+          onSubmit={submit}
+        />
+      </Panel>
       {isError && (
         <Alert
           title='계산할 수 없습니다.'

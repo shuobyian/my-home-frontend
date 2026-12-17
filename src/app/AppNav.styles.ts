@@ -25,11 +25,10 @@ const visuallyHidden = css`
   border: 0;
 `;
 
-// 막대 겉모양(메뉴 막대, 관리자 메뉴 버튼). 뒤 내용이 살짝 비치도록 반투명 배경을 흐리게 깐다
+// 막대 겉모양(메뉴 막대, 관리자 메뉴 버튼). 아래에 두께가 있는 흰 판이다
 const surface = css`
-  background: var(--ui-nav-bg);
-  backdrop-filter: blur(var(--ui-nav-blur));
-  border: var(--ui-border-width) solid var(--ui-color-border-secondary);
+  background: var(--ui-color-bg-container);
+  border: var(--ui-border-width) solid var(--ui-color-nav-frame);
   box-shadow: var(--ui-shadow-md);
 `;
 
@@ -120,6 +119,8 @@ export const styles = {
     height: var(--ui-nav-item-size);
     padding: 0;
     font: inherit;
+    font-family: var(--ui-font-family-display);
+    font-size: var(--ui-font-size-md);
     color: var(--ui-color-text-secondary);
     white-space: nowrap;
     cursor: pointer;
@@ -135,6 +136,15 @@ export const styles = {
       background: var(--ui-color-bg-hover);
     }
 
+    /* 아이콘 칸이 통 튀어 오르고, 누르면 움츠러든다 */
+    &:hover > span:first-of-type {
+      transform: translateY(-3px) rotate(-6deg) scale(1.1);
+    }
+
+    &:active > span:first-of-type {
+      transform: scale(0.88);
+    }
+
     &:focus-visible {
       outline-offset: -2px;
     }
@@ -145,13 +155,12 @@ export const styles = {
     }
 
     &[aria-current="page"] {
-      font-weight: var(--ui-font-weight-semibold);
-      color: var(--ui-color-primary);
-      background: var(--ui-color-primary-bg);
+      color: var(--ui-color-accent-text);
+      background: var(--ui-color-accent-soft);
     }
 
     @media (min-width: ${breakpoints.desktop}) {
-      padding: 0 var(--ui-space-3);
+      padding: 0 var(--ui-space-3) 0 var(--ui-space-2);
     }
   `,
 
@@ -160,6 +169,19 @@ export const styles = {
     display: inline-flex;
     flex: none;
     font-size: var(--ui-icon-size);
+    transition: transform var(--ui-duration-pop) var(--ui-ease-pop);
+  `,
+
+  // 메뉴마다 색이 다른 둥근 아이콘 칸(바탕색은 MenuItem.color). icon 뒤에 둔다
+  tile: css`
+    align-items: center;
+    justify-content: center;
+    width: var(--ui-space-6);
+    height: var(--ui-space-6);
+    font-size: var(--ui-font-size-lg);
+    color: var(--ui-color-text-inverse);
+    border-radius: 11px;
+    box-shadow: inset 0 -3px 0 rgba(40, 20, 30, 0.22);
   `,
 
   // 1024px 이상에서만 보이는 이름. 긴 닉네임은 말줄임한다

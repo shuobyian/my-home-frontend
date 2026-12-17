@@ -1,9 +1,10 @@
-import { ArrowUpIcon, Button } from "@/ui";
+import { ArrowUpIcon, Button, useTheme } from "@/ui";
 import { useEffect, useState } from "react";
 import { styles } from "./ScrollTopButton.styles";
 
 // 한 화면 넘게 내려가면 '맨 위로' 버튼을 띄운다. 누르면 페이지 맨 위로 올라간다
 export function ScrollTopButton() {
+  const maple = useTheme() === "MAPLESTORY";
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
@@ -25,7 +26,7 @@ export function ScrollTopButton() {
 
   return (
     <Button
-      css={styles.button}
+      css={[styles.button, maple ? styles.portal : styles.balloon]}
       icon={<ArrowUpIcon />}
       aria-label='맨 위로'
       onClick={scrollToTop}

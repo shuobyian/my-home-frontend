@@ -4,7 +4,7 @@ export const styles = {
   // 담긴 물품 접기 상자. 둥근 모서리 밖으로 제목 배경이 나오지 않게 자른다
   entries: css`
     overflow: hidden;
-    border: 1px solid var(--ui-color-border);
+    border: var(--ui-border-width) solid var(--ui-color-border);
     border-radius: var(--ui-radius-lg);
     background: var(--ui-color-bg-container);
   `,

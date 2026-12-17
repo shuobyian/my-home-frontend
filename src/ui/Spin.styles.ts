@@ -6,6 +6,32 @@ const spin = keyframes`
   }
 `;
 
+const hop = keyframes`
+  0%, 100% {
+    transform: translateY(0) scale(1.08, 0.9);
+    animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1);
+  }
+  50% {
+    transform: translateY(-16px);
+    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.3);
+  }
+`;
+
+const flip = keyframes`
+  to {
+    transform: rotateY(360deg);
+  }
+`;
+
+const simmer = keyframes`
+  0%, 100% {
+    transform: rotate(-4deg);
+  }
+  50% {
+    transform: translateY(-2px) rotate(4deg);
+  }
+`;
+
 export const styles = {
   spinner: css`
     display: inline-block;
@@ -19,11 +45,69 @@ export const styles = {
     animation: ${spin} 0.75s linear infinite;
   `,
 
-  // spinner 뒤에 합쳐져야 border-width가 이긴다
-  large: css`
-    font-size: var(--ui-space-6);
-    color: var(--ui-color-primary);
-    border-width: 3px;
+  // 불러오는 동안 튀는 금화. 튀는 움직임(바깥)과 도는 움직임(안쪽)을 나눈다
+  coin: css`
+    display: inline-flex;
+    flex: none;
+    margin-top: var(--ui-space-4);
+    font-size: var(--ui-space-7);
+    transform-origin: bottom;
+    animation: ${hop} 0.7s infinite;
+  `,
+
+  coinFace: css`
+    display: inline-flex;
+    animation: ${flip} 1.4s linear infinite;
+  `,
+
+  // 머리 위에 뜨는 제작 말풍선. 꼬리가 아래를 가리킨다
+  bubble: css`
+    position: relative;
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    margin-bottom: 10px;
+    background: var(--ui-color-bg-container);
+    border-radius: 50%;
+    box-shadow: var(--ui-shadow-md);
+
+    &::after {
+      position: absolute;
+      top: calc(100% - 4px);
+      left: calc(50% - 9px);
+      content: "";
+      border: solid transparent;
+      border-width: 13px 9px 0;
+      border-top-color: var(--ui-color-bg-container);
+    }
+  `,
+
+  ring: css`
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    fill: none;
+    stroke-width: 6px;
+    transform: rotate(-90deg);
+  `,
+
+  ringTrack: css`
+    stroke: var(--ui-color-bg-disabled);
+  `,
+
+  ringFill: css`
+    stroke-linecap: round;
+    transition: stroke-dashoffset 1s linear;
+  `,
+
+  pot: css`
+    display: inline-flex;
+    font-size: var(--ui-font-size-4xl);
+    transform-origin: 50% 90%;
+    animation: ${simmer} 0.9s ease-in-out infinite;
   `,
 
   standalone: css`
@@ -42,6 +126,37 @@ export const styles = {
     font-size: var(--ui-font-size-sm);
     line-height: var(--ui-line-height);
     color: var(--ui-color-text-secondary);
+  `,
+
+  // 게임 화면 아래의 경험치 막대처럼: 이름, 막대, 지난 시간
+  exp: css`
+    display: flex;
+    gap: var(--ui-space-1-5);
+    align-items: center;
+  `,
+
+  expLabel: css`
+    font-family: var(--ui-font-family-display);
+    color: var(--ui-color-success);
+  `,
+
+  gauge: css`
+    flex: 1;
+    min-width: 60px;
+    height: 10px;
+    overflow: hidden;
+    background: var(--ui-color-text);
+    border: 2px solid var(--ui-color-text);
+    border-radius: var(--ui-radius-full);
+  `,
+
+  gaugeFill: css`
+    display: block;
+    height: 100%;
+    background: linear-gradient(#f3ff8a, #a9e02c 45%, #7cc11a);
+    border-radius: inherit;
+    transform-origin: 0 50%;
+    transition: transform 1s linear;
   `,
 
   // 숫자 폭을 고정해 매초 바뀔 때 글자가 흔들리지 않게 한다

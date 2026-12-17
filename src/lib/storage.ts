@@ -15,6 +15,8 @@ export const STORAGE_KEY = {
   AUTH: "my-home-auth",
   // 좁은 화면에서 접어 둔 안내 카드 이름(string[], components/common/Guide)
   GUIDE_COLLAPSED: "my-home-guide-collapsed",
+  // 마지막으로 본 사이트 테마. 서버가 답하기 전에 index.html의 스크립트도 이 키를 읽는다
+  THEME: "my-home-theme",
 } as const;
 
 // 저장소 접근 자체가 예외를 던질 수 있어(저장 차단 등) 모두 try 안에서 한다.

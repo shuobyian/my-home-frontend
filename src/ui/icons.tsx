@@ -21,6 +21,61 @@ function Icon({ children }: { children: ReactNode }) {
   );
 }
 
+// 금액 옆에 두는 금화. 선 아이콘과 달리 색이 채워져 있다
+export const CoinIcon = () => (
+  <svg
+    viewBox='0 0 24 24'
+    width='1em'
+    height='1em'
+    aria-hidden='true'
+    focusable='false'
+  >
+    <circle cx='12' cy='12' r='11' fill='#c97f08' />
+    <circle cx='12' cy='11.2' r='10.2' fill='#ffc92b' />
+    <circle cx='12' cy='11.2' r='7.6' fill='#f3a916' />
+    <circle cx='12' cy='12' r='7' fill='#ffd75a' />
+    <path
+      d='m12 6.9 1.5 3.1 3.4.5-2.4 2.4.5 3.4-3-1.6-3 1.6.5-3.4-2.4-2.4 3.4-.5z'
+      fill='#fff3bf'
+      stroke='#d08d0d'
+      strokeWidth='.9'
+      strokeLinejoin='round'
+    />
+  </svg>
+);
+
+// 끓고 있는 냄비(놀러와 마이홈 테마의 로딩). 색이 채워져 있다
+export const PotIcon = () => (
+  <svg
+    viewBox='0 0 24 24'
+    width='1em'
+    height='1em'
+    aria-hidden='true'
+    focusable='false'
+  >
+    <path
+      d='M9 6c-1.4-1.4 1-2.2 0-4M13 6c-1.4-1.4 1-2.2 0-4'
+      fill='none'
+      stroke='#cdae8c'
+      strokeWidth='1.5'
+      strokeLinecap='round'
+    />
+    <path
+      d='M4.6 13H2.4M21.6 13h-2.2'
+      stroke='#6c4a39'
+      strokeWidth='2.4'
+      strokeLinecap='round'
+    />
+    <path d='M4 11h16v6a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z' fill='#cf5f76' />
+    <path d='M4 11h4v8.6A5 5 0 0 1 4 17z' fill='#e88a9a' />
+    <path d='M4.5 11a7.5 3.8 0 0 1 15 0z' fill='#fff3dc' />
+    <circle cx='9.4' cy='9.6' r='1.5' fill='#f2a13b' />
+    <circle cx='12.8' cy='8.8' r='1.4' fill='#7ba860' />
+    <circle cx='15.4' cy='10' r='1.2' fill='#f2a13b' />
+    <path d='M3.4 10.4h17.2v2.2H3.4z' fill='#8d3a4d' />
+  </svg>
+);
+
 export const DeleteIcon = () => (
   <Icon>
     <path d='M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6' />
@@ -232,5 +287,12 @@ export const UserCheckIcon = () => (
 export const ListTreeIcon = () => (
   <Icon>
     <path d='M21 12h-8M21 6H8M21 18h-8M3 6v4a2 2 0 0 0 2 2h3M3 10v6a2 2 0 0 0 2 2h3' />
+  </Icon>
+);
+
+export const PaletteIcon = () => (
+  <Icon>
+    <path d='M12 22a10 10 0 1 1 10-10c0 2.8-2.2 4-4.5 4H15a2 2 0 0 0-1.4 3.4c.9 1 .2 2.6-1.6 2.6z' />
+    <path d='M7.5 11.5h.01M10 7.5h.01M14.5 7h.01M17.5 10.5h.01' />
   </Icon>
 );

@@ -104,3 +104,11 @@ export const VerificationType = {
 } as const;
 export type Verification =
   (typeof VerificationType)[keyof typeof VerificationType];
+
+// 사이트 전체 테마. 값은 서버(my-home-backend apps/site_settings/models.py Theme)와 같아야 하고,
+// 테마의 색·글꼴은 ui/tokens.ts의 themes에 같은 이름으로 있다(이름은 domain/labels.ts)
+export const SiteThemeType = {
+  MYHOME: "MYHOME",
+  MAPLESTORY: "MAPLESTORY",
+} as const;
+export type SiteTheme = (typeof SiteThemeType)[keyof typeof SiteThemeType];

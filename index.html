@@ -4,24 +4,60 @@
     <meta charset="utf-8" />
     <link rel="icon" href="/myhome.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#5c326f" />
+    <meta name="theme-color" content="#b5dcec" />
     <meta
       name="description"
       content="놀러와 마이홈 제작 물품의 기초 재료와 비용을 계산하는 계산기"
     />
     <link rel="apple-touch-icon" href="/logo192.png" />
     <link rel="manifest" href="/manifest.json" />
+    <!-- 아래 @font-face의 글꼴을 빨리 받도록 미리 연결한다 -->
+    <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
     <script
       async
       src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-3816519726758204"
       crossorigin="anonymous"
     ></script>
     <title>놀러와 마이홈 제작 계산기</title>
-    <!-- JS가 전역 스타일을 넣기 전 첫 화면. global.styles.ts의 body 값과 맞춘다 -->
+    <!-- 지난번에 본 사이트 테마(queries/siteSetting.ts)를 첫 화면부터 쓴다. 처음 오면 기본 테마다 -->
+    <script>
+      try {
+        if (localStorage.getItem("my-home-theme") === '"MAPLESTORY"') {
+          document.documentElement.dataset.theme = "MAPLESTORY";
+          document.querySelector('meta[name="theme-color"]').content =
+            "#69c7f4";
+        }
+      } catch {}
+    </script>
+    <!-- JS가 전역 스타일을 넣기 전 첫 화면. 색은 ui/tokens.ts의 테마별 bg-layout과 맞춘다 -->
     <style>
+      /* 제목·버튼 글꼴(tokens.ts의 font-family-display). 지금 테마의 글꼴만 받는다.
+         굵기가 하나뿐이라 400~900을 모두 이 파일로 그린다.
+         - 카페24 써라운드: 놀러와 마이홈 테마. 카페24가 상업적으로도 쓸 수 있게 무료로 배포한다
+         - 메이플스토리: 메이플스토리 테마. 넥슨이 무료로 배포한다(출처는 footer에 적는다) */
+      @font-face {
+        font-family: "Cafe24Ssurround";
+        src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_2105_2@1.0/Cafe24Ssurround.woff")
+          format("woff");
+        font-weight: 400 900;
+        font-display: swap;
+      }
+
+      @font-face {
+        font-family: "Maplestory";
+        src: url("https://cdn.jsdelivr.net/gh/projectnoonnu/noonfonts_20-04@2.1/MaplestoryOTFBold.woff")
+          format("woff");
+        font-weight: 400 900;
+        font-display: swap;
+      }
+
       body {
         margin: 0;
-        background: #f6f5f8;
+        background: #e2eef1;
+      }
+
+      [data-theme="MAPLESTORY"] body {
+        background: #e5f5d1;
       }
     </style>
   </head>

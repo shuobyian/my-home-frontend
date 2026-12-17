@@ -52,6 +52,7 @@ export function RecipeTreePage() {
   return (
     <Stack vertical gap='var(--ui-page-gap)'>
       <Guide
+        npc='rabbit'
         title='물품에서 하위 물품, 기초 재료로 이어지는 레시피를 볼 수 있습니다.'
         collapseId='recipe-tree'
         steps={
