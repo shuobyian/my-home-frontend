@@ -21,7 +21,7 @@ const mungText = (count: number) => {
 const goldText = (price: number) => `${formatNumber(price)}골드`;
 
 // 한글은 글자 사이 어디서나 줄이 바뀌어, 칸이 좁으면 '99개'가 '99 / 개'로 갈린다.
-// 값은 한 줄로 두고, 모자라면 표가 가로로 스크롤된다
+// 열 제목과 값은 한 줄로 두고, 모자라면 표가 가로로 스크롤된다
 const noWrap = (text: string) => (
   <span style={{ whiteSpace: "nowrap" }}>{text}</span>
 );
@@ -51,10 +51,10 @@ function materialColumns(
     owned ? shortagePrice(count, price, ownedOf(name)) : 0;
 
   const ownedColumn: TableColumn<MaterialCost> = {
-    title: "보유",
+    title: noWrap("보유"),
     key: "owned",
     render: ({ name }) => noWrap(countText(ownedOf(name))),
-    align: "center",
+    align: "right",
   };
 
   // 실제 시세로 산 값(개수 × 개당 실제 시세). 실제 시세를 모르는 재료는 undefined
@@ -63,28 +63,27 @@ function materialColumns(
     return unit === undefined ? undefined : Math.round(count * unit);
   };
   const actualColumn: TableColumn<MaterialCost> = {
-    title: "실제 시세",
+    title: noWrap("실제 시세"),
     key: "actualPrice",
     render: (material) => {
       const total = actualTotalOf(material);
       return noWrap(total === undefined ? "-" : goldText(total));
     },
-    align: "center",
+    align: "right",
     sorter: (a, b) => (actualTotalOf(a) ?? -1) - (actualTotalOf(b) ?? -1),
   };
 
   return [
     {
-      title: "재료",
+      title: noWrap("재료"),
       key: "name",
       // 표는 값처럼 이름도 한 줄로 두고, 모자라면 가로로 스크롤된다
       render: ({ name }) => (
         <MaterialName name={name}>{noWrap(name)}</MaterialName>
       ),
-      align: "center",
     },
     {
-      title: "개수",
+      title: noWrap("개수"),
       key: "count",
       render: (material) => {
         const lacking = shortageOf(material);
@@ -93,12 +92,12 @@ function materialColumns(
           lacking > 0 ? countText(lacking) : null
         );
       },
-      align: "center",
+      align: "right",
       sorter: (a, b) => a.count - b.count,
     },
     ...(owned ? [ownedColumn] : []),
     {
-      title: "뭉",
+      title: noWrap("뭉"),
       key: "mung",
       render: (material) => {
         const lacking = shortageOf(material);
@@ -107,10 +106,10 @@ function materialColumns(
           toMung(lacking) > 0 ? mungText(lacking) : null
         );
       },
-      align: "center",
+      align: "right",
     },
     {
-      title: priceTitle,
+      title: noWrap(priceTitle),
       key: "price",
       render: (material) => {
         const lacking = shortagePriceOf(material);
@@ -119,7 +118,7 @@ function materialColumns(
           lacking > 0 ? goldText(lacking) : null
         );
       },
-      align: "center",
+      align: "right",
       sorter: (a, b) => a.price - b.price,
     },
     ...(actualPrices ? [actualColumn] : []),
