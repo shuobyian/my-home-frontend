@@ -1,3 +1,4 @@
+import { Guide } from "@/components/common/Guide";
 import { RecipeTree } from "@/components/recipeTree/RecipeTree";
 import { ResultSearchForm } from "@/components/result/ResultSearchForm";
 import { indexProducts, rootNode } from "@/domain/recipeTree";
@@ -11,7 +12,7 @@ import { useActualPrices } from "@/pages/useActualPrices";
 import { useOwnedCounts } from "@/pages/useOwnedCounts";
 import { useAllProductsQuery } from "@/queries/product";
 import { useResultsQuery } from "@/queries/result";
-import { Alert, Empty, Spin, Stack, Text, Title } from "@/ui";
+import { Alert, Empty, Spin, Stack, Text } from "@/ui";
 import { useMemo } from "react";
 import { useSearchParams } from "react-router";
 
@@ -49,13 +50,39 @@ export function RecipeTreePage() {
   };
 
   return (
-    <Stack vertical gap='var(--ui-space-3)'>
-      <Title level={5}>물품 레시피 트리</Title>
-      <Text tone='secondary'>
-        물품 칸을 눌러 하위 물품과 기초 재료를 펼칩니다. 맵은 드래그나 휠로
-        옮기고, Ctrl+휠·핀치·버튼으로 확대합니다. 개수는 바로 위 물품 1개를,
-        괄호 안 총 개수는 맨 위 물품 1개를 만드는 데 드는 양입니다.
-      </Text>
+    <Stack vertical gap='var(--ui-page-gap)'>
+      <Guide
+        title='물품에서 하위 물품, 기초 재료로 이어지는 레시피를 볼 수 있습니다.'
+        steps={
+          <>
+            <li>
+              물품 칸을 누르면 하위 물품과 기초 재료가 한 단계씩 펼쳐지고, 다시
+              누르면 접힙니다.{" "}
+              <Text tone='secondary'>
+                열거나 닫으면 맵이 누른 물품으로 옮겨집니다.
+              </Text>
+            </li>
+            <li>
+              맨 왼쪽 물품을 <Text strong>더블클릭</Text>하면 아래가 끝까지 모두
+              펼쳐집니다.
+            </li>
+            <li>
+              물품 그림에 마우스를 올리면 홈 상세와 같은 사진·필요 재료·기초
+              재료 표가 옆에 뜹니다.
+            </li>
+            <li>
+              맵은 드래그나 휠로 옮기고, Ctrl+휠·핀치·<Text strong>+</Text>{" "}
+              <Text strong>−</Text> 버튼으로 확대·축소합니다.{" "}
+              <Text strong>처음 위치</Text>를 누르면 처음 자리로 돌아갑니다.
+            </li>
+            <li>
+              <Text strong>×개수</Text>는 바로 위 물품 1개, 괄호 안{" "}
+              <Text strong>총 개수</Text>는 맨 왼쪽 물품 1개를 만드는 데 드는
+              양입니다.
+            </li>
+          </>
+        }
+      />
       <ResultSearchForm filter={search} onSearch={navigateTo} />
       {error ? (
         <Alert title='물품을 불러오지 못했습니다' />
