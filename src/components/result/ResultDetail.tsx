@@ -11,7 +11,8 @@ import { Result } from "@/types/result";
 import { formatGold, formatNumber } from "@/lib/format";
 import { getItemIconUrl, getMaterialImageUrl } from "@/lib/image";
 import { scrollParentToTop } from "@/lib/scroll";
-import { useLayoutEffect, useRef, useState } from "react";
+import { useImageSrc } from "@/components/common/useImageSrc";
+import { useLayoutEffect, useRef } from "react";
 import { MaterialTable } from "@/components/result/MaterialTable";
 import { styles } from "@/components/result/ResultDetail.styles";
 import { PictureIcon, Stack, Text } from "@/ui";
@@ -135,10 +136,10 @@ export function ResultDetail({
 // 필요 재료 태그 왼쪽의 작은 그림(기초 재료는 재료 그림, 물품은 물품 아이콘).
 // 이름이 바로 옆에 있어 alt는 비운다. 그림이 없으면(사진이 없는 물품 등) 기초 재료 표와 같은
 // 기본 그림(PictureIcon)을 같은 크기로 보여 준다
-function TagIcon({ src }: { src: string }) {
-  // 실패한 주소를 기억해, 다른 그림으로 바뀌면 다시 불러온다
-  const [failedSrc, setFailedSrc] = useState<string>();
-  if (failedSrc === src) {
+function TagIcon({ src: url }: { src: string }) {
+  // 다른 그림으로 바뀌면 다시 불러온다
+  const { src, failed, onError } = useImageSrc(url);
+  if (failed) {
     return (
       <span
         aria-hidden='true'
@@ -157,7 +158,7 @@ function TagIcon({ src }: { src: string }) {
       height={20}
       loading='lazy'
       css={styles.tagIcon}
-      onError={() => setFailedSrc(src)}
+      onError={onError}
     />
   );
 }

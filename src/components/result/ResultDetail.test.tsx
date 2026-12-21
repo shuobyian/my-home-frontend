@@ -56,6 +56,11 @@ describe("ResultDetail", () => {
       .getAllByRole("presentation")
       .find((img) => img.getAttribute("src") === itemIcon);
     fireEvent.error(icon!);
+    // 처음 실패하면 캐시를 피해 한 번 더 받아 오고, 또 실패해야 기본 그림으로 바꾼다
+    const retried = screen
+      .getAllByRole("presentation")
+      .find((img) => img.getAttribute("src")?.startsWith(`${itemIcon}?retry=`));
+    fireEvent.error(retried!);
     // 그림이 없으면 기초 재료 표와 같은 기본 그림을 보여 준다
     expect(sources()).not.toContain(itemIcon);
     expect(screen.getByTestId("tag-icon-fallback")).toBeInTheDocument();
