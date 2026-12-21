@@ -5,6 +5,7 @@ import {
   fetchAllProducts,
   fetchProducts,
   updateProduct,
+  updateProductCraftable,
 } from "@/apis/product";
 import { useInvalidateCatalog } from "@/queries/invalidate";
 import { productKeys } from "@/queries/keys";
@@ -49,6 +50,13 @@ export const useCreateProductsMutation = () =>
 export const useUpdateProductMutation = () =>
   useMutation({
     mutationFn: updateProduct,
+    onSuccess: useInvalidateCatalog(),
+  });
+
+// 제작 가능 여부는 계산에 쓰지 않지만, 물품 목록과 결과(물품 정보를 담는다)가 모두 이 값을 보여 주므로 함께 다시 받는다
+export const useUpdateProductCraftableMutation = () =>
+  useMutation({
+    mutationFn: updateProductCraftable,
     onSuccess: useInvalidateCatalog(),
   });
 

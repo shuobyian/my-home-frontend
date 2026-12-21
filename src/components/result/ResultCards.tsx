@@ -5,6 +5,7 @@ import { styles } from "@/components/result/ResultCards.styles";
 import { ActualPrices } from "@/domain/basicMaterial";
 import { OwnedCounts, sumShortagePrice } from "@/domain/inventory";
 import { getToolLabel } from "@/domain/labels";
+import { canToggleCraftable, isCraftable } from "@/domain/product";
 import {
   formatCraftingPrice,
   getTotalCost,
@@ -309,6 +310,17 @@ function ResultCardBody({ result, owned }: ResultCardBodyProps) {
           {getToolLabel(result.tool)} ·{" "}
           {requiresAffinity(result) ? "호감도 " : ""}Lv.{result.level}
         </Text>
+        {/* 기간이 있는 이벤트 물품만 지금 만들 수 있는지 알린다(일반 물품은 늘 만들 수 있다) */}
+        {canToggleCraftable(result) && (
+          <span
+            css={[
+              styles.craftable,
+              !isCraftable(result) && styles.notCraftable,
+            ]}
+          >
+            {isCraftable(result) ? "제작 가능" : "제작 불가"}
+          </span>
+        )}
       </div>
       <dl css={styles.costs}>
         <dt>필요 금액</dt>

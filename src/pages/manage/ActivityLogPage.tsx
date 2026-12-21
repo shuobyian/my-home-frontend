@@ -29,7 +29,8 @@ const buildColumns = (
   {
     key: "createdAt",
     title: "시각",
-    width: 150,
+    // '26. 12. 17. 오후 11:57'이 두 줄로 꺾이지 않는 폭
+    width: 200,
     render: (log) => formatDateTime(log.createdAt),
   },
   {

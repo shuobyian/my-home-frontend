@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
 import { ResultCards } from "@/components/result/ResultCards";
 import { createProduct, createResult } from "@/test/fixtures";
+import { CategoryType } from "@/types/enums";
 
 // 재료가 같으면 카드 하나로 묶이므로 물품마다 재료를 다르게 둔다
 const results = Array.from({ length: 13 }, (_, index) =>
@@ -107,6 +108,31 @@ describe("ResultCards", () => {
     expect(
       screen.getByRole("dialog", { name: "나무 판자" })
     ).toBeInTheDocument();
+  });
+
+  it("이벤트 물품에만 제작 가능·불가를 표시한다(값이 없으면 가능)", () => {
+    const open = createResult({
+      id: 31,
+      name: "이벤트 열림",
+      category: CategoryType.EVENT,
+    });
+    const closed = createResult({
+      id: 32,
+      name: "이벤트 닫힘",
+      category: CategoryType.EVENT,
+      craftable: false,
+    });
+    render(
+      <ResultCards loading={false} contents={[results[0], open, closed]} />
+    );
+
+    // 카드는 넘긴 순서대로 놓인다
+    const [normal, opened, closedCard] = within(
+      screen.getByRole("list", { name: "결과 목록" })
+    ).getAllByRole("listitem");
+    expect(within(normal).queryByText(/제작 (가능|불가)/)).toBeNull();
+    expect(within(opened).getByText("제작 가능")).toBeInTheDocument();
+    expect(within(closedCard).getByText("제작 불가")).toBeInTheDocument();
   });
 
   describe("재료가 같은 물품 묶기", () => {
