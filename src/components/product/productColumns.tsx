@@ -31,12 +31,6 @@ export const productColumns: TableColumn<Product>[] = [
     width: 120,
   },
   {
-    title: "제작",
-    key: "craftable",
-    render: (product) => (isCraftable(product) ? "가능" : "불가"),
-    width: 90,
-  },
-  {
     title: "재료",
     key: "materials",
     render: ({ materials }) => (
@@ -51,5 +45,12 @@ export const productColumns: TableColumn<Product>[] = [
       </Stack>
     ),
     width: 400,
+  },
+  // 이벤트 물품은 이 칸에 전환 버튼이 들어가, 누르기 쉽도록 맨 오른쪽에 둔다
+  {
+    title: "제작",
+    key: "craftable",
+    render: (product) => (isCraftable(product) ? "가능" : "불가"),
+    width: 90,
   },
 ];
