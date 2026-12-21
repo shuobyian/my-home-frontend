@@ -119,13 +119,6 @@ export const styles = {
     }
   `,
 
-  checkbox: css`
-    margin: 0;
-    vertical-align: middle;
-    cursor: pointer;
-    accent-color: var(--ui-color-primary);
-  `,
-
   expandButton: css`
     display: inline-flex;
     align-items: center;

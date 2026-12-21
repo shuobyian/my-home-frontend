@@ -21,9 +21,21 @@ export function ItemImage({ name, variant = "avatar" }: ItemImageProps) {
   const frame = variant === "cover" ? styles.cover : styles.avatar;
 
   if (variant === "detail") {
+    // 사진이 없으면 목록 카드와 같은 기본 그림을 사진 자리(정사각형)에 보여 준다
+    if (failed) {
+      return (
+        <span
+          role='img'
+          aria-label={alt}
+          css={[styles.detailFallback, styles.fallback]}
+        >
+          <PictureIcon />
+        </span>
+      );
+    }
     return (
       <img
-        src={failed ? `${import.meta.env.BASE_URL}myhome.png` : src}
+        src={src}
         alt={alt}
         width={300}
         css={styles.detail}

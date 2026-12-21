@@ -2,14 +2,14 @@ import { styles } from "@/components/common/Guide.styles";
 import { readJSON, STORAGE_KEY, writeJSON } from "@/lib/storage";
 import { ReactNode, useId, useState } from "react";
 import { getItemIconUrl } from "@/lib/image";
-import { ChevronRightIcon, Title, useTheme } from "@/ui";
+import { ChevronRightIcon, Title } from "@/ui";
 
-// 안내를 말하는 NPC의 이름표와 그림(public/item-icons의 물품 아이콘)
+// 안내를 말하는 NPC의 그림(public/item-icons의 물품 아이콘)
 const NPCS = {
-  dog: { name: "강아지", icon: "애니멀 포포레스 강아지" },
-  cat: { name: "고양이", icon: "애니멀 포포레스 고양이" },
-  rabbit: { name: "토끼", icon: "애니멀 포포레스 토끼" },
-  bear: { name: "곰 인형", icon: "봉제 곰 인형" },
+  dog: "애니멀 포포레스 강아지",
+  cat: "애니멀 포포레스 고양이",
+  rabbit: "애니멀 포포레스 토끼",
+  bear: "봉제 곰 인형",
 };
 
 interface GuideProps {
@@ -44,7 +44,6 @@ export function Guide({
   collapseId,
 }: GuideProps) {
   const bodyId = useId();
-  const maple = useTheme() === "MAPLESTORY";
   const hasBody = Boolean(steps || children);
   const collapsible = collapseId !== undefined && hasBody;
   const [collapsed, setCollapsed] = useState(
@@ -67,20 +66,12 @@ export function Guide({
       <div css={styles.header}>
         <span css={styles.npc} aria-hidden='true'>
           <img
-            src={getItemIconUrl(NPCS[npc].icon)}
+            src={getItemIconUrl(NPCS[npc])}
             alt=''
             width={64}
             height={64}
             css={styles.portrait}
           />
-          <span
-            css={[
-              styles.npcName,
-              maple ? styles.npcNameTag : styles.npcNameOutlined,
-            ]}
-          >
-            {NPCS[npc].name}
-          </span>
         </span>
         <Title level={2} css={styles.title}>
           {title}

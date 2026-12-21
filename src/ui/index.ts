@@ -3,6 +3,8 @@
 export { Button } from "./Button";
 export type { ButtonProps } from "./Button";
 export { BottomSheet } from "./BottomSheet";
+export { Checkbox } from "./Checkbox";
+export type { CheckboxProps } from "./Checkbox";
 export { Drawer } from "./Drawer";
 export { Alert, Empty, Result } from "./Feedback";
 // useFieldControl은 ui 밖의 네이티브 컨트롤(파일 입력 등)을 Field 라벨·오류와 잇는다

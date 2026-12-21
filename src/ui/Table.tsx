@@ -15,6 +15,7 @@ import {
 } from "./icons";
 import { Select } from "./Select";
 import { Spin } from "./Spin";
+import { Checkbox } from "./Checkbox";
 import { styles } from "./Table.styles";
 
 export interface TableColumn<T> {
@@ -230,18 +231,11 @@ export function Table<T>({
             <tr>
               {selection && (
                 <th scope='col' {...selectCell}>
-                  <input
-                    type='checkbox'
-                    css={styles.checkbox}
+                  <Checkbox
                     aria-label='현재 페이지 전체 선택'
                     checked={allSelected}
+                    indeterminate={pageSelected > 0 && !allSelected}
                     disabled={rows.length === 0}
-                    ref={(element) => {
-                      if (element) {
-                        element.indeterminate =
-                          pageSelected > 0 && !allSelected;
-                      }
-                    }}
                     onChange={() => togglePage(selection)}
                   />
                 </th>
@@ -322,9 +316,7 @@ export function Table<T>({
                     >
                       {selection && (
                         <td {...selectCell}>
-                          <input
-                            type='checkbox'
-                            css={styles.checkbox}
+                          <Checkbox
                             aria-label={`${selection.label(record)} 선택`}
                             checked={selectedKeys.has(key)}
                             onChange={() => toggleRow(selection, record, key)}

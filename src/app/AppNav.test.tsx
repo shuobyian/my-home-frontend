@@ -228,6 +228,30 @@ describe("AppNav 메뉴 구분", () => {
   });
 });
 
+describe("AppNav 이름 말풍선", () => {
+  it("주 메뉴와 관리자 메뉴는 아이콘만 보일 때 띄울 이름(data-tip)을 갖는다", () => {
+    saveAuthSession(createSession({}, { isAdmin: true }));
+    renderNav();
+
+    const main = screen.getByRole("navigation", { name: "주 메뉴" });
+    expect(within(main).getByRole("link", { name: "호두작" })).toHaveAttribute(
+      "data-tip",
+      "호두작"
+    );
+    const admin = screen.getByRole("navigation", { name: "관리자 메뉴" });
+    expect(
+      within(admin).getByRole("button", { name: "관리자 메뉴" })
+    ).toHaveAttribute("data-tip", "관리자 메뉴");
+    openAdminMenu();
+    for (const name of ADMIN_LABELS) {
+      expect(within(admin).getByRole("link", { name })).toHaveAttribute(
+        "data-tip",
+        name
+      );
+    }
+  });
+});
+
 describe("AppNav 현재 화면 표시", () => {
   it("현재 메뉴만 표시하고, 하위 화면(시세 조작 모드 결과)에서도 그 메뉴를 표시한다", () => {
     renderNav("/free/result");
