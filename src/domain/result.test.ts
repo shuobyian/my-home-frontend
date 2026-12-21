@@ -114,12 +114,13 @@ describe("requiresAffinity", () => {
 describe("groupBySameMaterials", () => {
   const withMaterials = (
     id: number,
-    materials: { name: string; basic: boolean; count: number }[]
+    materials: { name: string; basic: boolean; count: number }[],
+    name = `토피어리 ${id}`
   ) =>
     createResult({
       id,
-      name: `물품 ${id}`,
-      product: createProduct({ id, name: `물품 ${id}`, materials }),
+      name,
+      product: createProduct({ id, name, materials }),
     });
 
   it("직속 재료 구성이 같으면 순서와 상관없이 처음 나온 자리에 묶는다", () => {
@@ -149,5 +150,13 @@ describe("groupBySameMaterials", () => {
     const b = withMaterials(2, []);
 
     expect(groupBySameMaterials([a, b])).toEqual([[a], [b]]);
+  });
+
+  it("이름에 '토피어리'가 없으면 재료가 같아도 묶지 않는다", () => {
+    const wheat = [{ name: "밀", basic: true, count: 1 }];
+    const straw = withMaterials(1, wheat, "밀짚끈");
+    const bread = withMaterials(2, wheat, "빵");
+
+    expect(groupBySameMaterials([straw, bread])).toEqual([[straw], [bread]]);
   });
 });
