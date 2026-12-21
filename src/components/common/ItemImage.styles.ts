@@ -45,7 +45,19 @@ export const styles = {
     }
   `,
 
-  // 사진을 불러오지 못했을 때. avatar·cover 뒤에 둔다
+  // 상세에서 사진이 없을 때의 자리. 사진(정사각형, 300px)과 같은 크기다. fallback 앞에 둔다
+  detailFallback: css`
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 300px;
+    max-width: 100%;
+    aspect-ratio: 1;
+    font-size: var(--ui-cover-icon-size);
+    border-radius: var(--ui-radius-lg);
+  `,
+
+  // 사진을 불러오지 못했을 때. avatar·cover·detailFallback 뒤에 둔다
   fallback: css`
     color: var(--ui-color-primary);
     background: var(--ui-color-primary-bg);
