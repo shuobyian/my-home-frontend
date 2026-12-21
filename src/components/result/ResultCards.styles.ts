@@ -84,7 +84,7 @@ export const styles = {
       transform var(--ui-duration-pop) var(--ui-ease-pop);
     animation: ${popIn} var(--ui-duration-pop) var(--ui-ease-pop) backwards;
 
-    & > div:first-of-type > span:first-of-type > img {
+    & > div:first-of-type img {
       transform-origin: 50% 60%;
       transition: transform var(--ui-duration-pop) var(--ui-ease-pop);
     }
@@ -99,7 +99,7 @@ export const styles = {
       transform: translateY(-6px);
     }
 
-    &:hover > div:first-of-type > span:first-of-type > img {
+    &:hover > div:first-of-type img {
       transform: scale(1.12);
     }
   `,
@@ -110,6 +110,35 @@ export const styles = {
     overflow: hidden;
     border-radius: var(--ui-radius-lg);
     touch-action: pan-y;
+  `,
+
+  // 사진을 덮는 상세 열기 버튼. 버튼 모양은 지우고 사진만 보인다
+  photoButton: css`
+    display: block;
+    width: 100%;
+    padding: 0;
+    cursor: pointer;
+    background: none;
+    border: none;
+  `,
+
+  // 바텀 시트 맨 아래 담기 버튼. 내용을 끝까지 내려야 보이지 않도록 시트 아래에 붙여 둔다
+  // 시트 본문의 아래 여백까지 덮어야 뒤 내용이 비치지 않아, 그 여백만큼 아래로 내려 붙이고 안쪽을 채운다
+  sheetFooter: css`
+    --sheet-bottom-space: calc(var(--ui-space-5) + env(safe-area-inset-bottom));
+
+    position: sticky;
+    bottom: calc(-1 * var(--sheet-bottom-space));
+    display: flex;
+    padding: var(--ui-space-3) 0 var(--sheet-bottom-space);
+    margin-top: var(--ui-space-3);
+    margin-bottom: calc(-1 * var(--sheet-bottom-space));
+    background: var(--ui-color-bg-container);
+    border-top: var(--ui-border-width) solid var(--ui-color-border-secondary);
+
+    & > button {
+      flex: 1;
+    }
   `,
 
   // 사진 좌우 가운데에 뜨는 동그란 넘김 버튼

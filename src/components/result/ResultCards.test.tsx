@@ -207,4 +207,84 @@ describe("ResultCards", () => {
       expect(cardNames()).toEqual(["토피어리 R"]);
     });
   });
+
+  describe("상세 열기", () => {
+    it("사진을 눌러도 상세 창이 열린다(넓은 화면은 가운데 창)", () => {
+      render(<ResultCards loading={false} contents={[results[0]]} />);
+
+      fireEvent.click(screen.getByRole("button", { name: "물품 1 상세 보기" }));
+
+      expect(screen.getByRole("dialog", { name: "물품 1" }).style.width).toBe(
+        "1040px"
+      );
+    });
+
+    it("넘김 버튼·점을 누르면 상세를 열지 않고, 밀어서 넘긴 직후의 클릭도 무시한다", () => {
+      const materials = [{ name: "양가죽", basic: true, count: 3 }];
+      const [q, r] = ["Q", "R"].map((letter, index) =>
+        createResult({
+          id: 40 + index,
+          name: `토피어리 ${letter}`,
+          product: createProduct({
+            id: 40 + index,
+            name: `토피어리 ${letter}`,
+            materials,
+          }),
+        })
+      );
+      render(<ResultCards loading={false} contents={[q, r]} />);
+
+      fireEvent.click(screen.getByRole("button", { name: "다음 사진" }));
+      fireEvent.click(
+        screen.getByRole("button", { name: "토피어리 Q 사진 보기" })
+      );
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+      const photos = screen.getByRole("group", {
+        name: "같은 재료 물품 2개 중 1번째",
+      });
+      fireEvent.touchStart(photos, { touches: [{ clientX: 200 }] });
+      fireEvent.touchEnd(photos, { changedTouches: [{ clientX: 100 }] });
+      fireEvent.click(
+        screen.getByRole("button", { name: "토피어리 R 상세 보기" })
+      );
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+    });
+
+    describe("768px 미만(모바일)", () => {
+      // 이 블록에서만 미디어 쿼리가 맞는 것처럼 한다(jsdom에는 matchMedia가 없다)
+      beforeEach(() => {
+        window.matchMedia = vi.fn().mockImplementation((query: string) => ({
+          matches: query.includes("max-width"),
+          media: query,
+          addEventListener: vi.fn(),
+          removeEventListener: vi.fn(),
+        }));
+      });
+      afterEach(() => {
+        // @ts-expect-error jsdom 기본 상태(matchMedia 없음)로 되돌린다
+        delete window.matchMedia;
+      });
+
+      it("상세를 바텀 시트로 열고, 시트의 담기 버튼으로 담으면 닫힌다", () => {
+        const onAdd = vi.fn();
+        render(
+          <ResultCards loading={false} contents={[results[0]]} onAdd={onAdd} />
+        );
+
+        fireEvent.click(
+          screen.getByRole("button", { name: "물품 1 상세 보기" })
+        );
+        const sheet = screen.getByRole("dialog", { name: "물품 1" });
+        // 가운데 창(Modal)은 폭(1040px)을 정하지만 바텀 시트는 화면 폭을 그대로 쓴다
+        expect(sheet.style.width).toBe("");
+
+        fireEvent.click(
+          within(sheet).getByRole("button", { name: "장바구니에 담기" })
+        );
+        expect(onAdd).toHaveBeenCalledWith(results[0]);
+        expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      });
+    });
+  });
 });
