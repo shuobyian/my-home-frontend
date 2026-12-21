@@ -33,7 +33,8 @@ const surface = css`
 `;
 
 // 둥근 메뉴 막대. 스크롤해도 같은 자리에 있다.
-// - 768px 미만: 화면 아래 가운데에 뜬다. 아이콘만 보이고, 칸이 모자라면 막대 안에서 옆으로 민다.
+// - 768px 미만: 화면 아래 가운데에 뜬다. 아이콘만 보이고, 칸이 모자라면 칸이 조금씩 줄어 막대 안에 모두 들어간다
+//   (옆으로 밀리는 스크롤은 두지 않는다).
 //   관리자는 오른쪽 아래에 관리자 메뉴 버튼이 서므로 그 왼쪽 자리의 가운데에 선다.
 // - 768px 이상: 화면 위 가운데에 붙는다. 아이콘만 보인다.
 // - 1024px 이상: 아이콘과 이름이 함께 보인다. 로그아웃은 늘 아이콘만 보인다.
@@ -41,7 +42,7 @@ const surface = css`
 // 이름은 화면에서만 숨겨 스크린 리더에는 항상 읽히고, 아이콘만 보일 때는 title로 알려 준다.
 export const styles = {
   // 768px 미만은 좌우 10px 안에서 내용 너비만큼 가운데에 선다.
-  // fit-content는 내용의 최소 너비보다 줄지 않으므로 max-width로 자리 안에 묶는다(넘치면 막대 안에서 민다)
+  // fit-content는 내용의 최소 너비보다 줄지 않으므로 max-width로 자리 안에 묶는다(넘치면 칸이 줄어든다)
   nav: css`
     position: fixed;
     right: var(--ui-nav-offset);
@@ -88,23 +89,25 @@ export const styles = {
     max-width: 100%;
     margin: 0;
     padding: var(--ui-nav-padding);
-    overflow-x: auto;
     list-style: none;
     border-radius: var(--ui-radius-full);
 
     @media (max-width: ${NARROW_SCREEN}) {
       gap: 2px;
     }
-    scrollbar-width: none;
-
-    &::-webkit-scrollbar {
-      display: none;
-    }
   `,
 
+  // 768px 미만에서는 칸이 모자라면 칸 너비가 줄어든다(아이콘 칸보다 작아지지는 않는다)
   entry: css`
     display: flex;
-    flex: none;
+    flex: 0 1 auto;
+    width: var(--ui-nav-item-size);
+    min-width: var(--ui-space-6);
+
+    @media (min-width: ${breakpoints.tablet}) {
+      flex: none;
+      width: auto;
+    }
   `,
 
   // 링크와 버튼(로그인·로그아웃)이 같은 모양을 쓴다. 아이콘만 보이는 1024px 미만은 40px 원이다.
@@ -114,8 +117,9 @@ export const styles = {
     display: flex;
     gap: var(--ui-space-2);
     align-items: center;
+    flex: 1;
     justify-content: center;
-    min-width: var(--ui-nav-item-size);
+    min-width: 0;
     height: var(--ui-nav-item-size);
     padding: 0;
     font: inherit;
@@ -157,6 +161,11 @@ export const styles = {
     &[aria-current="page"] {
       color: var(--ui-color-accent-text);
       background: var(--ui-color-accent-soft);
+    }
+
+    @media (min-width: ${breakpoints.tablet}) {
+      flex: none;
+      min-width: var(--ui-nav-item-size);
     }
 
     @media (min-width: ${breakpoints.desktop}) {
@@ -263,6 +272,7 @@ export const styles = {
   // 관리자 메뉴를 여닫는 둥근 버튼(768px 미만에서만 보인다)
   adminToggle: css`
     ${surface}
+    position: relative;
     display: flex;
     align-items: center;
     justify-content: center;
@@ -294,6 +304,11 @@ export const styles = {
       display: none;
     }
 
+    /* 주 메뉴 칸(entry)의 고정 너비를 풀어 이름 길이만큼 넓어진다 */
+    & > li {
+      width: auto;
+    }
+
     & a {
       flex: 1;
       justify-content: flex-start;
@@ -304,6 +319,90 @@ export const styles = {
       &:not([data-open]) {
         display: flex;
       }
+    }
+  `,
+
+  // 이름이 숨은(아이콘만 보이는) 메뉴에 마우스를 올리거나 키보드로 오면 이름 말풍선(data-tip)을 띄운다.
+  // 자리는 tipAbove·tipMain·tipAdmin이 정한다. 터치 화면은 누르면 바로 이동하므로 hover로는 띄우지 않는다
+  tip: css`
+    &::after {
+      position: absolute;
+      z-index: 1;
+      padding: var(--ui-space-0-5) var(--ui-space-2);
+      font-family: var(--ui-font-family);
+      font-size: var(--ui-font-size-sm);
+      line-height: var(--ui-line-height-tight);
+      color: var(--ui-color-text-inverse);
+      white-space: nowrap;
+      pointer-events: none;
+      content: attr(data-tip);
+      background: var(--ui-color-text);
+      border-radius: var(--ui-radius-sm);
+      box-shadow: var(--ui-shadow-sm);
+      opacity: 0;
+      transition: opacity var(--ui-duration-fast) var(--ui-ease);
+    }
+
+    &:focus-visible::after {
+      opacity: 1;
+    }
+
+    @media (hover: hover) {
+      &:hover::after {
+        opacity: 1;
+      }
+    }
+  `,
+
+  // 주 메뉴: 768px 미만은 아래 막대라 위에, 768~1023px은 위 막대라 아래에 띄운다. 1024px 이상은 이름이 보여 띄우지 않는다
+  tipMain: css`
+    &::after {
+      bottom: calc(100% + var(--ui-space-2));
+      left: 50%;
+      transform: translateX(-50%);
+    }
+
+    @media (min-width: ${breakpoints.tablet}) {
+      &::after {
+        top: calc(100% + var(--ui-space-2));
+        bottom: auto;
+      }
+    }
+
+    @media (min-width: ${breakpoints.desktop}) {
+      &::after {
+        display: none;
+      }
+    }
+  `,
+
+  // 관리자 메뉴: 768px 이상의 오른쪽 세로 막대에서 왼쪽에 띄운다. 768px 미만은 열린 메뉴에 이름이 보여 띄우지 않는다
+  tipAdmin: css`
+    &::after {
+      display: none;
+    }
+
+    @media (min-width: ${breakpoints.tablet}) {
+      &::after {
+        display: block;
+        top: 50%;
+        right: calc(100% + var(--ui-space-2));
+        transform: translateY(-50%);
+      }
+    }
+  `,
+
+  // 관리자 메뉴 여는 버튼(768px 미만에서만 보인다): 왼쪽에 띄운다
+  tipToggle: css`
+    &::after {
+      top: 50%;
+      right: calc(100% + var(--ui-space-2));
+      transform: translateY(-50%);
+    }
+
+    /* 메뉴가 열려 있으면 이름이 메뉴에 보이므로 띄우지 않는다 */
+    &[aria-expanded="true"]::after {
+      display: none;
     }
   `,
 

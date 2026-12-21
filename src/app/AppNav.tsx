@@ -69,11 +69,13 @@ function ItemContent({
 interface MenuLinkProps {
   item: MenuItem;
   labelCss?: SerializedStyles;
+  // 이름 말풍선 자리(styles.tipMain·tipAdmin). 없으면 브라우저 기본 title로 알린다(계정 메뉴)
+  tipCss?: SerializedStyles;
   badge?: ItemContentProps["badge"];
   onClick?: () => void;
 }
 
-function MenuLink({ item, labelCss, badge, onClick }: MenuLinkProps) {
+function MenuLink({ item, labelCss, tipCss, badge, onClick }: MenuLinkProps) {
   const { pathname } = useLocation();
   // 라우터와 같은 규칙(끝 슬래시 허용, 대소문자 무시)으로 현재 메뉴인지 본다.
   // NavLink는 /manage/를 /manage와 같은 주소로 보지 않아 쓰지 않는다.
@@ -85,9 +87,10 @@ function MenuLink({ item, labelCss, badge, onClick }: MenuLinkProps) {
       <Link
         to={item.to}
         aria-current={current ? "page" : undefined}
-        // 아이콘만 보이는 너비에서 이름을 알려 준다
-        title={item.label}
-        css={styles.item}
+        // 아이콘만 보이는 너비에서 마우스를 올리면 이름 말풍선을 띄운다
+        data-tip={tipCss && item.label}
+        title={tipCss ? undefined : item.label}
+        css={[styles.item, tipCss && styles.tip, tipCss]}
         onClick={onClick}
       >
         <ItemContent
@@ -141,8 +144,8 @@ function AdminNav() {
         type='button'
         aria-expanded={open}
         aria-controls={listId}
-        title='관리자 메뉴'
-        css={styles.adminToggle}
+        data-tip='관리자 메뉴'
+        css={[styles.adminToggle, styles.tip, styles.tipToggle]}
         onClick={() => setOpen(!open)}
       >
         <ItemContent
@@ -162,6 +165,7 @@ function AdminNav() {
             key={item.to}
             item={item}
             labelCss={styles.adminLabel}
+            tipCss={styles.tipAdmin}
             badge={item.to === ROUTES.MANAGE_MEMBER ? pendingBadge : undefined}
             onClick={() => setOpen(false)}
           />
@@ -291,10 +295,12 @@ export function AppNav() {
       >
         <ul css={styles.list}>
           {USER_MENU.map((item) => (
-            <MenuLink key={item.to} item={item} />
+            <MenuLink key={item.to} item={item} tipCss={styles.tipMain} />
           ))}
           {isVerified(user) &&
-            MEMBER_MENU.map((item) => <MenuLink key={item.to} item={item} />)}
+            MEMBER_MENU.map((item) => (
+              <MenuLink key={item.to} item={item} tipCss={styles.tipMain} />
+            ))}
 
           {showAccount && (
             <>
