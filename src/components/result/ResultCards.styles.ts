@@ -118,6 +118,25 @@ export const styles = {
     overflow-wrap: break-word;
   `,
 
+  // 이벤트 물품의 제작 가능 여부. 물품명·레벨 오른쪽에 작은 꼬리표로 붙는다
+  craftable: css`
+    display: inline-block;
+    padding: 0 var(--ui-space-2);
+    margin-left: var(--ui-space-2);
+    font-size: var(--ui-font-size-sm);
+    font-weight: 700;
+    line-height: 1.6;
+    color: var(--ui-color-success);
+    white-space: nowrap;
+    vertical-align: middle;
+    background: var(--ui-color-success-bg);
+    border-radius: var(--ui-radius-full);
+  `,
+  notCraftable: css`
+    color: var(--ui-color-danger);
+    background: var(--ui-color-error-bg);
+  `,
+
   costs: css`
     display: grid;
     grid-template-columns: auto 1fr;

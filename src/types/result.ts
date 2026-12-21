@@ -16,9 +16,11 @@ export interface Result {
   product: Product;
   name: string;
   level: number;
-  // 물품의 tool·category를 복사한 값
+  // 물품의 tool·category·craftable을 복사한 값
   tool: Tool;
   category: Category;
+  // 지금 게임에서 만들 수 있는지. 없으면(이전 서버 응답·저장된 결과) 제작 가능으로 본다
+  craftable?: boolean;
   // 제작 개수만큼의 제작비. 단위는 craftingCurrency(없으면 골드)
   craftingPrice: number;
   craftingCurrency?: CraftingCurrency;
