@@ -84,11 +84,7 @@ export const styles = {
       transform var(--ui-duration-pop) var(--ui-ease-pop);
     animation: ${popIn} var(--ui-duration-pop) var(--ui-ease-pop) backwards;
 
-    & > span:first-of-type {
-      border-radius: var(--ui-radius-lg);
-    }
-
-    & > span:first-of-type > img {
+    & > div:first-of-type > span:first-of-type > img {
       transform-origin: 50% 60%;
       transition: transform var(--ui-duration-pop) var(--ui-ease-pop);
     }
@@ -103,8 +99,84 @@ export const styles = {
       transform: translateY(-6px);
     }
 
-    &:hover > span:first-of-type > img {
+    &:hover > div:first-of-type > span:first-of-type > img {
       transform: scale(1.12);
+    }
+  `,
+
+  // 카드 사진 칸. 넘김 버튼·점을 사진 위에 띄우려고 기준 위치를 둔다
+  photo: css`
+    position: relative;
+    overflow: hidden;
+    border-radius: var(--ui-radius-lg);
+    touch-action: pan-y;
+  `,
+
+  // 사진 좌우 가운데에 뜨는 동그란 넘김 버튼
+  slideButton: css`
+    position: absolute;
+    top: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    font-size: var(--ui-icon-size-lg);
+    color: var(--ui-color-text);
+    cursor: pointer;
+    background: var(--ui-color-bg-container);
+    border: var(--ui-border-width) solid var(--ui-color-border-secondary);
+    border-radius: var(--ui-radius-full);
+    box-shadow: var(--ui-shadow-sm);
+    opacity: 0.9;
+    transform: translateY(-50%);
+    transition: opacity var(--ui-motion);
+
+    &:hover {
+      opacity: 1;
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--ui-color-primary);
+      outline-offset: 2px;
+    }
+  `,
+  slidePrev: css`
+    left: var(--ui-space-2);
+  `,
+  slideNext: css`
+    right: var(--ui-space-2);
+  `,
+
+  // 사진 아래쪽 가운데의 몇 번째인지 알려 주는 점들
+  dots: css`
+    position: absolute;
+    bottom: var(--ui-space-2);
+    left: 50%;
+    display: flex;
+    gap: var(--ui-space-1-5);
+    padding: var(--ui-space-1) var(--ui-space-2);
+    background: rgb(0 0 0 / 35%);
+    border-radius: var(--ui-radius-full);
+    transform: translateX(-50%);
+  `,
+  dot: css`
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    cursor: pointer;
+    background: rgb(255 255 255 / 55%);
+    border: none;
+    border-radius: var(--ui-radius-full);
+
+    &[aria-current="true"] {
+      background: var(--ui-color-text-inverse);
+    }
+
+    &:focus-visible {
+      outline: 2px solid var(--ui-color-text-inverse);
+      outline-offset: 2px;
     }
   `,
 

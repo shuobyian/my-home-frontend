@@ -3,8 +3,17 @@ import { ResultCards } from "@/components/result/ResultCards";
 import { createProduct, createResult } from "@/test/fixtures";
 import { CategoryType } from "@/types/enums";
 
+// 재료가 같으면 카드 하나로 묶이므로 물품마다 재료를 다르게 둔다
 const results = Array.from({ length: 13 }, (_, index) =>
-  createResult({ id: index + 1, name: `물품 ${index + 1}` })
+  createResult({
+    id: index + 1,
+    name: `물품 ${index + 1}`,
+    product: createProduct({
+      id: index + 1,
+      name: `물품 ${index + 1}`,
+      materials: [{ name: `재료 ${index + 1}`, basic: true, count: 1 }],
+    }),
+  })
 );
 
 const cardNames = () =>
@@ -124,5 +133,78 @@ describe("ResultCards", () => {
     expect(within(normal).queryByText(/제작 (가능|불가)/)).toBeNull();
     expect(within(opened).getByText("제작 가능")).toBeInTheDocument();
     expect(within(closedCard).getByText("제작 불가")).toBeInTheDocument();
+  });
+
+  describe("재료가 같은 물품 묶기", () => {
+    const sameMaterials = [
+      { name: "양가죽", basic: true, count: 3 },
+      { name: "묘목", basic: true, count: 3 },
+    ];
+    const topiary = (id: number, letter: string, craftingPrice: number) =>
+      createResult({
+        id,
+        name: `토피어리 ${letter}`,
+        craftingPrice,
+        product: createProduct({
+          id,
+          name: `토피어리 ${letter}`,
+          craftingPrice,
+          materials: sameMaterials,
+        }),
+      });
+    const q = topiary(31, "Q", 54);
+    const r = topiary(32, "R", 36);
+    const s = topiary(33, "S", 32);
+
+    it("재료 구성이 같으면 카드 하나로 묶고 개수도 카드 기준으로 센다", () => {
+      render(<ResultCards loading={false} contents={[q, results[0], r, s]} />);
+
+      expect(cardNames()).toEqual(["토피어리 Q", "물품 1"]);
+      expect(screen.getByText("2개")).toBeInTheDocument();
+      expect(
+        screen.getByRole("group", { name: "같은 재료 물품 3개 중 1번째" })
+      ).toBeInTheDocument();
+      // 묶이지 않은 카드에는 넘김 버튼이 없다
+      expect(screen.getAllByRole("button", { name: "다음 사진" })).toHaveLength(
+        1
+      );
+    });
+
+    it("사진을 넘기면 이름·가격·담기가 그 물품으로 바뀌고, 끝에서 처음으로 돈다", () => {
+      const onAdd = vi.fn();
+      render(
+        <ResultCards loading={false} contents={[q, r, s]} onAdd={onAdd} />
+      );
+
+      fireEvent.click(screen.getByRole("button", { name: "다음 사진" }));
+      expect(cardNames()).toEqual(["토피어리 R"]);
+      expect(
+        screen.getByRole("img", { name: "토피어리 R 사진" })
+      ).toBeInTheDocument();
+
+      fireEvent.click(screen.getByRole("button", { name: "토피어리 R 담기" }));
+      expect(onAdd).toHaveBeenCalledWith(r);
+
+      fireEvent.click(screen.getByRole("button", { name: "이전 사진" }));
+      fireEvent.click(screen.getByRole("button", { name: "이전 사진" }));
+      expect(cardNames()).toEqual(["토피어리 S"]);
+
+      fireEvent.click(
+        screen.getByRole("button", { name: "토피어리 Q 사진 보기" })
+      );
+      expect(cardNames()).toEqual(["토피어리 Q"]);
+    });
+
+    it("손가락으로 밀어도 사진을 넘긴다", () => {
+      render(<ResultCards loading={false} contents={[q, r, s]} />);
+      const photos = screen.getByRole("group", {
+        name: "같은 재료 물품 3개 중 1번째",
+      });
+
+      fireEvent.touchStart(photos, { touches: [{ clientX: 200 }] });
+      fireEvent.touchEnd(photos, { changedTouches: [{ clientX: 100 }] });
+
+      expect(cardNames()).toEqual(["토피어리 R"]);
+    });
   });
 });

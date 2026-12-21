@@ -10,7 +10,7 @@ import { ROUTES } from "@/app/routes";
 import { FreeResultPage } from "@/pages/FreeResultPage";
 import { MemoryRouter, Route, Routes } from "react-router";
 import { CartProvider } from "@/state/cart";
-import { createResult } from "@/test/fixtures";
+import { createProduct, createResult } from "@/test/fixtures";
 import { UIProvider } from "@/ui";
 
 // 계산 API는 부르지 않아야 한다(시세가 올바를 때만 계산)
@@ -82,8 +82,17 @@ describe("FreeResultPage", () => {
 
   it("결과를 3줄씩 나누고, 검색어가 바뀌면 첫 쪽부터 보인다", async () => {
     mockedCalculate.mockResolvedValue({
+      // 재료가 같으면 카드 하나로 묶이므로 물품마다 재료를 다르게 둔다
       results: Array.from({ length: 7 }, (_, index) =>
-        createResult({ id: index + 1, name: `물품 ${index + 1}` })
+        createResult({
+          id: index + 1,
+          name: `물품 ${index + 1}`,
+          product: createProduct({
+            id: index + 1,
+            name: `물품 ${index + 1}`,
+            materials: [{ name: `재료 ${index + 1}`, basic: true, count: 1 }],
+          }),
+        })
       ),
     });
     renderWithState({ basicMaterials: [{ id: 1, name: "원목", price: 500 }] });
