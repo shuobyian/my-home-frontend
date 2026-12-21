@@ -10,7 +10,8 @@ import {
 import { Result } from "@/types/result";
 import { formatGold, formatNumber } from "@/lib/format";
 import { getItemIconUrl, getMaterialImageUrl } from "@/lib/image";
-import { useState } from "react";
+import { scrollParentToTop } from "@/lib/scroll";
+import { useLayoutEffect, useRef, useState } from "react";
 import { MaterialTable } from "@/components/result/MaterialTable";
 import { styles } from "@/components/result/ResultDetail.styles";
 import { PictureIcon, Stack, Text } from "@/ui";
@@ -40,9 +41,15 @@ export function ResultDetail({
   onOpenResult,
 }: ResultDetailProps) {
   const lacking = owned ? sumShortagePrice(result.materials, owned) : 0;
+  const rootRef = useRef<HTMLDivElement>(null);
+
+  // 필요 재료에서 하위 물품을 눌러 다른 물품으로 넘어가면, 창을 맨 위(사진·이름)부터 다시 보인다
+  useLayoutEffect(() => {
+    scrollParentToTop(rootRef.current);
+  }, [result.id]);
 
   return (
-    <Stack gap='var(--ui-space-5)' align='flex-start' wrap>
+    <Stack ref={rootRef} gap='var(--ui-space-5)' align='flex-start' wrap>
       <Stack vertical gap='var(--ui-space-4)' style={{ flex: "1 1 320px" }}>
         <ItemImage name={result.name} variant='detail' />
         <dl css={styles.info}>
