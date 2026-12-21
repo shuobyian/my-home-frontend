@@ -1,3 +1,4 @@
+import { useImageSrc } from "@/components/common/useImageSrc";
 import { ResultDetail } from "@/components/result/ResultDetail";
 import { ActualPrices } from "@/domain/basicMaterial";
 import { OwnedCounts } from "@/domain/inventory";
@@ -425,22 +426,24 @@ function Thumb({
   onHover: (target?: HoverTarget) => void;
   onOpen?: (name: string) => void;
 }) {
-  const [failed, setFailed] = useState(false);
   const basic = node.kind === "basic";
+  const { src, failed, onError } = useImageSrc(
+    basic ? getMaterialImageUrl(node.name) : getItemIconUrl(node.name)
+  );
   const img = failed ? (
     <span aria-hidden='true' css={[styles.icon, styles.fallback]}>
       <PictureIcon />
     </span>
   ) : (
     <img
-      src={basic ? getMaterialImageUrl(node.name) : getItemIconUrl(node.name)}
+      src={src}
       alt=''
       width={20}
       height={20}
       loading='lazy'
       draggable={false}
       css={styles.icon}
-      onError={() => setFailed(true)}
+      onError={onError}
     />
   );
   if (basic) return img;

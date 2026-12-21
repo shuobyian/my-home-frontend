@@ -1,4 +1,5 @@
-import { ReactNode, useState } from "react";
+import { ReactNode } from "react";
+import { useImageSrc } from "@/components/common/useImageSrc";
 import { getMaterialImageUrl } from "@/lib/image";
 import { PictureIcon } from "@/ui";
 
@@ -8,11 +9,10 @@ const SIZE = 28;
 // 그림이 없는 재료는 같은 크기의 기본 그림(PictureIcon)을 보여 이름 줄이 맞도록 한다.
 // 이름이 바뀌면(예: 이름 입력 칸) 새 이름의 그림을 다시 불러온다
 export function MaterialImage({ name }: { name: string }) {
-  const src = getMaterialImageUrl(name);
-  // 실패한 주소를 기억해, 다른 이름으로 바뀌면 다시 불러온다(ItemImage와 같은 방식)
-  const [failedSrc, setFailedSrc] = useState<string>();
+  // 다른 이름으로 바뀌면 다시 불러온다(ItemImage와 같은 방식)
+  const { src, failed, onError } = useImageSrc(getMaterialImageUrl(name));
 
-  if (failedSrc === src) {
+  if (failed) {
     return (
       <span
         aria-hidden='true'
@@ -43,7 +43,7 @@ export function MaterialImage({ name }: { name: string }) {
       height={SIZE}
       loading='lazy'
       style={{ flex: "none" }}
-      onError={() => setFailedSrc(src)}
+      onError={onError}
     />
   );
 }

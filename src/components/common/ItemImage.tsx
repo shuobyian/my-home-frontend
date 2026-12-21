@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useImageSrc } from "@/components/common/useImageSrc";
 import { getItemImageUrl } from "@/lib/image";
 import { PictureIcon } from "@/ui";
 import { styles } from "./ItemImage.styles";
@@ -11,12 +11,13 @@ interface ItemImageProps {
 
 // 물품 사진. 사진을 불러오지 못하면 빈 칸 대신 대체 그림을 보여 준다.
 export function ItemImage({ name, variant = "avatar" }: ItemImageProps) {
-  const src = getItemImageUrl(name);
-  // 실패한 주소를 기억해, 다른 물품으로 바뀌면 다시 불러온다
-  const [failedSrc, setFailedSrc] = useState<string>();
-  const failed = failedSrc === src;
+  // 다른 물품으로 바뀌면 다시 불러온다
+  const {
+    src,
+    failed,
+    onError: handleError,
+  } = useImageSrc(getItemImageUrl(name));
   const alt = `${name} 사진`;
-  const handleError = () => setFailedSrc(src);
   const frame = variant === "cover" ? styles.cover : styles.avatar;
 
   if (variant === "detail") {
