@@ -1,4 +1,5 @@
 import { ReactNode, useId } from "react";
+import { MarqueeText } from "./MarqueeText";
 import { CloseButton, Overlay } from "./Overlay";
 import { styles } from "./Overlay.styles";
 
@@ -16,6 +17,7 @@ interface BottomSheetProps {
 }
 
 // 화면 아래에서 올라오는 시트(좁은 화면용). 항상 Esc·바깥 누르기·닫기 버튼으로 닫힌다.
+// 제목은 한 줄로 두고, 길면 글자가 옆으로 흘러간다(좁은 화면에서 제목이 시트 위를 차지하지 않게)
 export function BottomSheet({
   open,
   title,
@@ -35,7 +37,7 @@ export function BottomSheet({
       <div aria-hidden='true' css={styles.sheetHandle} />
       <div css={styles.sheetHeader}>
         <h2 id={titleId} css={styles.title}>
-          {title}
+          <MarqueeText>{title}</MarqueeText>
         </h2>
         <CloseButton onClick={onClose} />
       </div>

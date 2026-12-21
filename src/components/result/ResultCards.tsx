@@ -17,6 +17,8 @@ import { formatGold } from "@/lib/format";
 import { TouchEvent, useCallback, useMemo, useRef, useState } from "react";
 import { Result } from "@/types/result";
 import {
+  BottomSheet,
+  breakpoints,
   Button,
   CartIcon,
   ChevronLeftIcon,
@@ -28,7 +30,11 @@ import {
   Spin,
   Text,
   Title,
+  useMediaQuery,
 } from "@/ui";
+
+// 이 너비보다 좁으면(모바일) 상세를 가운데 창 대신 아래에서 올라오는 시트로 연다
+const SHEET_QUERY = `(max-width: ${parseInt(breakpoints.tablet) - 1}px)`;
 
 interface ResultCardsProps {
   loading: boolean;
@@ -82,6 +88,34 @@ export function ResultCards({
   };
   const findResult = (name: string) =>
     allResults.find((result) => result.name === name);
+  const sheetMode = useMediaQuery(SHEET_QUERY);
+  const closeDetail = () => setDetail(undefined);
+  // 상세 창(모달·시트) 내용과 담기 버튼. 창 모양만 화면 너비에 따라 다르다
+  const detailContent = detail && (
+    <ResultDetail
+      // 다른 물품으로 넘어가면 창 안의 상태(표 정렬·쪽)를 처음부터 다시 그린다
+      key={detail.id}
+      result={detail}
+      owned={owned}
+      actualPrices={actualPrices}
+      priceTitle={priceTitle}
+      findResult={findResult}
+      onOpenResult={setDetail}
+    />
+  );
+  const addButton = detail && onAdd && (
+    <Button
+      variant='accent'
+      icon={<CartIcon />}
+      onClick={(event) => {
+        flyToCart(detail.name, event.currentTarget);
+        onAdd(detail);
+        closeDetail();
+      }}
+    >
+      장바구니에 담기
+    </Button>
+  );
 
   return (
     <section aria-label='제작 물품' ref={sectionRef} css={styles.section}>
@@ -125,41 +159,26 @@ export function ResultCards({
             onChange={changePage}
           />
         )}
-        <Modal
-          open={!!detail}
-          title={detail?.name}
-          width={1040}
-          onClose={() => setDetail(undefined)}
-          footer={
-            detail &&
-            onAdd && (
-              <Button
-                variant='accent'
-                icon={<CartIcon />}
-                onClick={(event) => {
-                  flyToCart(detail.name, event.currentTarget);
-                  onAdd(detail);
-                  setDetail(undefined);
-                }}
-              >
-                장바구니에 담기
-              </Button>
-            )
-          }
-        >
-          {detail && (
-            <ResultDetail
-              // 다른 물품으로 넘어가면 창 안의 상태(표 정렬·쪽)를 처음부터 다시 그린다
-              key={detail.id}
-              result={detail}
-              owned={owned}
-              actualPrices={actualPrices}
-              priceTitle={priceTitle}
-              findResult={findResult}
-              onOpenResult={setDetail}
-            />
-          )}
-        </Modal>
+        {sheetMode ? (
+          <BottomSheet
+            open={!!detail}
+            title={detail?.name}
+            onClose={closeDetail}
+          >
+            {detailContent}
+            {addButton && <div css={styles.sheetFooter}>{addButton}</div>}
+          </BottomSheet>
+        ) : (
+          <Modal
+            open={!!detail}
+            title={detail?.name}
+            width={1040}
+            onClose={closeDetail}
+            footer={addButton}
+          >
+            {detailContent}
+          </Modal>
+        )}
       </Spin>
     </section>
   );
@@ -182,7 +201,12 @@ function ResultCard({ group, owned, onAdd, onDetail }: ResultCardProps) {
 
   return (
     <>
-      <CardPhotos group={group} current={current} onChange={setIndex} />
+      <CardPhotos
+        group={group}
+        current={current}
+        onChange={setIndex}
+        onOpen={() => onDetail(result)}
+      />
       <div css={styles.body}>
         <ResultCardBody result={result} owned={owned} />
         <div css={styles.actions}>
@@ -219,21 +243,40 @@ interface CardPhotosProps {
   group: Result[];
   current: number;
   onChange: (index: number) => void;
+  // 사진을 누르면 상세를 연다. 키보드로는 카드의 상세 버튼을 쓴다
+  onOpen: () => void;
 }
 
 // 카드 사진. 묶인 물품이 여럿이면 좌우 버튼·밀기로 넘기고, 아래에 몇 번째인지 점으로 보여 준다.
 // 끝에서 넘기면 반대쪽 처음으로 돈다
-function CardPhotos({ group, current, onChange }: CardPhotosProps) {
+function CardPhotos({ group, current, onChange, onOpen }: CardPhotosProps) {
   const touchStartXRef = useRef<number | undefined>(undefined);
+  // 손가락으로 밀어 넘긴 직후 따라오는 클릭은 상세를 열지 않는다
+  const swipedRef = useRef(false);
   const result = group[current];
   const count = group.length;
 
+  // 사진 전체를 덮는 버튼. 키보드 이동은 카드의 상세 버튼이 맡아 탭 순서에서는 뺀다
+  const photo = (
+    <button
+      type='button'
+      tabIndex={-1}
+      css={styles.photoButton}
+      aria-label={`${result.name} 상세 보기`}
+      onClick={() => {
+        if (swipedRef.current) {
+          swipedRef.current = false;
+          return;
+        }
+        onOpen();
+      }}
+    >
+      <ItemImage name={result.name} variant='cover' />
+    </button>
+  );
+
   if (count === 1) {
-    return (
-      <div css={styles.photo}>
-        <ItemImage name={result.name} variant='cover' />
-      </div>
-    );
+    return <div css={styles.photo}>{photo}</div>;
   }
 
   const move = (step: number) => onChange((current + step + count) % count);
@@ -246,6 +289,9 @@ function CardPhotos({ group, current, onChange }: CardPhotosProps) {
     touchStartXRef.current = undefined;
     if (start === undefined || end === undefined) return;
     if (Math.abs(end - start) < SWIPE_DISTANCE) return;
+    swipedRef.current = true;
+    // 밀기 뒤에 클릭이 오지 않는 브라우저도 있어 잠시 뒤 풀어 둔다
+    window.setTimeout(() => (swipedRef.current = false), 400);
     move(end < start ? 1 : -1);
   };
 
@@ -258,7 +304,7 @@ function CardPhotos({ group, current, onChange }: CardPhotosProps) {
       onTouchStart={handleTouchStart}
       onTouchEnd={handleTouchEnd}
     >
-      <ItemImage name={result.name} variant='cover' />
+      {photo}
       <button
         type='button'
         css={[styles.slideButton, styles.slidePrev]}

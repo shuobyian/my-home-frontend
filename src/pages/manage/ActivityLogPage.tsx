@@ -60,8 +60,7 @@ const buildColumns = (
   {
     key: "detail",
     title: "내용",
-    // 모든 칸에 너비가 있어야 표 최소 너비가 잡혀, 좁은 화면에서 칸이 찌그러지지 않고 가로 스크롤된다
-    width: 350,
+    width: 300,
     render: (log) => {
       const text = describeActivity(log);
       // 지워진 제보는 링크를 걸지 않는다
@@ -79,8 +78,9 @@ const buildColumns = (
   {
     key: "ip",
     title: "IP",
-    // 프록시를 거친 주소까지 쉼표로 이어진다(예: 클라이언트,Cloudflare,Render 내부). 펼치면 주소마다 한 줄
-    width: 150,
+    // 프록시를 거친 주소까지 쉼표로 이어진다(예: 클라이언트,Cloudflare,Render 내부). 펼치면 주소마다 한 줄.
+    // IP·기기 칸은 너비를 정하지 않아 남는 폭을 나눠 쓴다. 모든 칸에 너비가 있으면 표가 그 합만큼 넓어져
+    // 가로 스크롤이 생기므로, 두 칸은 접힌 채 한 줄 말줄임으로 남는 폭에 맞춘다
     render: (log) => (
       <CollapsibleText text={log.ip} open={openIds.has(log.id)} splitBy=',' />
     ),
@@ -88,7 +88,6 @@ const buildColumns = (
   {
     key: "userAgent",
     title: "기기",
-    width: 270,
     render: (log) => (
       <CollapsibleText text={log.userAgent} open={openIds.has(log.id)} />
     ),
