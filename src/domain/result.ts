@@ -70,3 +70,34 @@ export function formatCraftingPrice({
 export function requiresAffinity(result: Result) {
   return result.tool === ToolType.MIMI;
 }
+
+// 물품의 직속 재료 구성을 비교하는 열쇠. 재료 순서는 따지지 않고 이름·기초 여부·개수가 모두 같아야 같다
+function materialKey({ product }: Result) {
+  return product.materials
+    .map(({ name, basic, count }) =>
+      JSON.stringify([name.trim(), basic, count])
+    )
+    .sort()
+    .join("|");
+}
+
+// 직속 재료 구성이 같은 결과끼리 묶는다(카드 하나에 사진을 넘겨 보여 주려고).
+// 묶음 순서와 묶음 안 순서는 처음 나온 순서를 따른다. 재료가 없는 물품은 묶지 않는다
+export function groupBySameMaterials(results: readonly Result[]): Result[][] {
+  const groups: Result[][] = [];
+  const groupByKey = new Map<string, Result[]>();
+
+  results.forEach((result) => {
+    const key = result.product.materials.length > 0 ? materialKey(result) : "";
+    const group = key ? groupByKey.get(key) : undefined;
+    if (group) {
+      group.push(result);
+      return;
+    }
+    const created = [result];
+    groups.push(created);
+    if (key) groupByKey.set(key, created);
+  });
+
+  return groups;
+}
