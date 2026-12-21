@@ -3,6 +3,7 @@ import { productColumns } from "@/components/product/productColumns";
 import { ProductModal } from "@/components/product/ProductModal";
 import { ProductNameList } from "@/components/product/ProductNameList";
 import { CatalogNames } from "@/domain/catalog";
+import { canToggleCraftable, isCraftable } from "@/domain/product";
 import { formatNumber } from "@/lib/format";
 import { ReactNode, useState } from "react";
 import { NewBasicMaterial } from "@/types/basicMaterial";
@@ -43,6 +44,8 @@ interface ProductTableViewProps {
     newBasicMaterials: NewBasicMaterial[]
   ) => Promise<void>;
   onRemove: (products: Product[]) => Promise<void>;
+  // 있으면 이벤트 물품의 제작 열에 제작 가능·불가를 바꾸는 버튼을 둔다. 실패하면 reject한다
+  onToggleCraftable?: (product: Product) => Promise<void>;
   toolbarExtra?: ReactNode;
 }
 
@@ -59,12 +62,55 @@ export function ProductTableView({
   onAdd,
   onEdit,
   onRemove,
+  onToggleCraftable,
   toolbarExtra,
 }: ProductTableViewProps) {
   const dialogs = useDialogs();
+  // 바꾸는 중인 물품 id. 응답이 오기 전에 다시 누르지 않게 버튼을 막는다
+  const [toggling, setToggling] = useState<number>();
+  const toggleCraftable = async (product: Product) => {
+    if (!onToggleCraftable) return;
+    setToggling(product.id);
+    try {
+      await onToggleCraftable(product);
+    } catch {
+      // 오류 안내는 onToggleCraftable이 한다
+    } finally {
+      setToggling(undefined);
+    }
+  };
+  const baseColumns = onToggleCraftable
+    ? columns.map((column) =>
+        column.key === "craftable"
+          ? {
+              ...column,
+              ellipsis: false,
+              render: (product: Product) =>
+                canToggleCraftable(product) ? (
+                  <Button
+                    danger={!isCraftable(product)}
+                    aria-label={`${product.name} 제작 ${isCraftable(product) ? "불가로" : "가능으로"} 바꾸기`}
+                    aria-pressed={!isCraftable(product)}
+                    loading={toggling === product.id}
+                    disabled={toggling !== undefined}
+                    // 행을 누르면 수정 창이 열리므로 버튼 클릭은 행으로 올리지 않는다
+                    onClick={(event) => {
+                      event.stopPropagation();
+                      void toggleCraftable(product);
+                    }}
+                  >
+                    {isCraftable(product) ? "가능" : "불가"}
+                  </Button>
+                ) : (
+                  column.render(product, 0)
+                ),
+            }
+          : column
+      )
+    : columns;
   const tableColumns = renderStatus
     ? [
-        columns[0],
+        baseColumns[0],
         {
           title: "상태",
           key: "status",
@@ -72,9 +118,9 @@ export function ProductTableView({
           width: 160,
           ellipsis: true,
         },
-        ...columns.slice(1),
+        ...baseColumns.slice(1),
       ]
-    : columns;
+    : baseColumns;
 
   // 페이지를 넘겨도 선택을 유지한다(표가 처리). 검색어가 바뀌면 초기화한다.
   const [selection, setSelection] = useState<Product[]>([]);

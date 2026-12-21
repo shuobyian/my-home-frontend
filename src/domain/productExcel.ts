@@ -22,6 +22,8 @@ export interface ProductExcelRow {
   craftingCurrency?: CraftingCurrency;
   tool: Tool;
   category: Category;
+  // 1이면 제작 가능, 0이면 제작 불가. 비었으면 제작 가능
+  craftable?: number;
   name1?: string;
   base1?: number;
   count1?: number;
@@ -90,6 +92,15 @@ function readBasic(value: unknown): boolean | undefined {
   return undefined;
 }
 
+// craftable: 비었거나 1이면 제작 가능, 0이면 제작 불가. 그 밖의 값은 undefined.
+function readCraftable(value: unknown): boolean | undefined {
+  if (isBlank(value)) return true;
+  const text = String(value).trim();
+  if (text === "1") return true;
+  if (text === "0") return false;
+  return undefined;
+}
+
 // SheetJS가 행 객체에 붙여 주는 실제 행 번호(0부터, 열거되지 않는 속성).
 // 빈 행을 건너뛴 시트에서도 엑셀 행 번호와 맞추기 위해 쓰고, 없으면 순서로 추정한다.
 function rowNumberOf(row: unknown, index: number) {
@@ -152,6 +163,9 @@ export function parseExcelRows(rows: unknown[]): ExcelImportResult {
       : String(row.category).trim();
     if (!CATEGORIES.includes(category))
       rowErrors.push(`알 수 없는 카테고리(${category})`);
+    const craftable = readCraftable(row.craftable);
+    if (craftable === undefined)
+      rowErrors.push("craftable은 1(제작 가능) 또는 0(제작 불가)이어야 합니다");
 
     const materials: ProductMaterial[] = [];
     SLOTS.forEach((slot) => {
@@ -191,6 +205,7 @@ export function parseExcelRows(rows: unknown[]): ExcelImportResult {
       craftingCurrency: craftingCurrency as CraftingCurrency,
       tool: tool as Tool,
       category: category as Category,
+      craftable: craftable as boolean,
       materials,
     });
   });
@@ -202,16 +217,18 @@ export function parseExcelRows(rows: unknown[]): ExcelImportResult {
 }
 
 export function productsToExcelRows(items: Product[]): ProductExcelRow[] {
-  return items.map(({ materials, craftingCurrency, ...item }) => {
-    // 제작비 단위 열은 크래프팅 가격 바로 오른쪽에 둔다
-    const { id, name, level, craftingPrice, ...rest } = item;
+  return items.map(({ materials, craftingCurrency, craftable, ...item }) => {
+    // 제작비 단위 열은 크래프팅 가격 바로 오른쪽에, 제작 가능 열은 카테고리 오른쪽에 둔다
+    const { id, name, level, craftingPrice, tool, category } = item;
     const row: ProductExcelRow = {
       id,
       name,
       level,
       craftingPrice,
       craftingCurrency: craftingCurrency ?? CraftingCurrencyType.GOLD,
-      ...rest,
+      tool,
+      category,
+      craftable: (craftable ?? true) ? 1 : 0,
     };
     SLOTS.forEach((slot, index) => {
       const material = materials[index];
@@ -280,6 +297,7 @@ export function toDraftProducts(products: readonly Product[]): Product[] {
         craftingCurrency,
         tool,
         category,
+        craftable,
         materials,
       }) => ({
         id,
@@ -289,6 +307,7 @@ export function toDraftProducts(products: readonly Product[]): Product[] {
         craftingCurrency: craftingCurrency ?? CraftingCurrencyType.GOLD,
         tool,
         category,
+        craftable: craftable ?? true,
         materials: materials.map(({ name, basic, count }) => ({
           name,
           basic,
@@ -321,6 +340,7 @@ const contentOf = ({
   craftingCurrency,
   tool,
   category,
+  craftable,
   materials,
 }: Product) =>
   JSON.stringify([
@@ -329,6 +349,7 @@ const contentOf = ({
     craftingCurrency ?? CraftingCurrencyType.GOLD,
     tool,
     category,
+    craftable ?? true,
     materials.map(({ name, basic, count }) => [name.trim(), basic, count]),
   ]);
 

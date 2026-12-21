@@ -4,6 +4,7 @@ import { Page } from "@/types/page";
 import {
   Product,
   ProductBulkCreateRequest,
+  ProductCraftableRequest,
   ProductCreateRequest,
   ProductDeleteRequest,
   ProductSearchParams,
@@ -35,6 +36,14 @@ export async function createProducts(body: ProductBulkCreateRequest) {
 
 export async function updateProduct(body: ProductUpdateRequest) {
   const { data } = await client.put<Product>(ENDPOINTS.PRODUCT, body);
+  return data;
+}
+
+export async function updateProductCraftable(body: ProductCraftableRequest) {
+  const { data } = await client.patch<Product>(
+    ENDPOINTS.PRODUCT_CRAFTABLE,
+    body
+  );
   return data;
 }
 

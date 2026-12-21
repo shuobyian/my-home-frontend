@@ -1,4 +1,5 @@
 import { getToolLabel } from "@/domain/labels";
+import { isCraftable } from "@/domain/product";
 import { formatCraftingPrice } from "@/domain/result";
 import { Product } from "@/types/product";
 import { Stack, TableColumn } from "@/ui";
@@ -28,6 +29,12 @@ export const productColumns: TableColumn<Product>[] = [
     key: "tool",
     render: ({ tool }) => getToolLabel(tool),
     width: 120,
+  },
+  {
+    title: "제작",
+    key: "craftable",
+    render: (product) => (isCraftable(product) ? "가능" : "불가"),
+    width: 90,
   },
   {
     title: "재료",

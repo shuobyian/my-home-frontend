@@ -20,7 +20,16 @@ export interface Product {
   craftingCurrency?: CraftingCurrency;
   tool: Tool;
   category: Category;
+  // 지금 게임에서 만들 수 있는지. 관리자가 기간이 끝난 이벤트 물품을 '제작 불가'로 바꾼다.
+  // 없으면(이전 서버 응답·장바구니·엑셀 데이터) 제작 가능으로 본다
+  craftable?: boolean;
   materials: ProductMaterial[];
+}
+
+// PATCH /product/craftable 본문. 제작 가능 여부만 바꾼다
+export interface ProductCraftableRequest {
+  id: number;
+  craftable: boolean;
 }
 
 export interface ProductSearchParams {

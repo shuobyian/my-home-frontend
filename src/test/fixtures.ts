@@ -14,6 +14,7 @@ export function createProduct(overrides: Partial<Product> = {}): Product {
     craftingCurrency: CraftingCurrencyType.GOLD,
     tool: ToolType.WOOD,
     category: CategoryType.NORMAL,
+    craftable: true,
     materials: [{ name: "원목", basic: true, count: 1 }],
     ...overrides,
   };

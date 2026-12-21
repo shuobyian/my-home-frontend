@@ -41,6 +41,7 @@ describe("parseExcelRows - 변환", () => {
         craftingCurrency: CraftingCurrencyType.GOLD,
         tool: ToolType.WOOD,
         category: CategoryType.NORMAL,
+        craftable: true,
         materials: [{ name: "원목", basic: true, count: 5 }],
       },
     ]);
@@ -128,6 +129,7 @@ describe("productsToExcelRows", () => {
         craftingCurrency: "GOLD",
         tool: product.tool,
         category: product.category,
+        craftable: 1,
         name1: "원목",
         base1: 0,
         count1: 5,
@@ -257,8 +259,33 @@ describe("parseExcelRows - 검증", () => {
   });
 });
 
+describe("parseExcelRows - 제작 가능", () => {
+  it("craftable은 비었거나 1이면 제작 가능, 0이면 제작 불가다", () => {
+    const products = toProducts([
+      createRow({ id: 1, name: "빈 값" }),
+      createRow({ id: 2, name: "가능", craftable: 1 }),
+      createRow({ id: 3, name: "불가", craftable: 0 }),
+    ]);
+
+    expect(products.map(({ name, craftable }) => [name, craftable])).toEqual([
+      ["빈 값", true],
+      ["가능", true],
+      ["불가", false],
+    ]);
+  });
+
+  it("craftable에 0·1이 아닌 값이 있으면 오류로 모은다", () => {
+    const { products, errors } = parseExcelRows([
+      { ...createRow({ name: "이상한 값" }), craftable: "예" },
+    ]);
+
+    expect(products).toEqual([]);
+    expect(errors[0]).toContain("craftable은 1(제작 가능) 또는 0(제작 불가)");
+  });
+});
+
 describe("엑셀 왕복 변환", () => {
-  it("재료 1~5개와 category가 그대로 보존된다", () => {
+  it("재료 1~5개와 category·craftable이 그대로 보존된다", () => {
     const materials = [
       { name: "원목", basic: true, count: 5 },
       { name: "천", basic: false, count: 2 },
@@ -272,6 +299,7 @@ describe("엑셀 왕복 변환", () => {
         name: `물품${i + 1}`,
         level: i + 1,
         category: i % 2 === 0 ? CategoryType.NORMAL : CategoryType.EVENT,
+        craftable: i !== 3,
         materials: materials.slice(0, i + 1),
       })
     );

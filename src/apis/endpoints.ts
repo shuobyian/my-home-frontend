@@ -2,6 +2,7 @@
 export const ENDPOINTS = {
   PRODUCT: "/product",
   PRODUCT_ALL: "/product/all",
+  PRODUCT_CRAFTABLE: "/product/craftable",
   RESULT: "/result",
   CALCULATOR: "/result/calculator",
   BASIC_MATERIAL: "/basic-material",
