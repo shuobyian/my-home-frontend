@@ -69,12 +69,18 @@ export const styles = {
     }
   `,
 
+  // 내용 없이 회전 표시(Spin)만 있는 동안에는 화면 높이를 채운다. 화면이 잠깐 짧아져 스크롤바가 사라졌다 생기거나
+  // footer가 올라왔다 내려가지 않게 한다. 내용 위에 겹친 회전 표시(aria-busy 안)는 높이가 그대로라 뺀다
   main: css`
     display: flex;
     flex: 1;
     flex-direction: column;
     min-width: 0;
     outline: none;
+
+    &:has([role="status"]:not([aria-busy="true"] *)) {
+      min-height: 100vh;
+    }
   `,
 
   skipLink: css`

@@ -4,6 +4,7 @@ import { AppNav } from "@/app/AppNav";
 import { RouteErrorBoundary } from "@/app/RouteErrorBoundary";
 import { ScrollTopButton } from "@/app/ScrollTopButton";
 import { useAnchorAdOffset } from "@/app/useAnchorAdOffset";
+import { useScrollToTop } from "@/app/useScrollToTop";
 import { Ground } from "@/components/theme/Ground";
 import { Scenery } from "@/components/theme/Scenery";
 import { useSyncMeQuery } from "@/queries/auth";
@@ -26,6 +27,7 @@ export function AppLayout() {
   const { pathname } = useLocation();
   // 앵커 광고가 뜨면 떠 있는 메뉴·버튼을 그만큼 비켜 세운다
   useAnchorAdOffset();
+  useScrollToTop();
   // 본문 옆에 160px을 내줘도 표가 좁아지지 않는 넓은 화면에서만 왼쪽 세로 광고를 둔다
   const showSideAd = useMediaQuery(SIDE_AD_QUERY) && isAdEnabled(SIDE_SLOT);
 

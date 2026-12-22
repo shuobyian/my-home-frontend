@@ -5,7 +5,16 @@ import {
   renameByServerId,
 } from "@/domain/basicMaterial";
 import { BasicMaterial } from "@/types/basicMaterial";
-import { Button, Empty, Field, NumberInput, Stack, Text, useForm } from "@/ui";
+import {
+  Button,
+  Empty,
+  Field,
+  NumberInput,
+  Spin,
+  Stack,
+  Text,
+  useForm,
+} from "@/ui";
 import { MaterialGroups } from "@/components/common/MaterialGroups";
 import { MaterialName } from "@/components/common/MaterialName";
 
@@ -16,6 +25,8 @@ interface BasicMaterialPriceFormProps {
   // 서버 시세. '의뢰 시세 불러오기'·'실제 시세 불러오기'와, 초기값이 없을 때 처음 채우는 데 쓴다.
   // 캐시에 남은 오래된 값으로 채우지 않도록 마운트 후 새로 받은 값만 넘긴다(isFetchedAfterMount)
   serverBasicMaterials?: BasicMaterial[];
+  // 서버 시세를 받는 중. 보일 재료가 아직 없으면 '데이터 없음' 대신 회전 표시를 둔다
+  loading?: boolean;
   // 처음 채울 값(예: 브라우저에 저장해 둔 시세). 있으면 서버 시세보다 우선한다.
   // 서버 시세가 도착하면 이 값에 없는 이름의 재료만 표 끝에 덧붙인다(입력값은 그대로 둔다)
   initialBasicMaterials?: BasicMaterial[];
@@ -33,6 +44,7 @@ export function BasicMaterialPriceForm({
   initialBasicMaterials,
   onBasicMaterialsAdded,
   submitText,
+  loading,
   submitting,
   onSubmit,
 }: BasicMaterialPriceFormProps) {
@@ -159,7 +171,11 @@ export function BasicMaterialPriceForm({
         </Button>
       </Stack>
       {values.basicMaterials.length === 0 ? (
-        <Empty />
+        loading ? (
+          <Spin />
+        ) : (
+          <Empty />
+        )
       ) : (
         <MaterialGroups
           items={values.basicMaterials.map(withServerGroup)}
