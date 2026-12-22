@@ -40,10 +40,8 @@ export function AppLayout() {
         <Scenery />
         <AppNav />
         <div css={styles.body}>
-          {/* 화면을 옮길 때마다 새 광고를 받도록 경로를 key로 준다 */}
-          {showSideAd && (
-            <AdUnit key={pathname} slot={SIDE_SLOT} variant='side' />
-          )}
+          {/* 화면을 옮겨도 그대로 둔다. 새로 받으면 그때마다 본문이 광고 폭만큼 옆으로 밀린다 */}
+          {showSideAd && <AdUnit slot={SIDE_SLOT} variant='side' />}
           <div
             css={[
               styles.content,
@@ -60,6 +58,7 @@ export function AppLayout() {
                 </Suspense>
               </RouteErrorBoundary>
             </main>
+            {/* 화면을 옮길 때마다 새 광고를 받도록 경로를 key로 준다 */}
             <AdUnit key={pathname} slot={BANNER_SLOT} variant='banner' />
             <footer css={styles.footer}>
               <div css={[styles.sign, maple ? styles.signpost : styles.plaque]}>
