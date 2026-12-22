@@ -184,16 +184,25 @@ function ReportEditor({
     [experiences.data, basicMaterials.data, products.data]
   );
 
+  // 버그 제보에는 바꿀 값을 받지 않는다. 적어 둔 줄은 남겨 두어 종류를 되돌리면 다시 보인다.
+  // 전에 바꿀 값과 함께 저장한 버그 제보는 고칠 때 말없이 지워지지 않도록 그대로 보여 준다
+  const hasChanges = (kind: ReportKind) =>
+    kind !== ReportKindType.BUG ||
+    (initial.kind === ReportKindType.BUG && initial.changes.length > 0);
+
   const form = useForm<ReportFormValues>(initial, (values) => {
+    const changes = hasChanges(values.kind) ? values.changes : [];
     const errors: Record<string, string | undefined> = {
       title: values.title.trim() ? undefined : "제목을 입력해주세요.",
       content:
-        values.content.trim() || values.changes.length > 0
+        values.content.trim() || changes.length > 0
           ? undefined
-          : "내용이나 바꿀 값을 입력해주세요.",
+          : hasChanges(values.kind)
+            ? "내용이나 바꿀 값을 입력해주세요."
+            : "내용을 입력해주세요.",
     };
     if (candidates) {
-      values.changes.forEach((draft, index) => {
+      changes.forEach((draft, index) => {
         errors[`changes.${index}`] = toChangeInput(draft, candidates).error;
       });
     }
@@ -217,9 +226,11 @@ function ReportEditor({
         kind: values.kind,
         title: values.title.trim(),
         content: values.content.trim(),
-        changes: values.changes.flatMap(
-          (draft) => toChangeInput(draft, candidates).input ?? []
-        ),
+        changes: hasChanges(values.kind)
+          ? values.changes.flatMap(
+              (draft) => toChangeInput(draft, candidates).input ?? []
+            )
+          : [],
       },
       (report) => {
         toast.success("제보를 저장했습니다.");
@@ -232,14 +243,18 @@ function ReportEditor({
       }
     );
 
+  const showChanges = hasChanges(form.values.kind);
+
   return (
     <Stack vertical>
       <Stack vertical gap={0}>
         <Title level={4}>{title}</Title>
-        <Text>
-          잘못된 값은 아래 "바꿀 값"에 대상과 바른 값을 골라 적어주세요. 예:
-          레벨 경험치 · 90레벨 · 필요 경험치 · 10000000
-        </Text>
+        {showChanges && (
+          <Text>
+            잘못된 값은 아래 "바꿀 값"에 대상과 바른 값을 골라 적어주세요. 예:
+            레벨 경험치 · 90레벨 · 필요 경험치 · 10000000
+          </Text>
+        )}
       </Stack>
       <Form onSubmit={form.handleSubmit(submit)} style={{ maxWidth: 960 }}>
         <Field label='종류'>
@@ -258,6 +273,7 @@ function ReportEditor({
         </Field>
         <Field
           label='내용'
+          required={!showChanges}
           help='버그라면 어떤 화면에서 무엇을 했을 때 생기는지 적어주세요.'
           error={form.errors.content}
         >
@@ -268,16 +284,24 @@ function ReportEditor({
             maxLength={MAX_CONTENT}
           />
         </Field>
-        <Text strong>바꿀 값</Text>
-        <ChangeEditor
-          drafts={form.values.changes}
-          candidates={candidates}
-          errors={form.values.changes.map(
-            (_, index) => form.errors[`changes.${index}`]
-          )}
-          max={MAX_CHANGES}
-          onChange={(changes) => form.set("changes", changes)}
-        />
+        {showChanges && (
+          <Stack
+            vertical
+            gap='var(--ui-space-2)'
+            style={{ marginTop: "var(--ui-space-6)" }}
+          >
+            <Text strong>바꿀 값</Text>
+            <ChangeEditor
+              drafts={form.values.changes}
+              candidates={candidates}
+              errors={form.values.changes.map(
+                (_, index) => form.errors[`changes.${index}`]
+              )}
+              max={MAX_CHANGES}
+              onChange={(changes) => form.set("changes", changes)}
+            />
+          </Stack>
+        )}
         {error != null && <Alert title={getErrorMessage(error)} />}
         <Stack>
           <Button type='submit' variant='primary' loading={saving}>

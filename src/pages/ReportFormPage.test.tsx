@@ -141,6 +141,33 @@ describe("ReportFormPage", () => {
     expect(api.createReport).not.toHaveBeenCalled();
   });
 
+  it("버그 제보는 바꿀 값 없이 내용만 받는다", async () => {
+    saveAuthSession(createSession({}, member));
+    api.createReport.mockResolvedValue(report);
+    renderPage(ROUTES.REPORT_NEW);
+
+    fireEvent.change(await screen.findByRole("textbox", { name: "제목" }), {
+      target: { value: "화면이 멈춰요" },
+    });
+    fireEvent.click(screen.getByRole("radio", { name: "버그" }));
+    expect(screen.queryByText("바꿀 값")).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole("button", { name: "저장하기" }));
+    expect(await screen.findByText("내용을 입력해주세요.")).toBeVisible();
+
+    fireEvent.change(screen.getByRole("textbox", { name: "내용" }), {
+      target: { value: "저장을 누르면 멈춥니다" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "저장하기" }));
+    await screen.findByTestId("detail");
+    expect(api.createReport).toHaveBeenCalledWith({
+      kind: "BUG",
+      title: "화면이 멈춰요",
+      content: "저장을 누르면 멈춥니다",
+      changes: [],
+    });
+  });
+
   it("남이 쓴 제보는 고칠 수 없다", async () => {
     saveAuthSession(createSession({}, { ...member, id: 8 }));
     api.fetchReport.mockResolvedValue(report);
