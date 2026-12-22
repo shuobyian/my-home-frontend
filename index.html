@@ -51,6 +51,11 @@
         font-display: swap;
       }
 
+      /* 스크롤바 자리를 첫 화면부터 비워 둔다(global.styles.ts와 같은 값). JS가 뜬 뒤에 비우면 화면이 옆으로 밀린다 */
+      html {
+        scrollbar-gutter: stable;
+      }
+
       body {
         margin: 0;
         background: #e2eef1;
