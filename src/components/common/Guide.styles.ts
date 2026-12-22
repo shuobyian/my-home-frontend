@@ -127,17 +127,17 @@ export const styles = {
 
   // 물품 아이콘(동그랗게 자른 그림)에 노란 테를 두른다
   portrait: css`
-    width: var(--ui-space-8);
-    height: var(--ui-space-8);
+    width: var(--ui-space-6);
+    height: var(--ui-space-6);
     background: var(--ui-color-text);
-    border: 3px solid var(--ui-color-accent);
+    border: 2px solid var(--ui-color-accent);
     border-radius: 50%;
     animation: ${hop} 4.5s var(--ui-ease) infinite;
 
     @media (min-width: ${breakpoints.tablet}) {
-      width: var(--ui-space-9);
-      height: var(--ui-space-9);
-      border-width: 4px;
+      width: var(--ui-space-7);
+      height: var(--ui-space-7);
+      border-width: 3px;
     }
   `,
 
@@ -166,19 +166,19 @@ export const styles = {
 
     & > li {
       position: relative;
-      padding-left: var(--ui-space-6);
+      padding-left: calc(var(--ui-badge-size) + var(--ui-space-2));
       counter-increment: step;
     }
 
     & > li::before {
       position: absolute;
-      top: -1px;
+      top: 1px;
       left: 0;
-      width: var(--ui-space-5);
-      height: var(--ui-space-5);
+      width: var(--ui-badge-size);
+      height: var(--ui-badge-size);
       font-family: var(--ui-font-family-display);
-      font-size: var(--ui-font-size);
-      line-height: var(--ui-space-5);
+      font-size: var(--ui-font-size-sm);
+      line-height: var(--ui-badge-size);
       color: var(--ui-color-accent-text);
       text-align: center;
       content: counter(step);

@@ -60,17 +60,16 @@ export const styles = {
   // 사이트 얼굴인 캐릭터 그림. 흰 테를 두른 스티커처럼 보인다
   mark: css`
     flex: none;
-    width: 60px;
-    height: 60px;
-    border: 4px solid var(--ui-color-bg-container);
+    width: 48px;
+    height: 48px;
+    border: 3px solid var(--ui-color-bg-container);
     border-radius: var(--ui-radius-lg);
     box-shadow: var(--ui-shadow-md);
     transition: transform var(--ui-duration-pop) var(--ui-ease-pop);
 
     @media (min-width: ${breakpoints.tablet}) {
-      width: 80px;
-      height: 80px;
-      border-radius: var(--ui-radius-xl);
+      width: 64px;
+      height: 64px;
     }
   `,
   game: css`

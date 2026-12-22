@@ -68,8 +68,8 @@ export function Guide({
           <img
             src={getItemIconUrl(NPCS[npc])}
             alt=''
-            width={64}
-            height={64}
+            width={40}
+            height={40}
             css={styles.portrait}
           />
         </span>
