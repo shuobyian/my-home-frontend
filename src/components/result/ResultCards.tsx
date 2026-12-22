@@ -9,20 +9,17 @@ import { canToggleCraftable, isCraftable } from "@/domain/product";
 import {
   formatCraftingPrice,
   getTotalCost,
-  groupBySameMaterials,
   isGemCrafting,
   requiresAffinity,
 } from "@/domain/result";
 import { formatGold } from "@/lib/format";
-import { TouchEvent, useCallback, useMemo, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Result } from "@/types/result";
 import {
   BottomSheet,
   breakpoints,
   Button,
   CartIcon,
-  ChevronLeftIcon,
-  ChevronRightIcon,
   CoinIcon,
   Empty,
   Modal,
@@ -54,7 +51,6 @@ interface ResultCardsProps {
 }
 
 // 결과를 카드로 보여 준다(rows가 있으면 쪽을 나눈다). 상세(기초 재료 표)는 상세 버튼으로 여는 창에서 본다.
-// 직속 재료 구성이 같은 물품은 카드 하나로 묶고, 사진을 넘기면 카드 내용도 그 물품으로 바뀐다.
 // 검색 조건이 바뀌면 첫 쪽부터 보이도록 부모가 key를 바꿔 다시 그린다
 export function ResultCards({
   loading,
@@ -71,15 +67,13 @@ export function ResultCards({
   const sectionRef = useRef<HTMLElement>(null);
   const [columns, gridRef] = useGridColumns();
 
-  // 카드 하나에 들어갈 물품 묶음. 개수·쪽 나누기도 카드(묶음) 기준이다
-  const groups = useMemo(() => groupBySameMaterials(contents), [contents]);
-  const pageSize = rows ? rows * columns : groups.length;
-  const pageCount = Math.max(1, Math.ceil(groups.length / pageSize));
+  const pageSize = rows ? rows * columns : contents.length;
+  const pageCount = Math.max(1, Math.ceil(contents.length / pageSize));
   // 화면이 넓어져 쪽 수가 줄면 마지막 쪽을 보인다
   const current = Math.min(page, pageCount);
   const visible = rows
-    ? groups.slice((current - 1) * pageSize, current * pageSize)
-    : groups;
+    ? contents.slice((current - 1) * pageSize, current * pageSize)
+    : contents;
 
   const changePage = (next: number) => {
     setPage(next);
@@ -122,7 +116,7 @@ export function ResultCards({
       <div css={styles.heading}>
         <Title level={2}>제작 물품</Title>
         <span css={styles.count}>
-          {loading ? "조회 중" : `${groups.length}개`}
+          {loading ? "조회 중" : `${contents.length}개`}
         </span>
       </div>
       <Spin spinning={loading}>
@@ -133,15 +127,15 @@ export function ResultCards({
           </div>
         ) : (
           <ul aria-label='결과 목록' css={styles.grid} ref={gridRef}>
-            {visible.map((group, index) => (
+            {visible.map((result, index) => (
               <li
-                key={group[0].id}
+                key={result.id}
                 css={styles.card}
                 // 앞 카드부터 차례로 튀어나온다
                 style={{ animationDelay: `${Math.min(index, 12) * 35}ms` }}
               >
                 <ResultCard
-                  group={group}
+                  result={result}
                   owned={owned}
                   onAdd={onAdd}
                   onDetail={setDetail}
@@ -185,28 +179,28 @@ export function ResultCards({
 }
 
 interface ResultCardProps {
-  // 직속 재료 구성이 같은 물품들. 하나뿐이면 넘김 버튼을 두지 않는다
-  group: Result[];
+  result: Result;
   owned?: OwnedCounts;
   onAdd?: (result: Result) => void;
   onDetail: (result: Result) => void;
 }
 
-// 카드 한 장. 사진을 넘기면 이름·금액·상세·담기가 모두 보이는 물품 기준으로 바뀐다
-function ResultCard({ group, owned, onAdd, onDetail }: ResultCardProps) {
-  const [index, setIndex] = useState(0);
-  // 검색으로 묶음이 줄어도 범위를 넘지 않게 한다
-  const current = Math.min(index, group.length - 1);
-  const result = group[current];
-
+// 카드 한 장
+function ResultCard({ result, owned, onAdd, onDetail }: ResultCardProps) {
   return (
     <>
-      <CardPhotos
-        group={group}
-        current={current}
-        onChange={setIndex}
-        onOpen={() => onDetail(result)}
-      />
+      <div css={styles.photo}>
+        {/* 사진 전체를 덮는 버튼. 키보드 이동은 카드의 상세 버튼이 맡아 탭 순서에서는 뺀다 */}
+        <button
+          type='button'
+          tabIndex={-1}
+          css={styles.photoButton}
+          aria-label={`${result.name} 상세 보기`}
+          onClick={() => onDetail(result)}
+        >
+          <ItemImage name={result.name} variant='cover' />
+        </button>
+      </div>
       <div css={styles.body}>
         <ResultCardBody result={result} owned={owned} />
         <div css={styles.actions}>
@@ -233,107 +227,6 @@ function ResultCard({ group, owned, onAdd, onDetail }: ResultCardProps) {
         </div>
       </div>
     </>
-  );
-}
-
-// 손가락으로 이만큼(px) 넘게 밀어야 사진을 넘긴다
-const SWIPE_DISTANCE = 40;
-
-interface CardPhotosProps {
-  group: Result[];
-  current: number;
-  onChange: (index: number) => void;
-  // 사진을 누르면 상세를 연다. 키보드로는 카드의 상세 버튼을 쓴다
-  onOpen: () => void;
-}
-
-// 카드 사진. 묶인 물품이 여럿이면 좌우 버튼·밀기로 넘기고, 아래에 몇 번째인지 점으로 보여 준다.
-// 끝에서 넘기면 반대쪽 처음으로 돈다
-function CardPhotos({ group, current, onChange, onOpen }: CardPhotosProps) {
-  const touchStartXRef = useRef<number | undefined>(undefined);
-  // 손가락으로 밀어 넘긴 직후 따라오는 클릭은 상세를 열지 않는다
-  const swipedRef = useRef(false);
-  const result = group[current];
-  const count = group.length;
-
-  // 사진 전체를 덮는 버튼. 키보드 이동은 카드의 상세 버튼이 맡아 탭 순서에서는 뺀다
-  const photo = (
-    <button
-      type='button'
-      tabIndex={-1}
-      css={styles.photoButton}
-      aria-label={`${result.name} 상세 보기`}
-      onClick={() => {
-        if (swipedRef.current) {
-          swipedRef.current = false;
-          return;
-        }
-        onOpen();
-      }}
-    >
-      <ItemImage name={result.name} variant='cover' />
-    </button>
-  );
-
-  if (count === 1) {
-    return <div css={styles.photo}>{photo}</div>;
-  }
-
-  const move = (step: number) => onChange((current + step + count) % count);
-  const handleTouchStart = (event: TouchEvent) => {
-    touchStartXRef.current = event.touches[0]?.clientX;
-  };
-  const handleTouchEnd = (event: TouchEvent) => {
-    const start = touchStartXRef.current;
-    const end = event.changedTouches[0]?.clientX;
-    touchStartXRef.current = undefined;
-    if (start === undefined || end === undefined) return;
-    if (Math.abs(end - start) < SWIPE_DISTANCE) return;
-    swipedRef.current = true;
-    // 밀기 뒤에 클릭이 오지 않는 브라우저도 있어 잠시 뒤 풀어 둔다
-    window.setTimeout(() => (swipedRef.current = false), 400);
-    move(end < start ? 1 : -1);
-  };
-
-  return (
-    <div
-      css={styles.photo}
-      role='group'
-      aria-roledescription='슬라이드'
-      aria-label={`같은 재료 물품 ${count}개 중 ${current + 1}번째`}
-      onTouchStart={handleTouchStart}
-      onTouchEnd={handleTouchEnd}
-    >
-      {photo}
-      <button
-        type='button'
-        css={[styles.slideButton, styles.slidePrev]}
-        aria-label='이전 사진'
-        onClick={() => move(-1)}
-      >
-        <ChevronLeftIcon />
-      </button>
-      <button
-        type='button'
-        css={[styles.slideButton, styles.slideNext]}
-        aria-label='다음 사진'
-        onClick={() => move(1)}
-      >
-        <ChevronRightIcon />
-      </button>
-      <div css={styles.dots}>
-        {group.map((item, index) => (
-          <button
-            key={item.id}
-            type='button'
-            css={styles.dot}
-            aria-label={`${item.name} 사진 보기`}
-            aria-current={index === current ? "true" : undefined}
-            onClick={() => onChange(index)}
-          />
-        ))}
-      </div>
-    </div>
   );
 }
 

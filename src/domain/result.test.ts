@@ -1,7 +1,6 @@
 import {
   formatCraftingPrice,
   getTotalCost,
-  groupBySameMaterials,
   isResult,
   MUNG_UNIT,
   mungRemainder,
@@ -10,7 +9,7 @@ import {
   toMung,
 } from "@/domain/result";
 import { CraftingCurrencyType, ToolType } from "@/types/enums";
-import { createProduct, createResult } from "@/test/fixtures";
+import { createResult } from "@/test/fixtures";
 
 describe("isResult", () => {
   it("합산에 필요한 필드를 갖춘 결과면 true", () => {
@@ -108,55 +107,5 @@ describe("requiresAffinity", () => {
         createResult({ name: "미미 인형", tool: ToolType.SEWING_MACHINE })
       )
     ).toBe(false);
-  });
-});
-
-describe("groupBySameMaterials", () => {
-  const withMaterials = (
-    id: number,
-    materials: { name: string; basic: boolean; count: number }[],
-    name = `토피어리 ${id}`
-  ) =>
-    createResult({
-      id,
-      name,
-      product: createProduct({ id, name, materials }),
-    });
-
-  it("직속 재료 구성이 같으면 순서와 상관없이 처음 나온 자리에 묶는다", () => {
-    const a = withMaterials(1, [
-      { name: "양가죽", basic: true, count: 3 },
-      { name: "묘목", basic: true, count: 3 },
-    ]);
-    const b = withMaterials(2, [{ name: "버터", basic: false, count: 7 }]);
-    const c = withMaterials(3, [
-      { name: "묘목", basic: true, count: 3 },
-      { name: "양가죽", basic: true, count: 3 },
-    ]);
-
-    expect(groupBySameMaterials([a, b, c])).toEqual([[a, c], [b]]);
-  });
-
-  it("개수나 기초 여부가 하나라도 다르면 따로 둔다", () => {
-    const a = withMaterials(1, [{ name: "꿀", basic: true, count: 7 }]);
-    const b = withMaterials(2, [{ name: "꿀", basic: true, count: 5 }]);
-    const c = withMaterials(3, [{ name: "꿀", basic: false, count: 7 }]);
-
-    expect(groupBySameMaterials([a, b, c])).toEqual([[a], [b], [c]]);
-  });
-
-  it("재료가 없는 물품끼리는 묶지 않는다", () => {
-    const a = withMaterials(1, []);
-    const b = withMaterials(2, []);
-
-    expect(groupBySameMaterials([a, b])).toEqual([[a], [b]]);
-  });
-
-  it("이름에 '토피어리'가 없으면 재료가 같아도 묶지 않는다", () => {
-    const wheat = [{ name: "밀", basic: true, count: 1 }];
-    const straw = withMaterials(1, wheat, "밀짚끈");
-    const bread = withMaterials(2, wheat, "빵");
-
-    expect(groupBySameMaterials([straw, bread])).toEqual([[straw], [bread]]);
   });
 });
