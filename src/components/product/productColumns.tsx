@@ -16,7 +16,7 @@ export const productColumns: TableColumn<Product>[] = [
     title: "레벨",
     key: "level",
     render: ({ level }) => level,
-    width: 80,
+    width: 72,
   },
   {
     title: "크래프팅 가격",
@@ -31,6 +31,7 @@ export const productColumns: TableColumn<Product>[] = [
     width: 120,
   },
   {
+    // 폭을 정하지 않아 남는 자리를 모두 쓴다. 폭을 정하면 화면이 좁을 때 표에 가로 스크롤이 생긴다
     title: "재료",
     key: "materials",
     render: ({ materials }) => (
@@ -44,13 +45,12 @@ export const productColumns: TableColumn<Product>[] = [
           ))}
       </Stack>
     ),
-    width: 400,
   },
   // 이벤트 물품은 이 칸에 전환 버튼이 들어가, 누르기 쉽도록 맨 오른쪽에 둔다
   {
     title: "제작",
     key: "craftable",
     render: (product) => (isCraftable(product) ? "가능" : "불가"),
-    width: 90,
+    width: 100,
   },
 ];

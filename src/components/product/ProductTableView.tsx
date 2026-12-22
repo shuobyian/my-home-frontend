@@ -8,13 +8,27 @@ import { formatNumber } from "@/lib/format";
 import { ReactNode, useState } from "react";
 import { NewBasicMaterial } from "@/types/basicMaterial";
 import { Product, ProductCreateRequest } from "@/types/product";
-import { Button, Stack, Table, TableColumn, Text, useDialogs } from "@/ui";
+import {
+  breakpoints,
+  Button,
+  Stack,
+  Table,
+  TableColumn,
+  Text,
+  useDialogs,
+  useMediaQuery,
+} from "@/ui";
 
 // 한 줄로 자르고 전체 글자는 title 속성으로 보여 준다
 const columns: TableColumn<Product>[] = productColumns.map((column) => ({
   ...column,
   ellipsis: true,
 }));
+
+// 표에 가로 스크롤이 생기지 않도록 좁은 화면에서 빼는 열. 뺀 값은 행을 누르면 열리는 창에서 본다
+const TABLET_HIDDEN = ["level", "craftingPrice", "tool"];
+const MOBILE_HIDDEN = [...TABLET_HIDDEN, "materials"];
+const below = (width: string) => `(max-width: ${parseInt(width) - 1}px)`;
 
 interface ProductTableViewProps {
   products: Product[];
@@ -66,6 +80,8 @@ export function ProductTableView({
   toolbarExtra,
 }: ProductTableViewProps) {
   const dialogs = useDialogs();
+  const tablet = useMediaQuery(below(breakpoints.desktop));
+  const mobile = useMediaQuery(below(breakpoints.tablet));
   // 바꾸는 중인 물품 id. 응답이 오기 전에 다시 누르지 않게 버튼을 막는다
   const [toggling, setToggling] = useState<number>();
   const toggleCraftable = async (product: Product) => {
@@ -108,19 +124,26 @@ export function ProductTableView({
           : column
       )
     : columns;
-  const tableColumns = renderStatus
+  const allColumns = renderStatus
     ? [
         baseColumns[0],
         {
           title: "상태",
           key: "status",
           render: renderStatus,
-          width: 160,
+          width: mobile ? 88 : 120,
           ellipsis: true,
         },
         ...baseColumns.slice(1),
       ]
     : baseColumns;
+  const hidden = mobile ? MOBILE_HIDDEN : tablet ? TABLET_HIDDEN : [];
+  const tableColumns = allColumns
+    .filter(({ key }) => !hidden.includes(key))
+    // 재료 열까지 빼면 물품명이 남는 자리를 쓴다
+    .map((column) =>
+      mobile && column.key === "name" ? { ...column, width: undefined } : column
+    );
 
   // 페이지를 넘겨도 선택을 유지한다(표가 처리). 검색어가 바뀌면 초기화한다.
   const [selection, setSelection] = useState<Product[]>([]);
@@ -170,6 +193,7 @@ export function ProductTableView({
           <Text strong>총 물품 {formatNumber(total)}개</Text>
         </Stack>
         <Table
+          size={mobile ? "small" : "medium"}
           rowKey={({ id }) => id}
           loading={loading}
           columns={tableColumns}
