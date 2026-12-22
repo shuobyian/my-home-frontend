@@ -33,12 +33,14 @@ import {
 // v5는 두 번째 인자로 뮤테이션 컨텍스트를 넘기므로 API 함수에는 입력값만 전달한다.
 export const useLoginMutation = () =>
   useMutation({
+    meta: { event: "login" },
     mutationFn: (body: Credentials) => login(body),
     onSuccess: (session) => saveAuthSession(session),
   });
 
 export const useSignupMutation = () =>
   useMutation({
+    meta: { event: "sign_up" },
     mutationFn: (body: SignupInput) => signup(body),
     onSuccess: (session) => saveAuthSession(session),
   });
@@ -62,6 +64,7 @@ export const useSyncMeQuery = (userId: number | undefined) =>
 // 저장한 세션의 회원 정보도 바꿔 메뉴의 닉네임이 바로 바뀐다
 export const useUpdateProfileMutation = () =>
   useMutation({
+    meta: { event: "update_profile" },
     mutationFn: (body: ProfileInput) => updateProfile(body),
     onSuccess: (user) => saveSessionUser(user),
   });
@@ -114,6 +117,7 @@ export const useMemberPhotoQuery = (id: number | undefined) =>
 export const useReviewMemberMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
+    meta: { event: "review_member" },
     mutationFn: ({ id, ...body }: MemberReviewInput & { id: number }) =>
       reviewMember(id, body),
     onSuccess: (member) => {

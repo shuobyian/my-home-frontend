@@ -38,6 +38,7 @@ export const useSiteTheme = () => {
 export const useUpdateSiteSettingMutation = () => {
   const queryClient = useQueryClient();
   return useMutation({
+    meta: { event: "update_site_theme" },
     mutationFn: (body: SiteSetting) => updateSiteSetting(body),
     // 응답이 저장된 설정이라 다시 받지 않고 바로 바꾼다
     onSuccess: (setting) => {

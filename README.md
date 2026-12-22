@@ -99,6 +99,10 @@ Vercel 무료(Hobby) 플랜에 올립니다. 설정은 `vercel.json`에 있습�
 이후 `main`에 푸시하면 운영에 배포되고, PR마다 미리보기 주소가 만들어집니다.
 환경변수를 바꾼 뒤에는 다시 배포해야 반영됩니다(Vite는 빌드할 때 값을 넣음).
 
+## 방문 기록 (Google Analytics)
+
+회원별 페이지 조회와 작업을 GA4로 모읍니다. 보는 방법과 이벤트 목록은 [`claudedocs/google-analytics.md`](claudedocs/google-analytics.md)에 있습니다.
+
 ## 폴더 구조
 
 `src/` 아래는 레이어로 나뉘고, import는 `@/` 별칭(`@/apis/client` 등)으로 씁니다.

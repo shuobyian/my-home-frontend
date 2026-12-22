@@ -23,12 +23,14 @@ export const useBasicMaterialsQuery = ({
 // 시세가 바뀌면 서버가 결과를 다시 계산하고 레시피의 재료 이름도 바꾸므로 카탈로그 전체를 다시 받는다
 export const useUpdateBasicMaterialsMutation = () =>
   useMutation({
+    meta: { event: "update_basic_materials" },
     mutationFn: updateBasicMaterials,
     onSuccess: useInvalidateCatalog(),
   });
 
 export const useDeleteBasicMaterialsMutation = () =>
   useMutation({
+    meta: { event: "delete_basic_materials" },
     mutationFn: deleteBasicMaterials,
     onSuccess: useInvalidateCatalog(),
   });

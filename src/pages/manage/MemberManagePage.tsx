@@ -43,6 +43,8 @@ export function MemberManagePage() {
   const [reviewing, setReviewing] = useState<Member>();
 
   const columns: TableColumn<Member>[] = [
+    // GA의 User-ID와 맞춰 볼 수 있게 보여 준다(lib/analytics)
+    { key: "id", title: "번호", width: 72, render: (m) => m.id },
     { key: "username", title: "아이디", width: 140, render: (m) => m.username },
     {
       key: "nickname",

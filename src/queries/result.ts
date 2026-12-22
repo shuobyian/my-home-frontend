@@ -38,6 +38,7 @@ export const useResultsQuery = (params: ResultSearchParams) =>
 // 결과 전체 동기화(빠진 결과 생성 + 낡은 결과 갱신). 결과를 쓰는 화면을 모두 다시 받는다
 export const useSyncResultsMutation = () =>
   useMutation({
+    meta: { event: "sync_results" },
     mutationFn: syncResults,
     onSuccess: useInvalidateCatalog(),
   });

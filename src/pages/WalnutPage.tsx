@@ -6,6 +6,7 @@ import { WalnutForm } from "@/components/walnut/WalnutForm";
 import { WalnutGuide } from "@/components/walnut/WalnutGuide";
 import { WalnutResult } from "@/components/walnut/WalnutResult";
 import { parseWalnutParams, toWalnutSearchParams } from "@/domain/experience";
+import { trackEvent } from "@/lib/analytics";
 import { useWalnutQuery } from "@/queries/experience";
 import { useMemo } from "react";
 import { useNavigate, useSearchParams } from "react-router";
@@ -28,6 +29,7 @@ export function WalnutPage() {
     useWalnutQuery(params);
 
   const submit = (values: WalnutParams) => {
+    trackEvent("calculate_walnut");
     const next = toWalnutSearchParams(values);
     // 같은 조건으로 다시 누르면 다시 계산한다(실패 후 재시도 포함). 히스토리는 쌓지 않는다.
     if (next.toString() === queryString) {

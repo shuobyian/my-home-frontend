@@ -46,10 +46,12 @@ export const useReportQuery = (userId: number | undefined, id: number) =>
 // 저장한 제보로 상세 캐시를 바꾸고 목록은 다시 받는다. 쓰기는 로그에도 남으므로 로그도 다시 받는다
 function useSaveReport<T>(
   userId: number,
+  event: string,
   mutationFn: (input: T) => Promise<Report>
 ) {
   const queryClient = useQueryClient();
   return useMutation({
+    meta: { event },
     mutationFn,
     onSuccess: (report) => {
       queryClient.setQueryData(reportKeys.detail(userId, report.id), report);
@@ -60,17 +62,24 @@ function useSaveReport<T>(
 }
 
 export const useCreateReportMutation = (userId: number) =>
-  useSaveReport(userId, (body: ReportInput) => createReport(body));
+  useSaveReport(userId, "create_report", (body: ReportInput) =>
+    createReport(body)
+  );
 
 export const useUpdateReportMutation = (userId: number, id: number) =>
-  useSaveReport(userId, (body: ReportInput) => updateReport(id, body));
+  useSaveReport(userId, "update_report", (body: ReportInput) =>
+    updateReport(id, body)
+  );
 
 export const useAnswerReportMutation = (userId: number, id: number) =>
-  useSaveReport(userId, (body: ReportAnswerInput) => answerReport(id, body));
+  useSaveReport(userId, "answer_report", (body: ReportAnswerInput) =>
+    answerReport(id, body)
+  );
 
 export const useDeleteReportMutation = (userId: number, id: number) => {
   const queryClient = useQueryClient();
   return useMutation({
+    meta: { event: "delete_report" },
     mutationFn: () => deleteReport(id),
     onSuccess: () => {
       queryClient.removeQueries({ queryKey: reportKeys.detail(userId, id) });

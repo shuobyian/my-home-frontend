@@ -1,6 +1,20 @@
-import { QueryClient } from "@tanstack/react-query";
+import { trackEvent } from "@/lib/analytics";
+import { MutationCache, QueryClient } from "@tanstack/react-query";
+
+declare module "@tanstack/react-query" {
+  interface Register {
+    // event: 성공했을 때 GA로 보낼 이벤트 이름
+    mutationMeta: { event?: string };
+  }
+}
 
 export const queryClient = new QueryClient({
+  mutationCache: new MutationCache({
+    // onSuccess는 훅의 onSuccess보다 먼저 불려 로그인 이벤트에 회원 번호가 빠진다. 그 뒤에 불리는 onSettled를 쓴다
+    onSettled: (_data, error, _variables, _context, { meta }) => {
+      if (!error && meta?.event) trackEvent(meta.event);
+    },
+  }),
   defaultOptions: {
     queries: {
       retry: 0,

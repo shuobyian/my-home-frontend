@@ -20,6 +20,7 @@ export const useInventoryQuery = (
 export const useUpdateInventoryMutation = (userId: number | undefined) => {
   const queryClient = useQueryClient();
   return useMutation({
+    meta: { event: "update_inventory" },
     mutationFn: (body: InventoryUpdateItem[]) => updateInventory(body),
     onSuccess: (inventory) =>
       queryClient.setQueryData(inventoryKeys.mine(userId), inventory),
