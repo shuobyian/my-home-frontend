@@ -3,6 +3,7 @@ import { CartButton } from "@/components/cart/CartButton";
 import { Guide } from "@/components/common/Guide";
 import { BasicMaterialPriceForm } from "@/components/basicMaterial/BasicMaterialPriceForm";
 import { parseBasicMaterialList } from "@/domain/basicMaterial";
+import { trackEvent } from "@/lib/analytics";
 import { readJSON, removeItem, STORAGE_KEY, writeJSON } from "@/lib/storage";
 import { useBasicMaterialsQuery } from "@/queries/basicMaterial";
 import { useState } from "react";
@@ -30,6 +31,7 @@ export function FreePage() {
     if (writeJSON(STORAGE_KEY.BASIC_MATERIAL, basicMaterials)) {
       removeItem(STORAGE_KEY.LEGACY_BASIC_MATERIAL);
     }
+    trackEvent("calculate_free");
     navigate(ROUTES.FREE_RESULT, { state: { basicMaterials } });
   };
 

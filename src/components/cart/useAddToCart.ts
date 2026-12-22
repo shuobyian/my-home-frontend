@@ -1,4 +1,5 @@
 import { CartSource } from "@/domain/cart";
+import { trackEvent } from "@/lib/analytics";
 import { useCart } from "@/state/cart";
 import { Result } from "@/types/result";
 import { useToast } from "@/ui";
@@ -10,6 +11,9 @@ export function useAddToCart(source: CartSource) {
 
   return (item: Result) => {
     add(item, source);
+    trackEvent("add_to_cart", {
+      items: [{ item_name: item.name, item_category: source }],
+    });
     toast.success(`${item.name}을(를) 장바구니에 담았습니다.`, {
       key: "cart-add",
       duration: 1.5,
