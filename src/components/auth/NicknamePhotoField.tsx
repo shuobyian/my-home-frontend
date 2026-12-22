@@ -1,4 +1,5 @@
 import { styles } from "@/components/auth/NicknamePhotoField.styles";
+import { ZoomablePhoto } from "@/components/common/ZoomablePhoto";
 import { toPhotoDataUrl } from "@/lib/photo";
 import { Field, useFieldControl } from "@/ui";
 import { ReactNode, useEffect, useRef, useState } from "react";
@@ -46,7 +47,12 @@ export function NicknamePhotoField({
     >
       <PhotoInput cleared={!value} onChoose={choose} />
       {value && (
-        <img src={value} alt='고른 인증 사진 미리보기' css={styles.preview} />
+        <ZoomablePhoto
+          src={value}
+          alt='고른 인증 사진 미리보기'
+          title='닉네임 인증 사진'
+          photoCss={styles.preview}
+        />
       )}
     </Field>
   );

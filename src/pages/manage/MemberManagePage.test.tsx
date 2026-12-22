@@ -133,6 +133,23 @@ describe("MemberManagePage", () => {
     expect(api.fetchMembers).toHaveBeenCalledTimes(2);
   });
 
+  it("사진을 누르면 크게 보여 주고, 닫으면 심사 창으로 돌아온다", async () => {
+    renderPage();
+
+    const dialog = await openReview();
+    fireEvent.click(
+      await within(dialog).findByRole("button", {
+        name: "늘흰 회원의 닉네임 인증 사진",
+      })
+    );
+    const zoomed = screen.getByRole("dialog", { name: "인증 사진 · 늘흰" });
+    expect(within(zoomed).getByRole("img")).toHaveAttribute("src", PHOTO);
+
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(zoomed).not.toBeInTheDocument();
+    expect(dialog).toBeInTheDocument();
+  });
+
   it("반려는 사유를 꼭 받아 함께 보낸다", async () => {
     api.reviewMember.mockResolvedValue({
       ...waiting,
