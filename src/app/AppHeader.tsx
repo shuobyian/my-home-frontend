@@ -18,8 +18,8 @@ export function AppHeader() {
         <img
           src={`${import.meta.env.BASE_URL}myhome.png`}
           alt=''
-          width={80}
-          height={80}
+          width={64}
+          height={64}
           css={styles.mark}
         />
         <div>

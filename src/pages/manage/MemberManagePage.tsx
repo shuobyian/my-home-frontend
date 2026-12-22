@@ -1,3 +1,5 @@
+import { css } from "@emotion/react";
+import { ZoomablePhoto } from "@/components/common/ZoomablePhoto";
 import { getErrorMessage } from "@/apis/errors";
 import { VERIFICATION_LABEL, VERIFICATION_OPTIONS } from "@/domain/labels";
 import { formatDateTime } from "@/lib/format";
@@ -144,6 +146,12 @@ const TONE: Record<Verification, "success" | "warning" | "danger" | undefined> =
 const withoutFieldNames = (message: string) =>
   message.replace(/(^|, )(verification|nickname|rejectReason): /g, "$1");
 
+const photoCss = css`
+  display: block;
+  max-width: 100%;
+  max-height: 480px;
+`;
+
 interface ReviewModalProps {
   member: Member;
   onClose: () => void;
@@ -217,16 +225,14 @@ function ReviewModal({ member, onClose }: ReviewModalProps) {
         {photo.isPending && <Spin />}
         {photo.error != null && <Alert title={getErrorMessage(photo.error)} />}
         {photo.data && (
-          <img
-            src={photo.data}
-            alt={`${member.nickname} 회원의 닉네임 인증 사진`}
-            style={{
-              display: "block",
-              maxWidth: "100%",
-              maxHeight: 480,
-              margin: "0 auto",
-            }}
-          />
+          <div style={{ margin: "0 auto" }}>
+            <ZoomablePhoto
+              src={photo.data}
+              alt={`${member.nickname} 회원의 닉네임 인증 사진`}
+              title={`인증 사진 · ${member.nickname}`}
+              photoCss={photoCss}
+            />
+          </div>
         )}
         <Field
           label='반려 사유'

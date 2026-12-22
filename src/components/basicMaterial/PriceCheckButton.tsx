@@ -18,10 +18,12 @@ const scrollBox = css`
     overflow: auto;
   }
 
-  & thead th {
+  /* 칸마다 고정하면 소수점 너비 때문에 칸 사이로 흰 바탕이 비쳐서, 제목 줄을 통째로 고정하고 배경을 깐다 */
+  & thead {
     position: sticky;
     top: 0;
     z-index: 1;
+    background: var(--ui-color-bg-hover);
   }
 
   /* 모바일에서는 시세만 보이도록 맨 뒤의 분류 열을 감추고, 남은 세 열이 가로 스크롤 없이 들어가도록 칸 여백을 줄인다 */

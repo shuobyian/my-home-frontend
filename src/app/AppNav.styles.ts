@@ -185,12 +185,12 @@ export const styles = {
   tile: css`
     align-items: center;
     justify-content: center;
-    width: var(--ui-space-6);
-    height: var(--ui-space-6);
-    font-size: var(--ui-font-size-lg);
+    width: 28px;
+    height: 28px;
+    font-size: var(--ui-icon-size-sm);
     color: var(--ui-color-text-inverse);
-    border-radius: 11px;
-    box-shadow: inset 0 -3px 0 rgba(40, 20, 30, 0.22);
+    border-radius: 9px;
+    box-shadow: inset 0 -2px 0 rgba(40, 20, 30, 0.22);
   `,
 
   // 1024px 이상에서만 보이는 이름. 긴 닉네임은 말줄임한다

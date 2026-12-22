@@ -3,7 +3,7 @@ import { useImageSrc } from "@/components/common/useImageSrc";
 import { getMaterialImageUrl } from "@/lib/image";
 import { PictureIcon } from "@/ui";
 
-const SIZE = 28;
+const SIZE = 24;
 
 // 기초 재료의 작은 그림. 이름이 바로 옆에 있어 alt는 비운다.
 // 그림이 없는 재료는 같은 크기의 기본 그림(PictureIcon)을 보여 이름 줄이 맞도록 한다.
@@ -24,7 +24,7 @@ export function MaterialImage({ name }: { name: string }) {
           justifyContent: "center",
           width: SIZE,
           height: SIZE,
-          fontSize: 16,
+          fontSize: 14,
           color: "var(--ui-color-primary)",
           background: "var(--ui-color-primary-bg)",
           borderRadius: "var(--ui-radius-sm)",

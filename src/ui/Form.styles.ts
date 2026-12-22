@@ -21,10 +21,11 @@ export const styles = {
     min-width: 0;
   `,
 
-  // inline: 라벨은 왼쪽, 컨트롤·오류·도움말은 오른쪽 칸(좁은 카드용)
+  // inline: 라벨은 왼쪽, 컨트롤·오류·도움말은 오른쪽 칸(좁은 카드용).
+  // 라벨 칸 폭이 같아 위아래로 쌓은 Field끼리 컨트롤의 왼쪽 끝과 폭이 맞는다
   inlineField: css`
     display: grid;
-    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-columns: 6em minmax(0, 1fr);
     column-gap: var(--ui-space-2);
     align-items: center;
   `,
@@ -41,9 +42,8 @@ export const styles = {
     font-weight: var(--ui-font-weight-medium);
   `,
 
-  // inlineField 안에서 label 뒤에 둔다. 짧은 라벨(별표 포함 두세 글자)끼리는 컨트롤 왼쪽 끝이 맞도록 최소 폭을 준다
+  // inlineField 안에서 label 뒤에 둔다
   inlineLabel: css`
-    min-width: 3em;
     padding-bottom: 0;
     white-space: nowrap;
   `,
