@@ -1,3 +1,4 @@
+import { css } from "@emotion/react";
 import {
   diffBasicMaterialRows,
   BasicMaterialRowDiff,
@@ -23,6 +24,20 @@ import {
 } from "@/ui";
 import { MaterialGroups } from "@/components/common/MaterialGroups";
 import { MaterialImage } from "@/components/common/MaterialName";
+
+const styles = {
+  // 라벨을 왼쪽에 두고도 입력 칸이 좁아지지 않도록 묶음(MaterialGroups)의 단 폭을 기본보다 넓힌다
+  form: css`
+    --ui-material-column-width: 248px;
+  `,
+
+  nameLabel: css`
+    display: inline-flex;
+    gap: var(--ui-space-1-5);
+    align-items: center;
+    vertical-align: middle;
+  `,
+};
 
 interface EditorRow {
   // 표의 행 key: id:<id>
@@ -144,6 +159,7 @@ export function BasicMaterialEditor({
 
   return (
     <form
+      css={styles.form}
       onSubmit={handleSubmit(({ rows }) => {
         const diff = diffBasicMaterialRows(basicMaterials ?? [], rows);
         onSubmit(diff.changes, diff.renames);
@@ -193,23 +209,22 @@ export function BasicMaterialEditor({
             return (
               <>
                 <Field
-                  label={cardLabel(row, "이름")}
+                  label={
+                    // 입력한 이름의 재료 그림을 라벨 칸의 남는 자리에 두어, 이름 칸도 다른 칸과 폭이 같다
+                    <span css={styles.nameLabel}>
+                      <span>{cardLabel(row, "이름")}</span>
+                      <MaterialImage name={row.name} />
+                    </span>
+                  }
                   inline
                   required
                   error={errors[`rows.${index}.name`]}
                 >
-                  {/* 입력한 이름의 재료 그림을 입력 칸 왼쪽에 보여 준다 */}
-                  <div
-                    style={{ display: "flex", alignItems: "center", gap: 8 }}
-                  >
-                    <MaterialImage name={row.name} />
-                    <Input
-                      style={{ flex: 1, minWidth: 0 }}
-                      value={row.name}
-                      onChange={(name) => setRow(row.key, { name })}
-                      placeholder='재료 이름'
-                    />
-                  </div>
+                  <Input
+                    value={row.name}
+                    onChange={(name) => setRow(row.key, { name })}
+                    placeholder='재료 이름'
+                  />
                 </Field>
                 <Field
                   label={cardLabel(row, "의뢰 시세")}
