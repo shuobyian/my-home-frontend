@@ -57,6 +57,7 @@ export function FreePage() {
       />
       <BasicMaterialPriceForm
         serverBasicMaterials={serverBasicMaterials}
+        loading={!isFetchedAfterMount}
         initialBasicMaterials={savedBasicMaterials}
         onBasicMaterialsAdded={(added) =>
           toast.success(`새 재료 ${added.length}개를 시세에 추가했습니다.`)
